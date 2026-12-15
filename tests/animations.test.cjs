@@ -78,6 +78,16 @@ test("80 个现役动作逐一绑定原候选动图；安装包只包含登记�
     manifest.licenseSha256,
   );
   const expected = [...registered.keys()];
+  // Generated journey artwork has its own registry, separate from the 80 exercises.
+  const journeyArt = read(path.join(assets, "journey/manifest.json"));
+  assert.equal(journeyArt.files.length, 1);
+  for (const file of journeyArt.files) {
+    assert.equal(
+      hash(fs.readFileSync(path.join(assets, file.path))),
+      file.sha256,
+    );
+    expected.push(file.path);
+  }
   const actual = [];
   function walk(dir) {
     for (const item of fs.readdirSync(dir, { withFileTypes: true })) {

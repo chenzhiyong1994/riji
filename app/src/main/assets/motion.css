@@ -1,0 +1,95 @@
+.motion-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #dce1dd;
+  pointer-events: none;
+}
+.motion-canvas[hidden],
+.motion-counter[hidden] {
+  display: none;
+}
+.motion-counter {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #1a211edd;
+  color: white;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.motion-controls {
+  display: grid;
+  min-width: 0;
+  margin: -8px 0 -2px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+}
+.motion-track,
+.motion-jumps {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.motion-track {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.motion-track svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.motion-track input[type="range"] {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  accent-color: var(--accent);
+  background: transparent;
+  box-shadow: none;
+  touch-action: pan-y;
+}
+.motion-jumps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px;
+  border-radius: 13px;
+  background: var(--panel);
+}
+.motion-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border-radius: 11px;
+}
+.motion-controls button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.motion-controls button:active {
+  background: var(--raised);
+}
+.motion-controls [data-slow] {
+  font-variant-numeric: tabular-nums;
+}
+.motion-controls :focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}

@@ -153,6 +153,7 @@ test("小屏布局无横向溢出，身体数据可保存和删除", async ({ pa
     ).toBe(true);
   }
   await click(page, "body");
+  await click(page, "newBody");
   await page.locator("#body-weight").fill("70.5");
   await page.locator("#body-waist").fill("82");
   await click(page, "saveBody");

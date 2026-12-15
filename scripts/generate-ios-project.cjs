@@ -108,7 +108,7 @@ const shared = configList(
 const appConfig = configList(
   "App",
   () =>
-    'PRODUCT_BUNDLE_IDENTIFIER = local.jilian.app; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = Riji/Info.plist; MARKETING_VERSION = 1.1.3; CURRENT_PROJECT_VERSION = 1; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";',
+    'PRODUCT_BUNDLE_IDENTIFIER = local.jilian.app; PRODUCT_NAME = "$(TARGET_NAME)"; INFOPLIST_FILE = Riji/Info.plist; MARKETING_VERSION = 2.0.0; CURRENT_PROJECT_VERSION = 2; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";',
 );
 const testConfig = configList(
   "Test",

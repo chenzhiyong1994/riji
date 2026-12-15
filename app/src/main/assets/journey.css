@@ -1,0 +1,280 @@
+.journey-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 132px;
+  margin: 18px 0 24px;
+  padding: 20px;
+  border: 1px solid #637066;
+  border-radius: 16px;
+  text-align: left;
+  color: #f0f1e7;
+  background:
+    linear-gradient(90deg, #14251ae0, #14251a44),
+    url("journey/mountain-dawn.png") 65% 50% / auto 240px;
+}
+.journey-entry > span {
+  display: grid;
+  gap: 5px;
+}
+.journey-entry small {
+  color: #d9d8bf;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.journey-entry strong {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.journey-entry span > span {
+  font-size: 12px;
+  color: #d0d7cb;
+}
+.journey-intro {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.journey-intro p {
+  color: var(--text);
+}
+.journey-intro small {
+  align-self: center;
+}
+.journey-chapters {
+  display: block;
+  margin-bottom: 14px;
+}
+.journey-chapters > span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.journey-chapters select {
+  font-size: 12px;
+}
+.journey-frame {
+  overflow: hidden;
+  border: 1px solid #607162;
+  border-radius: 14px;
+  background: #25382f;
+  color: #ebeede;
+}
+.journey-viewport {
+  height: 240px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  scroll-snap-type: x proximity;
+}
+.journey-viewport::-webkit-scrollbar {
+  display: none;
+}
+.journey-scene {
+  position: relative;
+  height: 240px;
+}
+.journey-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
+.journey-node {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  color: #fff;
+}
+.journey-viewport:active {
+  cursor: grabbing;
+}
+.journey-viewport:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.journey-node {
+  scroll-snap-align: center;
+}
+.journey-node i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+  margin: auto;
+  border: 2px solid #294a33;
+  background: #e6dfb2;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #152b1d55;
+}
+.journey-node[aria-current="true"] i {
+  width: 14px;
+  height: 14px;
+  box-shadow: 0 0 0 7px #ede4b92a;
+  background: #fff5c9;
+  border-color: #d4d7aa;
+}
+.journey-node-date,
+.journey-node-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #000;
+}
+.journey-node-date {
+  bottom: 38px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.journey-node-label {
+  top: 40px;
+  font-size: 10px;
+  background: #172d2288;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.journey-node[aria-current="true"] .journey-node-label {
+  color: #fff3c0;
+}
+.journey-controls {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #ffffff16;
+  padding: 0 10px;
+  height: 46px;
+}
+.journey-controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.journey-controls button:last-child {
+  margin-left: auto;
+  font-size: 12px;
+}
+.journey-position {
+  min-width: 68px;
+  text-align: center;
+  font-size: 11px;
+  color: #cbd3c6;
+  font-variant-numeric: tabular-nums;
+}
+.journey-scrubber {
+  padding: 7px 0;
+}
+.journey-scrubber input {
+  accent-color: var(--accent);
+  height: 32px;
+  border: none;
+  padding: 0;
+  background: none;
+}
+.journey-detail {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.journey-detail > .between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.journey-detail h2 {
+  margin: 10px 0 14px;
+  overflow-wrap: anywhere;
+}
+.journey-metrics {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+.journey-metrics strong {
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--text);
+}
+.journey-detail ul {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 10px;
+}
+.journey-detail li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.journey-detail li span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.journey-detail blockquote {
+  margin: 14px 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.journey-reunion,
+.journey-achievement {
+  font-size: 12px;
+  color: var(--accent-ink);
+  margin-top: 12px;
+}
+.journey-footnote {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin: 12px 0 24px;
+}
+.journey-empty {
+  text-align: center;
+}
+.journey-empty-scenery {
+  height: 240px;
+  border-radius: 14px;
+  background: url("journey/mountain-dawn.png") 65% center / auto 240px;
+  margin-bottom: 24px;
+}
+.journey-empty h2 {
+  margin-bottom: 12px;
+}
+.journey-empty p {
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-node i {
+    transition: none;
+  }
+}
+@media (max-width: 360px) {
+  .journey-detail {
+    padding: 14px;
+  }
+  .journey-metrics {
+    gap: 12px;
+  }
+  .journey-intro {
+    font-size: 13px;
+  }
+}

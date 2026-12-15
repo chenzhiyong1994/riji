@@ -51,3 +51,92 @@ test("iOS 备份内容中的中文、引号和脚本样式文本原样传递", (
     { method: "setTheme", value: true },
   ]);
 });
+
+test("iOS 长卷通过独立图片导出方法传递，不与 JSON 备份混用", () => {
+  const { store, calls } = bridge(() =>
+    JSON.stringify({ ok: true, value: null }),
+  );
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg"><text>日跻 &amp; 训练</text></svg>';
+  store.exportJourney(svg);
+  assert.deepEqual(calls, [{ method: "exportJourney", value: svg }]);
+  assert.throws(
+    () =>
+      bridge(() =>
+        JSON.stringify({ ok: false, error: "导出失败" }),
+      ).store.exportJourney(svg),
+    /导出失败/,
+  );
+});
+
+test("iOS 替换前快照保留原文，写入失败必须传回 false", () => {
+  const original = '{"schemaVersion":1,"notes":"保留中文与空格 " }';
+  let state = original, prior = "", writable = true;
+  const { store } = bridge(({ method, value }) => {
+    if (method === "previous") return JSON.stringify({ ok: true, value: prior });
+    if (method === "snapshot" && writable) prior = state;
+    if (method === "save") state = value;
+    return JSON.stringify({ ok: true, value: writable });
+  });
+  assert.equal(store.previous(), "");
+  assert.equal(store.snapshot(), true);
+  store.save("{}");
+  assert.equal(store.previous(), original);
+  writable = false;
+  assert.equal(store.snapshot(), false);
+  assert.equal(store.previous(), original);
+});
+
+test("iOS 海报保存、分享、原始文件与普通备份的请求互相隔离", () => {
+  const { store, calls } = bridge(() => JSON.stringify({ ok: true, value: null }));
+  const png = "iVBORw0KGgo=";
+  store.exportPoster(png, false);
+  store.exportPoster(png, true);
+  store.exportRaw("unreadable");
+  assert.deepEqual(calls, [
+    { method: "exportPoster", value: { png, share: false } },
+    { method: "exportPoster", value: { png, share: true } },
+    { method: "exportRaw", value: "unreadable" },
+  ]);
+  assert.throws(
+    () => bridge(() => JSON.stringify({ ok: false, error: "图片无效" })).store.exportPoster("bad", true),
+    /图片无效/,
+  );
+});
+
+test("iOS 桥初始化不申请通知权限，休息提醒传毫秒时间戳并用零取消", () => {
+  const { store, calls } = bridge(() => JSON.stringify({ ok: true, value: null }));
+  assert.equal(calls.length, 0);
+  store.feedback(true, false);
+  store.feedback(false, true);
+  store.scheduleRest(1900000000000);
+  store.scheduleRest(0);
+  assert.deepEqual(calls, [
+    { method: "feedback", value: { vibrate: true, sound: false } },
+    { method: "feedback", value: { vibrate: false, sound: true } },
+    { method: "scheduleRest", value: 1900000000000 },
+    { method: "scheduleRest", value: 0 },
+  ]);
+});
+
+test("iOS 逐帧查看只向原生传递动画相对路径", () => {
+  const file = "animations/01-press-flat-barbell/animation.webp";
+  const { store, calls } = bridge(({ value }) =>
+    JSON.stringify({ ok: true, value: value === file ? "UklGRg==" : "" }),
+  );
+  assert.equal(store.motionData(file), "UklGRg==");
+  assert.deepEqual(calls, [{ method: "motionData", value: file }]);
+});
+
+test("iOS 跟随系统每次读取原生外观，页面手选主题不覆盖系统返回值", () => {
+  let light = false;
+  const { store, calls } = bridge(({ method }) =>
+    JSON.stringify({ ok: true, value: method === "systemLight" ? light : null }),
+  );
+  assert.equal(store.systemLight(), false);
+  store.setTheme(true);
+  assert.equal(store.systemLight(), false);
+  light = true;
+  assert.equal(store.systemLight(), true);
+  assert.deepEqual(calls.map(call => call.method), ["systemLight", "setTheme", "systemLight", "systemLight"]);
+});

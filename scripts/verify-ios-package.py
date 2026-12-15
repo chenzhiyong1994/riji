@@ -14,7 +14,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     prefix = 'Payload/Riji.app/'
     info = plistlib.loads(archive.read(prefix + 'Info.plist'))
     assert info['CFBundleIdentifier'] == 'local.jilian.app'
-    assert info['CFBundleShortVersionString'] == '1.1.3'
+    assert info['CFBundleShortVersionString'] == '2.0.0'
+    assert str(info['CFBundleVersion']) == '2'
     assert info['MinimumOSVersion'] == '16.0'
     assert info['CFBundleSupportedPlatforms'] == ['iPhoneOS']
     binary = archive.read(prefix + info['CFBundleExecutable'])

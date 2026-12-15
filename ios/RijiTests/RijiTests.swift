@@ -137,7 +137,7 @@ final class RijiTests: XCTestCase {
         try await click("[data-action=detail][data-id=benchpress]")
         var loaded = false
         for _ in 0..<50 {
-            loaded = (try await js("document.querySelector('.detail-image').naturalWidth > 0")) as? Bool == true
+            loaded = (try await js("document.querySelector('.detail-image')?.naturalWidth > 0 && document.querySelector('.motion-canvas')?.hidden === false")) as? Bool == true
             if loaded { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -168,5 +168,128 @@ final class RijiTests: XCTestCase {
         let other = folder.appendingPathComponent("large.json")
         try Data(repeating: 65, count: StateStore.maximumBytes + 1).write(to: other)
         XCTAssertThrowsError(try StateStore.readText(other))
+    }
+
+    func testSnapshotKeepsOriginalBytesAndRejectsOversizeUTF8() throws {
+        let store = StateStore(directory: folder)
+        XCTAssertTrue(store.snapshot())
+        XCTAssertEqual(store.previous(), "")
+        let original = "{ \"title\":\"首份原始训练\" }"
+        try store.save(original)
+        XCTAssertTrue(store.snapshot())
+        try store.save("{}")
+        XCTAssertEqual(StateStore(directory: folder).previous(), original)
+        let oversized = "{\"text\":\"" + String(repeating: "记", count: StateStore.maximumBytes / 3) + "\"}"
+        XCTAssertThrowsError(try store.save(oversized))
+        XCTAssertEqual(try store.load(), "{}")
+        XCTAssertEqual(store.previous(), original)
+        XCTAssertTrue(store.snapshot())
+        XCTAssertEqual(store.previous(), "{}")
+    }
+
+    func testFailedReplacementPreservesTheEarlierRecoveryFile() throws {
+        let store = StateStore(directory: folder)
+        let first = "{\"name\":\"历史副本\"}"
+        let current = "{\"name\":\"当前记录\"}"
+        try store.save(first)
+        XCTAssertTrue(store.snapshot())
+        try store.save(current)
+        XCTAssertEqual(store.previous(), first)
+
+        XCTAssertTrue(store.snapshot())
+        XCTAssertThrowsError(try store.save("[]"))
+        XCTAssertEqual(try store.load(), current)
+        XCTAssertEqual(store.previous(), first)
+        XCTAssertEqual(StateStore(directory: folder).previous(), first)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.pendingURL.path))
+
+        // A later ordinary save must not advance a discarded snapshot.
+        try store.save("{}")
+        XCTAssertEqual(store.previous(), first)
+        XCTAssertTrue(store.snapshot())
+        try store.save(first)
+        XCTAssertEqual(try store.load(), first)
+        XCTAssertEqual(store.previous(), "{}")
+    }
+
+    func testFailedDiskWriteDuringRestoreLeavesOriginalRecoveryIntact() throws {
+        let store = StateStore(directory: folder)
+        let first = "{\"name\":\"可用副本\"}"
+        let current = "{\"name\":\"当前记录\"}"
+        try store.save(first)
+        XCTAssertTrue(store.snapshot())
+        try store.save(current)
+        let restore = store.previous()
+        XCTAssertTrue(store.snapshot())
+        // Simulate an unwritable destination in this test's private directory.
+        let original = folder.appendingPathComponent("moved-by-test.json")
+        try FileManager.default.moveItem(at: store.stateURL, to: original)
+        try FileManager.default.createDirectory(at: store.stateURL, withIntermediateDirectories: false)
+        XCTAssertThrowsError(try store.save(restore))
+        XCTAssertEqual(store.previous(), first)
+        try FileManager.default.removeItem(at: store.stateURL)
+        try FileManager.default.moveItem(at: original, to: store.stateURL)
+        XCTAssertEqual(try store.load(), current)
+        XCTAssertEqual(StateStore(directory: folder).previous(), first)
+    }
+
+    func testInterruptedReplacementUsesTheLastCommittedState() throws {
+        let first = StateStore(directory: folder)
+        try first.save("{\"id\":1}")
+        XCTAssertTrue(first.snapshot())
+        try first.save("{\"id\":2}")
+        XCTAssertTrue(first.snapshot())
+        // Restart before the live write. The staged candidate must be dropped.
+        let second = StateStore(directory: folder)
+        XCTAssertEqual(try second.load(), "{\"id\":2}")
+        XCTAssertEqual(second.previous(), "{\"id\":1}")
+        XCTAssertTrue(second.snapshot())
+        // Restart after the atomic write but before recovery-file promotion.
+        try Data("{\"id\":3}".utf8).write(to: second.stateURL, options: .atomic)
+        let third = StateStore(directory: folder)
+        XCTAssertEqual(try third.load(), "{\"id\":3}")
+        XCTAssertEqual(third.previous(), "{\"id\":2}")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: third.pendingURL.path))
+    }
+
+    func testPosterAndBackupCompletionAreSeparate() async throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
+            UIColor.green.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        XCTAssertEqual(TrainingViewController.posterData(image.base64EncodedString()), image)
+        XCTAssertNil(TrainingViewController.posterData("data:image/png;base64," + image.base64EncodedString()))
+        XCTAssertNil(TrainingViewController.posterData(Data("not an image".utf8).base64EncodedString()))
+        _ = try await js("window.didSave = 0; window.backupSaved = () => {window.didSave++}; true")
+        _ = try await js("NativeStore.exportPoster('\(image.base64EncodedString())', false); true")
+        let imagePicker = try await waitForPicker()
+        controller.documentPicker(imagePicker, didPickDocumentsAt: [folder.appendingPathComponent("poster.png")])
+        await dismissPicker()
+        let afterPoster = try await js("window.didSave") as? Int
+        XCTAssertEqual(afterPoster, 0)
+        _ = try await js("NativeStore.exportBackup('{}'); true")
+        controller.documentPickerWasCancelled(try await waitForPicker())
+        await dismissPicker()
+        let afterCancel = try await js("window.didSave") as? Int
+        XCTAssertEqual(afterCancel, 0)
+        _ = try await js("NativeStore.exportBackup('{}'); true")
+        let backupPicker = try await waitForPicker()
+        controller.documentPicker(backupPicker, didPickDocumentsAt: [folder.appendingPathComponent("backup.json")])
+        await dismissPicker()
+        let afterBackup = try await js("window.didSave") as? Int
+        XCTAssertEqual(afterBackup, 1)
+    }
+
+    func testMotionDataIsRestrictedToPackagedAnimations() async throws {
+        let valid = try await js("""
+            NativeStore.motionData(EXERCISE_ANIMATIONS.benchpress.animation).startsWith('UklGR')
+        """) as? Bool
+        XCTAssertEqual(valid, true)
+        let invalid = try await js("""
+            ['../../training.json', 'animations/../training.json', 'file:///app.js',
+             'https://example.com', EXERCISE_ANIMATIONS.benchpress.poster].every(
+              value => NativeStore.motionData(value) === '')
+        """) as? Bool
+        XCTAssertEqual(invalid, true)
     }
 }

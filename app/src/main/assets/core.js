@@ -5,6 +5,63 @@
 })(this, function () {
   "use strict";
   const clone = (x) => JSON.parse(JSON.stringify(x));
+  // Completed sessions are immutable between saves. Only copy editable state.
+  function draft(state) {
+    const { sessions, ...editable } = state;
+    return { ...clone(editable), sessions };
+  }
+  function workoutDraft(state) {
+    return { ...state, active: clone(state.active), timer: clone(state.timer) };
+  }
+  const byteCount = (s) => new TextEncoder().encode(s).byteLength;
+  const maxBytes = 16 * 1024 * 1024;
+  const cache = new WeakMap();
+  function serialize(state) {
+    const { sessions, ...rest } = state;
+    let history = cache.get(sessions);
+    if (!history) {
+      const json = JSON.stringify(sessions);
+      history = { json, bytes: byteCount(json) };
+      cache.set(sessions, history);
+    }
+    const edit = JSON.stringify(rest).slice(0, -1) + ',"sessions":';
+    if (byteCount(edit) + history.bytes + 1 > maxBytes - 256)
+      throw Error(
+        "本机记录已接近 16 MiB，未保存。请先导出备份或移除部分纪念照片。",
+      );
+    return edit + history.json + "}";
+  }
+  const newestFirst = (a, b) =>
+    b.date.localeCompare(a.date) || b.startedAt - a.startedAt;
+  function previousByExercise(sessions, date) {
+    const map = new Map();
+    for (const w of sessions.filter((w) => w.date <= date).sort(newestFirst)) {
+      for (const e of w.exercises) {
+        const key = e.exerciseId + "/" + e.mode;
+        if (map.has(key)) continue;
+        const sets = e.sets.filter((t) => t.done && validSet(e, t));
+        if (sets.length)
+          map.set(key, sets.length === e.sets.length ? e : { ...e, sets });
+      }
+    }
+    return map;
+  }
+  const validSet = (e, t) => (e.mode === "time" ? t.seconds > 0 : t.reps > 0);
+  function validateWorkout(w) {
+    if (!w || !w.exercises.some((e) => e.sets.some((s) => s.done)))
+      throw Error("至少完成一组后才能保存训练");
+    for (const e of w.exercises)
+      for (const [i, s] of e.sets.entries()) {
+        if (s.done && !validSet(e, s))
+          throw Error(
+            e.name +
+              "第 " +
+              (i + 1) +
+              " 组请填写有效的" +
+              (e.mode === "time" ? "秒数" : "次数"),
+          );
+      }
+  }
   const uid = () =>
     Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   const dateKey = (date = new Date()) =>
@@ -52,7 +109,7 @@
       .some((w) => w.exercises.some((e) => e.exerciseId === id));
   }
   function saveCustomExercise(state, input, common = []) {
-    const s = clone(state),
+    const s = draft(state),
       existing = input.id
         ? s.customExercises.find((e) => e.id === input.id)
         : null;
@@ -106,7 +163,7 @@
     return s;
   }
   function archiveCustomExercise(state, id, archived = true) {
-    const s = clone(state),
+    const s = draft(state),
       e = s.customExercises.find((e) => e.id === id);
     if (!e) throw Error("自定义动作不存在");
     if (
@@ -129,7 +186,8 @@
     catalog = [],
   ) {
     if (state.active) throw Error("已有进行中的训练，请先完成或放弃");
-    const s = clone(state);
+    if (!validDate(date)) throw Error("请选择有效日期");
+    const s = { ...state };
     s.active = {
       id: uid(),
       title: String(title).trim() || "自由训练",
@@ -141,16 +199,25 @@
     };
     return s;
   }
-  function addExercise(state, id, catalog) {
+  function addExercise(state, id, catalog, previous) {
     if (!state.active) throw Error("请先开始训练");
-    const s = clone(state),
+    if (state.active.exercises.length >= 200)
+      throw Error("每次最多 200 个动作");
+    const s = workoutDraft(state),
       e = [...catalog, ...s.customExercises].find((x) => x.id === id);
     if (!e) throw Error("动作不存在");
-    const prior = s.sessions
-      .flatMap((x) => x.exercises)
-      .find((x) => x.exerciseId === id && x.mode === (e.mode || "weight"));
-    const sets = prior
-      ? prior.sets.map((x) => ({ ...x, id: uid(), done: false }))
+    const prior = (
+      previous || previousByExercise(s.sessions, s.active.date)
+    ).get(id + "/" + (e.mode || "weight"));
+    const sets = prior?.sets.length
+      ? prior.sets.map(({ type, weight, reps, seconds }) => ({
+          type,
+          weight,
+          reps,
+          seconds,
+          id: uid(),
+          done: false,
+        }))
       : Array.from({ length: 3 }, () => initialSet(e.mode));
     s.active.exercises.push({
       id: uid(),
@@ -163,7 +230,7 @@
     return s;
   }
   function updateSet(state, exerciseId, setId, patch) {
-    const s = clone(state),
+    const s = workoutDraft(state),
       e = s.active?.exercises.find((x) => x.id === exerciseId),
       set = e?.sets.find((x) => x.id === setId);
     if (!set) throw Error("训练组不存在");
@@ -188,7 +255,7 @@
       seconds = 0;
     for (const e of workout?.exercises || [])
       for (const s of e.sets || [])
-        if (s.done) {
+        if (s.done && validSet(e, s)) {
           sets++;
           reps += s.reps;
           seconds += s.seconds;
@@ -210,15 +277,16 @@
     };
   }
   function finishWorkout(state) {
-    if (!state.active || workoutStats(state.active).sets === 0)
-      throw Error("至少完成一组后才能保存训练");
-    const s = clone(state),
+    validateWorkout(state.active);
+    if (state.sessions.length >= 10000)
+      throw Error("已达到单份记录上限，请先导出备份");
+    const s = workoutDraft(state),
       w = s.active;
-    w.endedAt = Date.now();
+    w.endedAt = Math.max(w.startedAt, Date.now());
     w.exercises = w.exercises
       .map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) }))
       .filter((e) => e.sets.length);
-    s.sessions.unshift(w);
+    s.sessions = [w, ...state.sessions];
     s.active = null;
     s.timer = null;
     return s;
@@ -231,11 +299,109 @@
       new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value
     );
   }
+  const bodyMetrics = {
+    weight: { label: "体重", unit: "kg", max: 600 },
+    bodyFat: { label: "体脂率", unit: "%", max: 100 },
+    waist: { label: "腰围", unit: "cm", max: 400 },
+    height: { label: "身高", unit: "cm", max: 300 },
+  };
+  function saveBodyLog(state, input) {
+    if (!validDate(input.date)) throw Error("请选择有效的记录日期");
+    const existing = input.id
+      ? state.bodyLogs.find((record) => record.id === input.id)
+      : state.bodyLogs.find((record) => record.date === input.date);
+    if (input.id && !existing) throw Error("身体记录不存在");
+    if (
+      input.id &&
+      state.bodyLogs.some(
+        (record) => record.date === input.date && record.id !== input.id,
+      )
+    )
+      throw Error("这一天已有记录，请编辑当天的记录");
+    const record = {
+      id: existing?.id || uid(),
+      date: input.date,
+      weight: 0,
+      waist: 0,
+    };
+    for (const [key, metric] of Object.entries(bodyMetrics)) {
+      const raw = input[key];
+      const empty = raw == null || (typeof raw === "string" && !raw.trim());
+      if (empty) {
+        // Adding a measurement merges with the same day. Explicit editing can clear it.
+        if (!input.id && existing?.[key]) record[key] = existing[key];
+        continue;
+      }
+      const value = Number(raw);
+      if (
+        !["string", "number"].includes(typeof raw) ||
+        !Number.isFinite(value) ||
+        value <= 0 ||
+        value > metric.max
+      )
+        throw Error(
+          `${metric.label}须大于 0 且不超过 ${metric.max} ${metric.unit}`,
+        );
+      record[key] = value;
+    }
+    if (!Object.keys(bodyMetrics).some((key) => record[key] > 0))
+      throw Error("请至少填写一项身体数据");
+    if (!existing && state.bodyLogs.length >= 10000)
+      throw Error("身体记录已达到 10000 条上限");
+    const next = draft(state);
+    next.bodyLogs = [
+      record,
+      ...next.bodyLogs.filter((entry) => entry.id !== record.id),
+    ];
+    return next;
+  }
+  function bodyTrend(
+    state,
+    metric = "weight",
+    days = "all",
+    today = dateKey(),
+  ) {
+    if (!Object.hasOwn(bodyMetrics, metric)) throw Error("身体指标不存在");
+    if (!["all", 30, 90].includes(days) || !validDate(today))
+      throw Error("请选择有效的日期范围");
+    const start =
+      days === "all"
+        ? null
+        : new Date(Date.parse(today + "T00:00:00Z") - (days - 1) * 86400000)
+            .toISOString()
+            .slice(0, 10);
+    const entries = state.bodyLogs
+      .filter(
+        (record) =>
+          Number.isFinite(record[metric]) &&
+          record[metric] > 0 &&
+          (!start || (record.date >= start && record.date <= today)),
+      )
+      .map((record) => ({
+        id: record.id,
+        date: record.date,
+        value: record[metric],
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const first = entries[0] || null;
+    const latest = entries.at(-1) || null;
+    return {
+      entries,
+      first,
+      latest,
+      change:
+        entries.length < 2
+          ? null
+          : Math.round((latest.value - first.value) * 100) / 100,
+    };
+  }
   function startPlan(state, plan, catalog, date = dateKey()) {
     let s = startWorkout(state, { title: plan.name, date }, catalog);
     s.active.notes = plan.notes || "";
+    if (plan.id) s.active.planId = plan.id;
+    const previous = previousByExercise(state.sessions, date);
     for (const id of plan.exerciseIds) {
-      s = addExercise(s, id, catalog);
+      s = addExercise(s, id, catalog, previous);
       const target = plan.targets?.[id];
       if (target) {
         const e = s.active.exercises[s.active.exercises.length - 1],
@@ -246,7 +412,9 @@
           ...initialSet(e.mode),
           weight:
             e.mode === "weight"
-              ? (previous[i] || previous[previous.length - 1])?.weight || 0
+              ? (target.weight ??
+                (previous[i] || previous[previous.length - 1])?.weight ??
+                0)
               : 0,
           reps: e.mode === "time" ? 0 : target.reps,
           seconds: e.mode === "time" ? target.seconds : 0,
@@ -277,6 +445,21 @@
       exerciseIds: p.exerciseIds.map((id) => text(id, 200)),
     };
     if (p.notes !== undefined) result.notes = text(p.notes, 2000);
+    if (p.group !== undefined) result.group = text(p.group, 100);
+    for (const key of ["pinned", "archived"])
+      if (p[key] !== undefined) {
+        if (typeof p[key] !== "boolean") bad();
+        result[key] = p[key];
+      }
+    if (p.weekdays !== undefined) {
+      if (
+        !Array.isArray(p.weekdays) ||
+        p.weekdays.length > 7 ||
+        p.weekdays.some((v) => !Number.isInteger(v) || v < 0 || v > 6)
+      )
+        bad();
+      result.weekdays = [...new Set(p.weekdays)];
+    }
     if (p.targets !== undefined) {
       if (
         !p.targets ||
@@ -298,6 +481,16 @@
               bad();
           }
           if (!t.reps && !t.seconds) bad();
+          if (
+            t.weight != null &&
+            (!Number.isFinite(t.weight) || t.weight < 0 || t.weight > 100000)
+          )
+            bad();
+          if (
+            t.high != null &&
+            (!Number.isInteger(t.high) || t.high < t.reps || t.high > 1000)
+          )
+            bad();
           return [
             id,
             {
@@ -305,6 +498,8 @@
               reps: t.reps,
               seconds: t.seconds,
               restSeconds: t.restSeconds,
+              ...(t.weight != null ? { weight: t.weight } : {}),
+              ...(t.high != null ? { high: t.high } : {}),
             },
           ];
         }),
@@ -317,7 +512,7 @@
     p.name = p.name.trim();
     if (!p.name || !p.exerciseIds.length)
       throw Error("请填写计划名称并至少添加一个动作");
-    const s = clone(state),
+    const s = draft(state),
       index = s.plans.findIndex((x) => x.id === p.id);
     if (index < 0) {
       if (s.plans.length >= 500) throw Error("个人计划已达到 500 个上限");
@@ -327,7 +522,7 @@
   }
   function addProgram(state, program, catalog) {
     if (!program?.sessions?.length) throw Error("训练模板不存在");
-    let s = clone(state);
+    let s = draft(state);
     for (const session of program.sessions) {
       if (session.exerciseIds.some((id) => !catalog.some((e) => e.id === id)))
         throw Error("模板包含不可用动作");
@@ -338,6 +533,7 @@
         name = `${base} (${suffix++})`;
       s = savePlan(s, {
         ...session,
+        group: program.name,
         id: uid(),
         name,
         notes: [program.schedule, program.guidance, session.notes]
@@ -386,12 +582,25 @@
         startedAt,
         endedAt,
         notes: str(w.notes || "", 5000),
+        ...(w.planId !== undefined ? { planId: str(w.planId) } : {}),
+        ...(w.feeling !== undefined ? { feeling: str(w.feeling, 30) } : {}),
+        ...(w.photo !== undefined
+          ? {
+              photo: /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(
+                str(w.photo, 200000),
+              )
+                ? w.photo
+                : bad(),
+            }
+          : {}),
         exercises: arr(w.exercises, 200).map((e) => ({
           id: str(e.id),
           exerciseId: str(e.exerciseId),
           name: str(e.name),
           category: str(e.category),
           mode: mode(e.mode),
+          ...(e.note !== undefined ? { note: str(e.note, 500) } : {}),
+          ...(e.pair !== undefined ? { pair: str(e.pair) } : {}),
           ...(e.restSeconds !== undefined
             ? { restSeconds: num(e.restSeconds, 3600) }
             : {}),
@@ -410,6 +619,7 @@
               seconds: num(t.seconds),
               done: t.done,
               type: t.type,
+              ...(t.effort !== undefined ? { effort: str(t.effort, 20) } : {}),
             };
           }),
         })),
@@ -447,48 +657,96 @@
       date: day(e.date),
       weight: num(e.weight, 600),
       waist: num(e.waist, 400),
+      ...(e.height !== undefined ? { height: num(e.height, 300) } : {}),
+      ...(e.bodyFat !== undefined ? { bodyFat: num(e.bodyFat, 100) } : {}),
     }));
-    if (!v.settings || !["dark", "light"].includes(v.settings.theme)) bad();
+    if (!v.settings || !["dark", "light", "system"].includes(v.settings.theme))
+      bad();
     s.settings = {
       theme: v.settings.theme,
       restSeconds: num(v.settings.restSeconds, 3600),
       weekGoal: num(v.settings.weekGoal, 7),
     };
+    for (const key of [
+      "haptic",
+      "sound",
+      "notify",
+      "fastStart",
+      "backupReminder",
+    ])
+      if (v.settings[key] !== undefined) {
+        if (typeof v.settings[key] !== "boolean") bad();
+        s.settings[key] = v.settings[key];
+      }
+    if (v.settings.lastBackup)
+      s.settings.lastBackup = day(v.settings.lastBackup);
+    if (v.settings.posterPrefs) {
+      s.settings.posterPrefs = {};
+      for (const period of ["day", "month", "year"]) {
+        const p = v.settings.posterPrefs[period];
+        if (p)
+          s.settings.posterPrefs[period] = {
+            style: str(p.style, 20),
+            ratio: str(p.ratio, 12),
+          };
+      }
+    }
     if (v.timer !== null) {
       if (!v.timer) bad();
       s.timer = {
         endsAt: num(v.timer.endsAt, Number.MAX_SAFE_INTEGER),
         duration: num(v.timer.duration, 3600),
+        ...(v.timer.setId !== undefined ? { setId: str(v.timer.setId) } : {}),
+        ...(v.timer.paused !== undefined
+          ? { paused: num(v.timer.paused, 86400) }
+          : {}),
       };
     }
-    for (const items of [s.sessions, s.plans, s.customExercises])
+    const workouts = s.active ? [...s.sessions, s.active] : s.sessions;
+    const checkIds = (items) => {
       if (new Set(items.map((x) => x.id)).size !== items.length) bad();
+    };
+    for (const items of [workouts, s.plans, s.customExercises, s.bodyLogs])
+      checkIds(items);
+    for (const w of workouts) {
+      checkIds(w.exercises);
+      for (const e of w.exercises) checkIds(e.sets);
+    }
     return s;
   }
   function exportBackup(state) {
-    return JSON.stringify(
-      {
-        format: "jilian-backup",
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data: state,
-      },
-      null,
-      2,
-    );
+    const text = JSON.stringify({
+      format: "jilian-backup",
+      version: 1,
+      createdWith: "2.0.0",
+      exportedAt: new Date().toISOString(),
+      data: state,
+    });
+    if (byteCount(text) > maxBytes) throw Error("备份文件超过 16 MiB");
+    return text;
   }
   function importBackup(text) {
-    if (text.length > 16 * 1024 * 1024) throw Error("备份文件超过 16 MB");
+    if (byteCount(text) > maxBytes) throw Error("备份文件超过 16 MiB");
     const v = JSON.parse(text);
     if (v?.format !== "jilian-backup" || v.version !== 1)
       throw Error("请选择日跻或旧版迹练导出的 JSON 备份");
     return restore(JSON.stringify(v.data));
   }
   return {
+    draft,
+    workoutDraft,
+    serialize,
+    validSet,
+    validateWorkout,
+    newestFirst,
+    previousByExercise,
     clone,
     uid,
     dateKey,
     validDate,
+    bodyMetrics,
+    saveBodyLog,
+    bodyTrend,
     initialState,
     initialSet,
     exerciseCatalog,
