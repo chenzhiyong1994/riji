@@ -1,29 +1,31 @@
-# 下载日跻
+# 下载日跻 2.0.0
+
+[版本说明](../CHANGELOG.md) · [SHA-256 校验文件](SHA256SUMS.txt) · [构建验证](../docs/validation-2.0.0.md)
+
+**更新前请在「我的」里导出 JSON 备份，不要先卸载旧版本。** 训练记录只保存在本机。Android 与 iOS 可以通过这份备份迁移数据，文件可能包含个人照片，请妥善保管。
 
 ## Android
 
-[下载 Riji-1.1.3.apk](https://github.com/chenzhiyong1994/riji/raw/refs/heads/main/downloads/Riji-1.1.3.apk) · [校验文件](SHA256SUMS.txt) · [版本说明](../CHANGELOG.md)
+[下载 APK](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.0.0.apk) · [GitHub 备用下载](https://github.com/chenzhiyong1994/riji/raw/refs/heads/main/downloads/Riji-2.0.0.apk)
 
-Android 8.0 及以上，建议保持 Android System WebView 更新。安装包 60,646,968 字节（57.8 MiB），版本 `1.1.3` / versionCode `11`，包名 `local.jilian.app`。
+支持 Android 8.0 及以上。版本 `2.0.0`，versionCode `12`，包名 `local.jilian.app`。安装包 65,141,408 字节（62.1 MiB）。
 
-下载后打开 APK，根据系统提示为当前下载工具允许安装。已安装同签名日跻的用户可以覆盖更新，升级前建议导出备份；不要先卸载。训练数据只保存在本机，卸载会删除本地数据。
+下载后打开 APK，按系统提示允许安装。沿用原签名，旧版日跻或迹练可覆盖更新。建议保持 Android System WebView 更新。
 
-SHA-256：
+## iOS 与 iPadOS
 
-```text
-0f76b749264a12187aaa7af080a55f243d7547ab5f854ed4f7f463f3a9af0337
-```
+[下载未签名 IPA](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.0.0-ios-unsigned.ipa) · [GitHub 备用下载](https://github.com/chenzhiyong1994/riji/raw/refs/heads/main/downloads/Riji-2.0.0-ios-unsigned.ipa) · [安装说明](../docs/ios.md)
 
-Windows 使用 `Get-FileHash ./Riji-1.1.3.apk -Algorithm SHA256`；Linux 使用 `sha256sum -c SHA256SUMS.txt`；macOS 使用 `shasum -a 256 Riji-1.1.3.apk`。
+支持 iOS / iPadOS 16.0 及以上。版本 `2.0.0`，build `2`，ARM64 真机包，64,968,527 字节（62.0 MiB）。
 
-## iOS / iPadOS
+**需要个人签名后安装，不能从 Safari 直接安装。** 更新时请沿用签名身份与 Bundle Identifier。个人签名后校验值会发生变化，请在签名前核对。
 
-主页同站下载与 [GitHub 原始文件](https://github.com/chenzhiyong1994/riji/raw/refs/heads/main/downloads/Riji-1.1.3-ios-unsigned.ipa) 提供相同 IPA，校验值一致。
+## 核对下载文件
 
-[下载 Riji-1.1.3-ios-unsigned.ipa](https://chenzhiyong1994.github.io/riji/downloads/Riji-1.1.3-ios-unsigned.ipa) · [安装步骤](../docs/ios.md) · [校验文件](SHA256SUMS.txt)
+从主页和 GitHub 下载的同名文件内容相同。将下方命令中的文件名替换为实际下载的文件名，与 [SHA256SUMS.txt](SHA256SUMS.txt) 中对应行比较。
 
-支持 iOS / iPadOS 16.0+，版本 `1.1.3` / build `1`，ARM64 真机包，60,481,099 字节（57.7 MiB）。**IPA 未签名，需要使用自己的账号和工具签名后安装，不能下载后直接点开安装。** 更新时沿用个人签名身份与 Bundle Identifier，先导出备份，不要先卸载。
+- Windows PowerShell 使用 `Get-FileHash ./Riji-2.0.0.apk -Algorithm SHA256`。
+- macOS 使用 `shasum -a 256 Riji-2.0.0.apk`。
+- Linux 使用 `sha256sum Riji-2.0.0.apk`。
 
-Windows 使用 `Get-FileHash ./Riji-1.1.3-ios-unsigned.ipa -Algorithm SHA256`；macOS 使用 `shasum -a 256 Riji-1.1.3-ios-unsigned.ipa`。与上方校验文件中的同名条目比较。校验值对应未签名原包，个人签名后会发生变化。
-
-两个平台的安装包均包含全部离线动作动画，无需额外下载；JSON 备份互通。素材来源与许可记录见 [源码说明](../THIRD_PARTY_NOTICES.md)。
+两个平台的安装包均包含 80 个动作的离线演示。[素材来源与许可](../THIRD_PARTY_NOTICES.md)

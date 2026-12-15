@@ -1,12 +1,12 @@
 # iOS 版
 
-iOS 版使用 Swift / WKWebView 原生宿主，复用 Android 1.1.3 的完整离线界面、80 个动作动画、训练模板与数据逻辑。支持 iPhone / iPad，最低 iOS / iPadOS 16.0。两端使用同一 JSON 备份格式，可手动导出后在另一台设备导入；没有云同步。
+iOS 版使用 Swift / WKWebView 原生宿主，复用 Android 2.0.0 的完整离线界面、80 个动作动画、训练模板与数据逻辑。支持 iPhone / iPad，最低 iOS / iPadOS 16.0。两端使用同一 JSON 备份格式，可手动导出后在另一台设备导入；没有云同步。
 
 ## 下载包与安装条件
 
-[下载 iOS IPA](https://chenzhiyong1994.github.io/riji/downloads/Riji-1.1.3-ios-unsigned.ipa) · [SHA-256 校验](../downloads/SHA256SUMS.txt)
+[下载 iOS IPA](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.0.0-ios-unsigned.ipa) · [SHA-256 校验](../downloads/SHA256SUMS.txt)
 
-GitHub 分发的 `Riji-1.1.3-ios-unsigned.ipa` 是供个人签名的未签名 ARM64 真机包。**它不能在 Safari 中下载后直接点开安装，也不是 App Store / TestFlight 版本。** 安装需要在用户自己的设备和账号下完成签名。
+GitHub 分发的 `Riji-2.0.0-ios-unsigned.ipa` 是供个人签名的未签名 ARM64 真机包。**它不能在 Safari 中下载后直接点开安装，也不是 App Store / TestFlight 版本。** 安装需要在用户自己的设备和账号下完成签名。
 
 - 有 Mac：使用 Xcode 打开 `ios/Riji.xcodeproj`，在 Signing & Capabilities 选择自己的 Team，连接 iPhone 后运行。若包名已被其他开发者团队占用，需为个人构建改用自己唯一的 Bundle Identifier。
 - 使用 IPA：通过自己信任且支持个人签名的侧载工具签名并安装。签名时提供的 Apple 账号不属于日跻 App 的账号，日跻本身仍无需登录。有效期、可安装设备与续签频率由实际签名方式决定。
@@ -22,7 +22,7 @@ Windows 用户可参考 [AltStore Classic 官方安装说明](https://faq.altsto
 
 原生宿主将训练数据原子写入私有 Application Support 文件，写入成功后界面才确认保存。该目录排除系统备份，WKWebView 使用非持久化网站数据存储。卸载应用会删除本机记录，需自行导出备份。选择 iCloud Drive 或其他文件提供商导出时，由系统和相应提供商处理所选文件。
 
-运行资源全部来自安装包；CSP、原生导航白名单和内容阻断规则限制外部访问。不集成广告、统计或登录 SDK。进入后台暂停动作动画；休息计时回到前台按实际时间恢复，暂不提供锁屏提醒音。
+运行资源全部来自安装包；CSP、原生导航白名单和内容阻断规则限制外部访问。不集成广告、统计或登录 SDK。进入后台暂停动作动画；休息计时回到前台按实际时间恢复，启用本地提醒后可以收到组间休息结束通知，实际送达受系统权限与专注模式影响。
 
 ## 构建与验证
 
@@ -33,11 +33,11 @@ bash scripts/test-ios.sh
 bash scripts/build-ios.sh
 ```
 
-构建输出为 `release/Riji-1.1.3-ios-unsigned.ipa` 和同名 `.sha256`。脚本核对 ARM64 真机架构、最低系统版本、包名、无签名材料，以及全部离线资源与源码逐字节一致。GitHub Actions 的 iOS 工作流执行同样步骤，测试失败时不上传安装包。
+构建输出为 `release/Riji-2.0.0-ios-unsigned.ipa` 和同名 `.sha256`。脚本核对 ARM64 真机架构、最低系统版本、包名、无签名材料，以及全部离线资源与源码逐字节一致。GitHub Actions 的 iOS 工作流执行同样步骤，测试失败时不上传安装包。
 
 原生集成测试运行实际 WKWebView，覆盖记录训练、重建宿主后恢复、JSON 备份导入、失败写入、离线动画、系统文件选择器与外部导航阻断。`npm test` 另覆盖 JavaScript 桥接的同步保存确认与文本传递；现有浏览器测试覆盖共用完整流程。
 
-本次构建、校验值、模拟器截图与测试边界见 [iOS 1.1.3 验证记录](validation-ios.md)。
+2.0.0 增加了导入前的恢复副本、分享海报与休息提醒。[2.0.0 构建与验证](validation-2.0.0.md) · [1.1.3 历史记录](validation-ios.md)。
 
 项目文件已提交，可直接用 Xcode 打开。新增原生源文件后维护 `scripts/generate-ios-project.cjs`，运行 `node scripts/generate-ios-project.cjs` 重新生成工程。App 图标由既有 `brand-mark.svg` 加深色底色导出，不引入新品牌素材。
 

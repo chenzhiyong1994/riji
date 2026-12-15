@@ -22,6 +22,8 @@
 
 Gradle Wrapper 使用 [Apache License 2.0](licenses/Apache-2.0.txt)，Copyright Gradle, Inc. and contributors。Wrapper JAR 由 Gradle 8.14.5 生成，SHA-256 与官方发布指纹一致。Node 开发依赖的确切版本与来源见 `package-lock.json`，各依赖保留自身许可证；它们不打包进 App。
 
-## 封面
+## 主页与海报
 
-`docs/assets/cover.png` 使用本项目 C「跃线」Logo，通过 OpenAI ImageGen 生成品牌封面；未使用第三方动作图片作为生成输入。生成说明见 [封面记录](docs/cover-design.md)。页面内的 App 截图来自隔离浏览器中的虚构演示数据。
+封面由日跻标志、年鉴界面和「拾级」日出阶梯图形排版生成。[封面说明](docs/cover-design.md)记录了制作方式。应用截图与分享海报仅使用虚构训练记录。
+
+长卷与「山海」日签使用同一幅由 OpenAI ImageGen 生成的山景。文件与哈希见[山景清单](app/src/main/assets/journey/manifest.json)。
