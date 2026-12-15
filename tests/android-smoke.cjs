@@ -54,6 +54,8 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click("confirmPicker");
   await page.locator('[data-field="weight"]').first().fill("40");
+  await click("syncField");
+  await expect(page.locator('[data-field="weight"]').last()).toHaveValue("40");
   await page.locator('[data-field="reps"]').first().fill("12");
   await click("toggleSet");
   let saved = JSON.parse(await page.evaluate(() => NativeStore.load()));
@@ -62,6 +64,12 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await device.shell("am start -n local.jilian.app/.MainActivity");
   page = await (await device.webView({ pkg: "local.jilian.app" })).page();
   await expect(page.locator('[data-field="weight"]').first()).toHaveValue("40");
+  await expect(page.locator(".check.done")).toHaveCount(1);
+  await expect(page.locator("#welcome")).toHaveCount(0);
+  await device.shell("input keyevent 4");
+  await expect(page.locator('[data-action="resumeWorkout"]')).toBeVisible();
+  await click("resumeWorkout");
+  await expect(page.locator('[data-field="weight"]').last()).toHaveValue("40");
   await expect(page.locator(".check.done")).toHaveCount(1);
   await click("finish");
   await click("confirmFinish");
@@ -186,7 +194,9 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
         passed: true,
         checks: [
           "native_save",
+          "sync_unfinished_weights",
           "process_restart_restore",
+          "back_minimize_resume",
           "finish_and_statistics",
           "poster_export_and_share_cancel",
           "journey_history_details_export_and_back",

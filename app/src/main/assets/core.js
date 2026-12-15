@@ -718,7 +718,7 @@
     const text = JSON.stringify({
       format: "jilian-backup",
       version: 1,
-      createdWith: "2.0.0",
+      createdWith: "2.0.1",
       exportedAt: new Date().toISOString(),
       data: state,
     });

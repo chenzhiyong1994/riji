@@ -878,6 +878,14 @@
   }
 
   const views = { records: recordsPage, trends: trendsPage, year: yearPage };
+  function back() {
+    if (ui.view === "year" && ui.zoom) ui.zoom = false;
+    else if (ui.view !== "records") ui.view = "records";
+    else if (ui.search) ui.search = "";
+    else if (ui.day) ui.day = "";
+    else return false;
+    return true;
+  }
   function content(ctx) {
     return `<header class="topbar"><div><div class="eyebrow">日跻 / FOOTPRINTS</div><h1>足迹</h1></div>
     <button type="button" class="icon-btn" aria-label="训练统计" data-action="stats">${icon("stats")}</button></header>
@@ -1182,6 +1190,7 @@
   return {
     render,
     mount,
+    back,
     summary,
     highlights,
     entries,

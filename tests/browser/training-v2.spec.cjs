@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.setViewportSize({ width: 320, height: 700 });
 });
-test("勾组选用单次提交、同步统计、撤销关联计时并支持删除恢复", async ({
+test("勾组单次提交并同步统计，删除后清除关联计时且不弹撤销条", async ({
   page: p,
 }) => {
   const requests = [];
@@ -81,8 +81,12 @@ test("勾组选用单次提交、同步统计、撤销关联计时并支持删�
   await click(p, "removeSet");
   await click(p, "deleteSet");
   await expect(p.locator(".set-row.done")).toHaveCount(0);
-  await click(p, "undoRemove");
-  await expect(p.locator(".set-row.done")).toHaveCount(1);
+  await expect(p.locator("#undo, [data-action=undoRemove]")).toHaveCount(0);
+  expect((await state(p)).timer).toBeNull();
+  expect((await state(p)).active.exercises[0].sets).toHaveLength(2);
+  await p.locator("[data-field=weight]").first().fill("60");
+  await reps.fill("8");
+  await click(p, "toggleSet");
   await click(p, "finish");
   await expect(p.getByRole("dialog")).toContainText("480 kg");
   await click(p, "confirmFinish");
@@ -131,6 +135,10 @@ test("动作替换、排序、交替组、RPE 和动作备注随重启保留", a
   await p.locator(".exercise-card").nth(1).locator(".check").first().click();
   const timer = (await state(p)).timer;
   expect(timer.duration).toBe(90);
+  await p.reload();
+  const paired = (await state(p)).active.exercises;
+  expect(paired[0].pair).toBe(paired[1].id);
+  expect(paired[1].pair).toBe(paired[0].id);
   await p
     .locator(".exercise-card")
     .nth(1)
@@ -138,12 +146,12 @@ test("动作替换、排序、交替组、RPE 和动作备注随重启保留", a
     .click();
   await click(p, "removeExercise");
   expect((await state(p)).timer).toBeNull();
-  await click(p, "undoRemove");
-  expect((await state(p)).timer).toEqual(timer);
+  await expect(p.locator("#undo, [data-action=undoRemove]")).toHaveCount(0);
   await p.reload();
   const w = (await state(p)).active;
   expect(w.exercises[0].note).toBe("2 档");
-  expect(w.exercises[0].pair).toBe(w.exercises[1].id);
+  expect(w.exercises).toHaveLength(1);
+  expect(w.exercises[0].pair).toBeUndefined();
   expect(w.exercises[0].sets[0].effort).toBe("RPE 7");
 });
 test("足迹在跨年后跟随当前月份", async ({ page: p }) => {

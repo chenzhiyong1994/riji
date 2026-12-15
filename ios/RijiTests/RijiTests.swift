@@ -32,7 +32,7 @@ final class RijiTests: XCTestCase {
         window.makeKeyAndVisible()
         for _ in 0..<100 {
             if (try? await js("typeof window.handleBack === 'function'")) as? Bool == true {
-                _ = try await js("window.handleBack()")
+                _ = try await js("document.querySelector('#welcome')?.click(); true")
                 return
             }
             try await Task.sleep(nanoseconds: 100_000_000)
@@ -89,6 +89,11 @@ final class RijiTests: XCTestCase {
         try await reopen()
         let weight = try await js("document.querySelector('[data-field=weight]').value") as? String
         XCTAssertEqual(weight, "60")
+        let consumed = try await js("window.handleBack()") as? Bool
+        XCTAssertEqual(consumed, true)
+        try await click("[data-action=resumeWorkout]")
+        let done = try await js("document.querySelectorAll('.set-row.done').length") as? Int
+        XCTAssertEqual(done, 1)
         try await click("[data-action=finish]")
         try await click("[data-action=confirmFinish]")
         let total = try await js("TrainCore.workoutStats(JSON.parse(NativeStore.load()).sessions[0]).volume") as? Int

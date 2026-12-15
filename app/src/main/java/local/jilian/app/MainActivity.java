@@ -643,7 +643,8 @@ public class MainActivity extends Activity {
     web.evaluateJavascript(
       "window.handleBack && window.handleBack()",
       result -> {
-        if (!"true".equals(result)) moveTaskToBack(true);
+        // A loading or interrupted WebView has not confirmed the root screen.
+        if ("false".equals(result)) moveTaskToBack(true);
       }
     );
   }

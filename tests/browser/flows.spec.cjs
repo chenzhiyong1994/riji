@@ -127,6 +127,7 @@ test("动作搜索、离线演示、收藏、自定义动作与模版编辑", as
   await click(page, "savePlan");
   await page.getByRole("button", { name: /我的推训练/ }).click();
   await click(page, "editPlan");
+  await page.locator(".plan-toggle").nth(1).click();
   await click(page, "planUp");
   await click(page, "savePlan");
   await page.getByRole("button", { name: /我的推训练/ }).click();

@@ -1,0 +1,176 @@
+const { test, expect } = require("@playwright/test");
+const C = require("../../app/src/main/assets/core.js");
+
+const read = (p) =>
+  p.evaluate(() => JSON.parse(localStorage.getItem("jilian-state")));
+const sync = (p) => p.locator("[data-action=syncField]:visible");
+const values = (w, field) => w.exercises[0].sets.map((s) => s[field]);
+
+async function start(page, mode = "weight") {
+  const exercise = {
+    id: mode === "time" ? "plank_recorder" : "benchpress",
+    name: "测试动作",
+    category: "胸",
+    mode,
+  };
+  let state = C.startWorkout(C.initialState());
+  state.settings.fastStart = true;
+  state = C.addExercise(state, exercise.id, [exercise]);
+  const ex = state.active.exercises[0];
+  ex.sets = Array.from({ length: 5 }, (_, i) => ({
+    ...C.initialSet(mode),
+    weight: mode === "weight" ? 5 + i : 0,
+    reps: i + 6,
+    done: i === 0,
+  }));
+  state.timer = {
+    setId: ex.sets[0].id,
+    duration: 90,
+    endsAt: Date.now() + 90000,
+  };
+  state.active.exercises.push({ ...C.clone(ex), id: C.uid() });
+  await page.addInitScript((data) => {
+    if (!localStorage.getItem("jilian-state"))
+      localStorage.setItem("jilian-state", JSON.stringify(data));
+    window.selections = 0;
+    const original = HTMLInputElement.prototype.select;
+    HTMLInputElement.prototype.select = function () {
+      if (this.dataset.field) window.selections++;
+      return original.call(this);
+    };
+  }, state);
+  await page.goto("/");
+  await expect(page.locator(".exercise-card")).toHaveCount(2);
+  return page.locator(".exercise-card").first();
+}
+
+test("聚焦和微调不触发全选，首位键入覆盖，重量和次数只同步同一动作的其余未完成组", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  const card = await start(page);
+  const before = await read(page);
+  const weight = card.locator("[data-field=weight]").nth(2);
+  await weight.click();
+  await card.locator('[data-delta="2.5"]').click();
+  await expect(weight).toHaveValue("9.5");
+  expect(await page.evaluate(() => window.selections)).toBe(0);
+  const allowMenu = (el) =>
+    el.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+    );
+  expect(await weight.evaluate(allowMenu)).toBe(false);
+  expect(await page.locator("#workout-notes").evaluate(allowMenu)).toBe(true);
+  await weight.blur();
+  await weight.click();
+  await page.keyboard.type("37.5");
+  await expect(weight).toHaveValue("37.5");
+  await expect(sync(page)).toHaveAccessibleName(/重量.*未完成/);
+  await sync(page).click();
+  const first = await read(page);
+  expect(values(first.active, "weight")).toEqual([5, 37.5, 37.5, 37.5, 37.5]);
+  expect(values(first.active, "reps")).toEqual(values(before.active, "reps"));
+  expect(first.active.exercises[1]).toEqual(before.active.exercises[1]);
+  expect(first.timer).toEqual(before.timer);
+  await expect(weight).toBeFocused();
+  await weight.press("Enter");
+  const reps = card.locator("[data-field=reps]").nth(2);
+  await expect(reps).toBeFocused();
+  await page.keyboard.type("12");
+  await expect(sync(page)).toHaveAccessibleName(/次数.*未完成/);
+  await sync(page).click();
+  expect(values((await read(page)).active, "reps")).toEqual([
+    6, 12, 12, 12, 12,
+  ]);
+  await expect(page.locator("#running-summary")).toContainText("60 kg");
+  await page.reload();
+  await expect(card.locator("[data-field=weight]").nth(4)).toHaveValue("37.5");
+  await expect(card.locator("[data-field=reps]").nth(1)).toHaveValue("12");
+});
+
+test("同步秒数不改可选次数，允许同步可选的零次", async ({ page }) => {
+  const card = await start(page, "time");
+  await card.locator("[data-field=seconds]").nth(3).fill("45");
+  await sync(page).click();
+  const w = (await read(page)).active;
+  expect(values(w, "seconds")).toEqual([60, 45, 45, 45, 45]);
+  expect(values(w, "reps")).toEqual([6, 7, 8, 9, 10]);
+  await card.locator("[data-field=reps]").nth(2).fill("0");
+  await sync(page).click();
+  expect(values((await read(page)).active, "reps")).toEqual([6, 0, 0, 0, 0]);
+});
+
+test.describe("触屏录入", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 460 },
+  });
+  test("键盘压缩视口后，末组的输入框和同步按钮都在计时条上方", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 850 });
+    const card = await start(page);
+    const weight = card.locator("[data-field=weight]").last();
+    await weight.tap();
+    await expect(sync(page)).toBeVisible();
+    await page.waitForTimeout(240);
+    await page.setViewportSize({ width: 390, height: 380 });
+    await expect
+      .poll(async () => {
+        const input = await weight.boundingBox();
+        const action = await sync(page).boundingBox();
+        const timer = await page.locator(".rest-bar").boundingBox();
+        return input.y >= 0 && action.y + action.height <= timer.y;
+      })
+      .toBe(true);
+  });
+  test("触摸微调和同步不丢焦点，下一组一次点按即可完成", async ({ page }) => {
+    const card = await start(page);
+    const input = card.locator("[data-field=weight]").nth(1);
+    await input.tap();
+    await card.locator('[data-delta="2.5"]').tap();
+    await expect(input).toBeFocused();
+    await sync(page).tap();
+    await expect(input).toBeFocused();
+    await expect(card.locator("[data-field=weight]").last()).toHaveValue("8.5");
+    const check = card.locator("[data-action=toggleSet]").nth(2);
+    await check.tap();
+    await expect(check).toHaveAttribute("aria-pressed", "true");
+    await expect(sync(page)).toHaveCount(0);
+  });
+});
+
+test("同步校验数值，写入失败回到保存前状态，批量更新只写一次", async ({
+  page,
+}) => {
+  const card = await start(page);
+  const before = await read(page);
+  const weight = card.locator("[data-field=weight]").nth(1);
+  const reps = card.locator("[data-field=reps]").nth(1);
+  for (const invalid of ["", "0", "3.5", "-1"]) {
+    await reps.fill(invalid);
+    await sync(page).click();
+    await expect(reps).toHaveValue("7");
+    expect(await read(page)).toEqual(before);
+  }
+  await page.evaluate(() => {
+    const save = Storage.prototype.setItem;
+    window.writes = 0;
+    Storage.prototype.setItem = function (...args) {
+      if (++window.writes === 1) throw Error("测试写入失败");
+      return save.apply(this, args);
+    };
+  });
+  await weight.fill("100");
+  await sync(page).click();
+  await expect(page.locator("#toast")).toHaveText("测试写入失败");
+  await expect(weight).toHaveValue("6");
+  await expect(card.locator("[data-field=weight]").last()).toHaveValue("9");
+  expect(await read(page)).toEqual(before);
+  await weight.fill("0");
+  await sync(page).click();
+  await weight.blur();
+  expect(values((await read(page)).active, "weight")).toEqual([5, 0, 0, 0, 0]);
+  expect(await page.evaluate(() => window.writes)).toBe(2);
+});

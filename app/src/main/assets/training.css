@@ -177,6 +177,31 @@ body:has(.sheet) {
   font-size: 13px;
   margin-bottom: 24px;
 }
+.ongoing {
+  margin-bottom: 18px;
+}
+.ongoing .cap {
+  display: flex;
+  justify-content: space-between;
+}
+.ongoing h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rest-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.rest-choices .chip {
+  min-height: 44px;
+  padding: 6px 4px;
+}
+.rest-actions :disabled {
+  opacity: 0.45;
+}
 .sun-etch,
 .finish-art:before {
   position: absolute;
@@ -257,7 +282,6 @@ body:has(.sheet) {
 .home-complete .history-item {
   margin-bottom: 0;
 }
-.weekday-edit,
 .live-options,
 .plan-tools,
 .feelings,
@@ -268,32 +292,6 @@ body:has(.sheet) {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-}
-.weekday-edit {
-  flex-wrap: nowrap;
-  margin: 15px 0 4px;
-}
-.weekday-edit label {
-  display: grid;
-  flex: 1;
-}
-.weekday-edit input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-}
-.weekday-edit span {
-  padding: 10px 0;
-  text-align: center;
-  background: var(--raised);
-  border-radius: 9px;
-}
-.weekday-edit input:checked + span {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-.weekday-edit input:focus-visible + span {
-  outline: 2px solid var(--accent);
 }
 .switch-line {
   min-height: 54px;
@@ -316,6 +314,23 @@ body:has(.sheet) {
 }
 .live-head .between {
   gap: 8px;
+}
+.live-head [data-action="minimizeWorkout"] {
+  background: var(--panel);
+}
+.live-head .icon-btn {
+  flex-shrink: 0;
+}
+.live-pill {
+  white-space: nowrap;
+}
+.live-date {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exercise-head [data-action="expandExercise"] {
+  flex-shrink: 0;
+  min-height: 44px;
 }
 .work-meta {
   min-width: 0;
@@ -405,10 +420,9 @@ progress::-webkit-progress-value {
   font-size: 12px;
 }
 .set-row {
-  grid-template-columns: 44px minmax(46px, 0.75fr) minmax(42px, 1fr) minmax(
-      42px,
-      1fr
-    ) 46px;
+  grid-template-columns:
+    44px minmax(46px, 0.75fr) minmax(42px, 1fr) minmax(42px, 1fr)
+    46px;
   gap: 7px;
   min-height: 44px;
   margin: 7px 0;
@@ -422,6 +436,7 @@ progress::-webkit-progress-value {
   font-size: 18px;
   height: 44px;
   border: 1px solid transparent;
+  -webkit-touch-callout: none;
 }
 .set-row.current input {
   border-color: var(--accent);
@@ -433,18 +448,35 @@ progress::-webkit-progress-value {
 .set-row.invalid input {
   border-color: var(--danger);
 }
-.weight-controls:not([hidden]) {
+.set-controls {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 3px;
 }
-.weight-controls .chip,
-.weight-controls .text-btn {
+.set-controls .chip,
+.set-controls .text-btn {
   min-height: 44px;
-  min-width: 44px;
-  padding: 5px;
+  padding: 4px 2px;
   font-size: 13px;
+}
+.set-controls .chip {
+  flex: 1 1 44px;
+  max-width: 58px;
+  background: var(--raised);
+  color: var(--text);
+}
+.set-controls .text-btn {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.set-controls [data-action="syncField"] {
+  min-width: calc(9em + 12px);
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--soft);
+  font-size: clamp(12px, 3.6vw, 13px);
+  font-weight: 600;
 }
 .target-tip {
   display: flex;
@@ -538,25 +570,6 @@ progress::-webkit-progress-value {
 .hold-clock {
   font-size: 52px;
   text-align: center;
-}
-#undo {
-  position: fixed;
-  left: 50%;
-  bottom: 165px;
-  transform: translateX(-50%);
-  background: var(--text);
-  color: var(--bg);
-  padding: 5px 16px;
-  border-radius: 12px;
-  z-index: 42;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  white-space: nowrap;
-}
-#undo button {
-  color: inherit;
-  text-decoration: underline;
 }
 .memo {
   font-size: 13px;
@@ -750,6 +763,18 @@ progress::-webkit-progress-value {
   flex: 1;
   background: var(--accent);
   border-radius: 4px 4px 0 0;
+}
+@media (max-width: 389px) {
+  .live-head .between {
+    gap: 5px;
+  }
+  .live-head .primary {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .live-date {
+    display: none;
+  }
 }
 @media (max-width: 360px) {
   .exercise-card {

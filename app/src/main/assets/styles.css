@@ -487,34 +487,104 @@ small,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.sheet.body-sheet:has(.plan-editor) {
+  height: auto;
+}
+.body-scroll:has(.plan-editor) {
+  flex: 0 1 auto;
+}
+.plan-editor .sheet-field,
+.sheet-actions.plan-actions {
+  margin: 0;
+}
+.plan-actions .danger-btn {
+  flex: none;
+}
+.plan-actions .primary {
+  min-width: 0;
+}
+.plan-heading {
+  margin: 16px 0 4px;
+}
+.plan-heading small {
+  margin-left: 4px;
+  font-weight: 500;
+}
 .plan-exercise {
-  padding: 0 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  margin-bottom: 14px;
+  border-top: 1px solid var(--line);
+  scroll-margin-block: 12px;
+}
+.plan-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 14px 0;
+}
+.plan-toggle .thumb {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.plan-toggle strong {
+  font-size: 15px;
+}
+.plan-toggle small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.plan-toggle > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transform: rotate(90deg);
+}
+.plan-toggle[aria-expanded="true"] > .icon {
+  transform: rotate(-90deg);
+  color: var(--accent-ink);
+}
+.plan-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-bottom: 4px;
+}
+.plan-editor .text-btn {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.plan-options [data-action="planRemove"] {
+  color: var(--danger);
 }
 .plan-target-fields {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 8px;
 }
-.plan-target-fields .sheet-field {
-  margin: 10px 0;
+.plan-target-fields label {
+  grid-column: span 2;
+}
+.plan-target-fields label:nth-child(n + 4),
+.plan-target-fields:has(> :last-child:nth-child(4)) label {
+  grid-column: span 3;
 }
 .plan-target-fields input {
-  width: 100%;
-  min-width: 0;
+  padding: 9px 6px;
+  text-align: center;
+}
+.plan-target-fields input::placeholder {
+  color: var(--muted);
+  font-size: 13px;
 }
 .plan-target-fields .sheet-field span {
   font-size: 12px;
-}
-.plan-target-default {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
+  margin-bottom: 4px;
 }
 .plan h3 {
   overflow-wrap: anywhere;

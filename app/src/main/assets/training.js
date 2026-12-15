@@ -36,10 +36,12 @@ window.RijiTraining = function (api) {
   let historyRef,
     historyDate,
     previous,
-    expanded = new Set(),
-    pendingUndo,
-    undoHandle,
     lastSound = 0;
+  const folded = new Set();
+  const restFor = (e) =>
+    api.data.settings.restSeconds
+      ? (e.restSeconds ?? api.data.settings.restSeconds)
+      : 0;
   function prior(e) {
     const date = current().date;
     if (historyRef !== api.data.sessions || historyDate !== date) {
@@ -126,9 +128,6 @@ window.RijiTraining = function (api) {
     return [
       p.pinned ? "已置顶" : "",
       p.exerciseIds.length + " 个动作",
-      p.weekdays?.length
-        ? "周" + p.weekdays.map((i) => "日一二三四五六"[i]).join("、")
-        : "",
       done.length
         ? `完成 ${done.length} 次 · 上次 ${done[0].date.slice(5)}`
         : "",
@@ -189,6 +188,18 @@ window.RijiTraining = function (api) {
         )
       : "";
   }
+  function ongoing(w) {
+    const stats = C.workoutStats(w);
+    return `<section class="today-card ongoing">
+      <div class="sun-etch" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="cap">训练中 · ${w.date} <span id="active-duration">${duration(stats.duration)}</span></div>
+        <h2>${esc(w.title)}</h2>
+        <p>${w.exercises.length} 个动作 · 已完成 ${stats.sets} / ${count(w)} 组</p>
+        ${btn("resumeWorkout", icon("play") + " 继续训练", "primary wide")}
+      </div>
+    </section>`;
+  }
   function home() {
     const { data, day } = api;
     const records = data.sessions
@@ -207,23 +218,26 @@ window.RijiTraining = function (api) {
       "训练",
       prettyDate(day),
       ib("timerSettings", "clock", "休息计时器") +
-        ib("newWorkout", "plus", "新建训练"),
+        (data.active ? "" : ib("newWorkout", "plus", "新建训练")),
     );
-    const hero = records.length
-      ? `<div class="home-complete"><div class="between"><h2>${today ? "今日" : prettyDate(day)}已完成</h2>${btn("sharePeriod", "分享日签 " + icon("arrow"), "text-btn", idAttr(day))}</div>${records.map(historyCard).join("")}</div>`
-      : `<div class="today-card"><div class="sun-etch" aria-hidden="true"></div><div class="hero-content"><div class="cap">${first ? "从一次训练开始" : plan ? "接下来 · " + (plan.group ? esc(plan.group) : "我的计划") : last ? "最近一次 · " + prettyDate(last.date) : "自由训练"}</div>
+    const hero =
+      data.active && !records.length
+        ? ""
+        : records.length
+          ? `<div class="home-complete"><div class="between"><h2>${today ? "今日" : prettyDate(day)}已完成</h2>${btn("sharePeriod", "分享日签 " + icon("arrow"), "text-btn", idAttr(day))}</div>${records.map(historyCard).join("")}</div>`
+          : `<div class="today-card"><div class="sun-etch" aria-hidden="true"></div><div class="hero-content"><div class="cap">${first ? "从一次训练开始" : plan ? "接下来 · " + (plan.group ? esc(plan.group) : "我的计划") : last ? "最近一次 · " + prettyDate(last.date) : "自由训练"}</div>
         <h2>${first ? "今天，练什么？" : esc(plan?.name || last?.title || "记录一次训练")}</h2>
         <p>${plan ? plan.exerciseIds.length + " 个动作" + (specific ? " · " + total + " 组" : " · 沿用上次记录") : last ? last.exercises.length + " 个动作 · " + C.workoutStats(last).sets + " 组" : "选好第一个动作，就可以记录了。"}</p>
         ${plan ? btn("startSuggested", icon("play") + " 开始训练", "primary wide", idAttr(plan.id)) : last ? btn("repeatSession", icon("play") + " 照这次再练", "primary wide", idAttr(last.id) + ' data-day="' + day + '"') : btn("freeStart", icon("play") + " 自由训练", "primary wide")}
         </div></div>`;
     return (
       heading +
-      `<div class="week-panel"><div class="between"><strong>${today ? "本周训练" : "所在周训练"}</strong><span>${week(day)} / ${data.settings.weekGoal} 天</span></div>${weekStrip()}</div>${hero}
+      `<div class="week-panel"><div class="between"><strong>${today ? "本周训练" : "所在周训练"}</strong><span>${week(day)} / ${data.settings.weekGoal} 天</span></div>${weekStrip()}</div>${data.active ? ongoing(data.active) : ""}${hero}
       ${progressHint(plan, day)}
-      <div class="quick-grid">${first ? btn("templates", icon("book") + " 选择训练模板", "secondary") : btn("freeStart", icon("plus") + " 自由训练", "secondary")}${last && (records.length || plan) ? btn("repeatSession", icon("copy") + " 重复上次", "secondary", idAttr(last.id) + ' data-day="' + day + '"') : btn("newWorkout", icon("calendar") + " 指定日期", "secondary")}</div>
+      ${data.active ? "" : `<div class="quick-grid">${first ? btn("templates", icon("book") + " 选择训练模板", "secondary") : btn("freeStart", icon("plus") + " 自由训练", "secondary")}${last && (records.length || plan) ? btn("repeatSession", icon("copy") + " 重复上次", "secondary", idAttr(last.id) + ' data-day="' + day + '"') : btn("newWorkout", icon("calendar") + " 指定日期", "secondary")}</div>`}
       ${data.settings.backupReminder && data.sessions.length && (!data.settings.lastBackup || Date.parse(C.dateKey()) - Date.parse(data.settings.lastBackup) > 30 * 86400000) ? btn("export", "近期未备份 · 导出本机记录 " + icon("arrow"), "text-btn wide") : ""}
       <div class="between section"><h2>我的计划</h2><div class="row">${data.plans.length ? btn("managePlans", "管理", "text-btn") : ""}${btn("newPlan", icon("plus") + "新建", "text-btn")}</div></div>${planList()}
-      ${first ? "" : btn("templates", icon("book") + " 训练模板 · 8 个场景 " + icon("chevron"), "template-link")}
+      ${first && !data.active ? "" : btn("templates", icon("book") + " 训练模板 · 8 个场景 " + icon("chevron"), "template-link")}
       ${last && !records.length ? '<div class="between section"><h2>最近训练</h2></div>' + historyCard(last) : ""}`
     );
   }
@@ -245,24 +259,33 @@ window.RijiTraining = function (api) {
     ${btn("toggleSet", icon("check"), "check " + (s.done ? "done" : ""), attr + ' aria-label="' + (s.done ? "取消" : "完成") + "第" + (i + 1) + '组" aria-pressed="' + s.done + '"')}
     ${s.effort ? '<small class="set-effort">' + esc(s.effort) + "</small>" : ""}${e.mode === "time" && !s.done ? btn("holdSet", icon("clock") + " 开始计时", "text-btn timed-set", attr) : ""}</div>`;
   }
-  function exerciseCard(e, i) {
+  const foldButton = (id, collapsed) =>
+    btn(
+      "expandExercise",
+      collapsed ? "展开" : "收起",
+      "text-btn",
+      idAttr(id) + ' aria-expanded="' + !collapsed + '"',
+    );
+  const foldSummary = (e) =>
+    `<div class="cap">✓ 完成 ${e.sets.length} 组 · ${amountLabel({ exercises: [e], startedAt: Date.now() })}</div>`;
+  function exerciseCard(e) {
     const priorEx = prior(e),
       target = currentPlan()?.targets?.[e.exerciseId],
       done = e.sets.filter((t) => t.done && C.validSet(e, t)).length,
       finished = e.sets.length && done === e.sets.length,
-      collapsed = finished && !expanded.has(e.id);
+      collapsed = finished && folded.has(e.id),
+      rest = restFor(e);
     const plan = target
       ? ` · ${target.sets} 组 × ${e.mode === "time" ? target.seconds + " 秒" : target.reps + (target.high ? "–" + target.high : "") + " 次"}`
       : "";
     return `<article class="exercise-card ${collapsed ? "folded" : ""}" data-card="${esc(e.id)}">
       <div class="row exercise-head">${thumb(movement(e.exerciseId))}
-        <button class="grow" data-action="detail" ${idAttr(e.exerciseId)}><h3>${esc(e.name)}</h3><small>${e.pair ? "超级组 · " : ""}${esc(e.category)}${plan} · ${e.restSeconds ?? api.data.settings.restSeconds} 秒休息</small></button>
-        ${finished ? btn("expandExercise", collapsed ? "展开" : "收起", "text-btn", idAttr(e.id)) : ""}${ib("exerciseMenu", "more", "动作选项", idAttr(e.id))}</div>
-      ${collapsed ? `<div class="cap">✓ 完成 ${done} 组 · ${amountLabel({ exercises: [e], startedAt: Date.now() })}</div>` : ""}
+        <button class="grow" data-action="detail" ${idAttr(e.exerciseId)}><h3>${esc(e.name)}</h3><small>${e.pair ? "超级组 · " : ""}${esc(e.category)}${plan} · ${rest ? rest + " 秒休息" : "不计时"}</small></button>
+        ${finished ? foldButton(e.id, collapsed) : ""}${ib("exerciseMenu", "more", "动作选项", idAttr(e.id))}</div>
+      ${collapsed ? foldSummary(e) : ""}
       <div class="exercise-body" ${collapsed ? "hidden" : ""}>${e.note ? '<p class="memo">' + esc(e.note) + "</p>" : ""}
       <div class="set-row labels"><span>组 ▾</span><span>上次</span><span>${e.mode === "time" ? "秒" : e.mode === "reps" ? "方式" : "重量 kg"}</span><span>${e.mode === "time" ? "可选次数" : "次数"}</span><span>完成</span></div>
       ${e.sets.map((s, k) => setRow(e, s, k, priorEx?.sets[k])).join("")}
-      ${e.mode === "weight" ? `<div class="weight-controls" hidden>${[-5, -2.5, 2.5, 5].map((n) => btn("adjustWeight", (n > 0 ? "+" : "") + n, "chip", 'data-delta="' + n + '"')).join("")}${btn("nextInput", "下一项", "text-btn")}</div>` : ""}
       ${btn("addSet", "＋ 添加一组", "add-set", idAttr(e.id))}</div></article>`;
   }
   function progress() {
@@ -284,7 +307,7 @@ window.RijiTraining = function (api) {
   function activePage() {
     const w = current();
     return `<div class="running"><div class="live-head">
-      <div class="between"><button class="work-meta" data-action="editActive"><span class="live-pill"><span id="active-duration">${duration(C.workoutStats(w).duration)}</span> · ${w.date}</span>
+      <div class="between">${ib("minimizeWorkout", "down", "收起训练，返回首页")}<button class="work-meta" data-action="editActive"><span class="live-pill"><span id="active-duration">${duration(C.workoutStats(w).duration)}</span><span class="live-date">· ${w.date}</span></span>
       <h2>${esc(w.title)} ${icon("chevron")}</h2></button>${ib("timerSettings", "clock", "休息计时器")}${btn("finish", "完成训练", "primary")}</div>
       <div id="running-summary">${progress()}</div>${jumpList()}</div>
       ${C.workoutStats(w).duration > 4 * 3600 ? btn("editActive", "已超过 4 小时，点此检查训练时长", "text-btn wide") : ""}
@@ -350,7 +373,7 @@ window.RijiTraining = function (api) {
       <div class="quick-grid">${btn("saveAsPlan", plan ? "同步到计划" : "保存为计划", "secondary", idAttr(w.id))}${btn("dismissSummary", "完成", "secondary")}</div></section>`;
   }
   function page() {
-    if (current()) return activePage();
+    if (current()) return api.minimized ? home() : activePage();
     const w = session(api.review);
     return w ? finishPage(w) : home();
   }
@@ -428,30 +451,50 @@ window.RijiTraining = function (api) {
   }
   function bringIntoView(el, force = false) {
     if (!el) return;
-    const r = el.getBoundingClientRect(),
-      top = $(".live-head")?.getBoundingClientRect().bottom || 0,
+    const viewport = window.visualViewport,
+      offset = viewport?.offsetTop || 0,
+      head = $(".live-head"),
+      r = el.getBoundingClientRect(),
+      top =
+        head && getComputedStyle(head).position === "sticky"
+          ? Math.max(offset, head.getBoundingClientRect().bottom)
+          : offset,
       floor = Math.min(
-        window.visualViewport?.height || innerHeight,
+        offset + (viewport?.height || innerHeight),
         $(".rest-bar")?.getBoundingClientRect().top ||
           $(".bottom-nav")?.getBoundingClientRect().top ||
           innerHeight,
       );
-    if (force || r.top < top || r.bottom > floor)
-      window.scrollBy(0, r.top - top - 10);
+    if (force || r.top < top) window.scrollBy(0, r.top - top - 10);
+    else if (r.bottom > floor)
+      window.scrollBy(0, Math.min(r.bottom - floor + 10, r.top - top - 10));
+  }
+  function toggleFold(button) {
+    const { id } = button.dataset;
+    const card = button.closest(".exercise-card");
+    const hide = !folded.has(id);
+    if (hide) {
+      folded.add(id);
+      card
+        .querySelector(".exercise-head")
+        .insertAdjacentHTML("afterend", foldSummary(exercise(current(), id)));
+    } else {
+      folded.delete(id);
+      card.querySelector(":scope > .cap")?.remove();
+    }
+    card.classList.toggle("folded", hide);
+    card.querySelector(".exercise-body").hidden = hide;
+    button.setAttribute("aria-expanded", String(!hide));
+    button.textContent = hide ? "展开" : "收起";
   }
   function jump(id) {
     const card = [...document.querySelectorAll(".exercise-card")].find(
       (el) => el.dataset.card === id,
     );
-    if (card?.classList.contains("folded")) {
-      expanded.add(id);
-      card.outerHTML = exerciseCard(exercise(current(), id));
-    }
-    const row = [...document.querySelectorAll(".exercise-card")].find(
-      (el) => el.dataset.card === id,
-    );
-    bringIntoView(row, true);
-    row?.querySelector("[data-action=detail]")?.focus({ preventScroll: true });
+    if (card?.classList.contains("folded"))
+      toggleFold(card.querySelector("[data-action=expandExercise]"));
+    bringIntoView(card, true);
+    card?.querySelector("[data-action=detail]")?.focus({ preventScroll: true });
   }
   function markNext() {
     const next = $(".running .set-row:not(.labels):not(.done)");
@@ -464,12 +507,60 @@ window.RijiTraining = function (api) {
   function syncStats() {
     if ($("#running-summary")) $("#running-summary").innerHTML = progress();
   }
-  function updateNumber(el) {
+  function syncCompletion(card, ex) {
+    const completed = ex.sets.every((t) => t.done && C.validSet(ex, t));
+    const button = card.querySelector("[data-action=expandExercise]");
+    if (completed !== !!button) {
+      if (completed)
+        card
+          .querySelector("[data-action=exerciseMenu]")
+          .insertAdjacentHTML("beforebegin", foldButton(ex.id, false));
+      else button.remove();
+      const item = [...document.querySelectorAll(".jump-list button")].find(
+        (b) => b.dataset.id === ex.id,
+      );
+      if (item)
+        item.textContent =
+          (completed
+            ? "✓"
+            : String(current().exercises.indexOf(ex) + 1).padStart(2, "0")) +
+          " " +
+          ex.name;
+    }
+    return completed;
+  }
+  function updateNumber(el, sync = false) {
     const { e, s, field } = el.dataset;
     try {
       if (el.value.trim() === "") throw Error("请输入数值，未负重可填 0");
+      // A quick action may have already saved this value before blur.
+      if (
+        !sync &&
+        exercise(current(), e).sets.find((t) => t.id === s)[field] ===
+          el.valueAsNumber
+      )
+        return;
       const next = C.updateSet(api.data, e, s, { [field]: el.value });
+      if (!sync) return persist(next);
+      const target = exercise(next.active, e);
+      const value = target.sets.find((t) => t.id === s)[field];
+      if (
+        !value &&
+        (field === "seconds" || (field === "reps" && target.mode !== "time"))
+      )
+        throw Error("请填写大于 0 的" + fieldNames[field]);
+      const otherSets = new Set();
+      for (const set of target.sets) {
+        if (set.done || set.id === s) continue;
+        set[field] = value;
+        otherSets.add(set.id);
+      }
+      // One atomic write for the edited cell and all its destinations.
       persist(next);
+      const card = el.closest(".exercise-card");
+      for (const input of card.querySelectorAll('[data-field="' + field + '"]'))
+        if (otherSets.has(input.dataset.s)) input.value = value;
+      return otherSets.size;
     } finally {
       const ex = exercise(current(), e),
         set = ex.sets.find((t) => t.id === s);
@@ -478,6 +569,7 @@ window.RijiTraining = function (api) {
         "invalid",
         set.done && !C.validSet(ex, set),
       );
+      if (set.done) syncCompletion(el.closest(".exercise-card"), ex);
       syncStats();
     }
   }
@@ -490,7 +582,7 @@ window.RijiTraining = function (api) {
     const next = C.updateSet(api.data, e, s, patch);
     if (!t.done && !C.validSet(ex, { ...t, ...patch }))
       throw Error("请先填写有效的" + (ex.mode === "time" ? "秒数" : "次数"));
-    const seconds = ex.restSeconds ?? api.data.settings.restSeconds;
+    const seconds = restFor(ex);
     const pair = exercise(next.active, ex.pair);
     const skip =
       pair &&
@@ -510,76 +602,36 @@ window.RijiTraining = function (api) {
     const card = el.closest(".exercise-card"),
       idx = ex.sets.indexOf(t),
       newEx = exercise(current(), e);
-    const completed = newEx.sets.every((x) => x.done && C.validSet(newEx, x));
-    if (completed) expanded.delete(e);
-    if (completed || card.querySelector("[data-action=expandExercise]")) {
-      card.outerHTML = exerciseCard(newEx);
-      if ($(".jump-list")) $(".jump-list").outerHTML = jumpList();
-    } else {
-      const row = el.closest(".set-row");
-      row.outerHTML = setRow(newEx, newEx.sets[idx], idx, prior(ex)?.sets[idx]);
-    }
-    const nextRow = markNext();
+    const completed = syncCompletion(card, newEx);
+    const row = el.closest(".set-row");
+    row.outerHTML = setRow(newEx, newEx.sets[idx], idx, prior(ex)?.sets[idx]);
+    markNext();
     if (!t.done) {
       feedback();
       if (pair && pair.sets.some((x) => !x.done)) jump(pair.id);
-      else {
-        const row =
-          [...document.querySelectorAll(".exercise-card")]
-            .find((c) => c.dataset.card === e)
-            ?.querySelector(".set-row:not(.labels):not(.done)") || nextRow;
+      else if (!completed) {
+        const row = [...document.querySelectorAll(".exercise-card")]
+          .find((c) => c.dataset.card === e)
+          ?.querySelector(".set-row:not(.labels):not(.done)");
         if (row) bringIntoView(row);
-        else if (completed) toast("本次动作已完成，可以结束训练或继续加组");
       }
     }
-  }
-  function resetUndo() {
-    clearTimeout(undoHandle);
-    pendingUndo = null;
-    $("#undo")?.remove();
   }
   function removeItem(id, setId) {
     const next = C.workoutDraft(api.data),
       e = exercise(next.active, id);
-    const at = next.active.exercises.indexOf(e),
-      index = e.sets.findIndex((t) => t.id === setId);
-    const item = setId
-      ? e.sets.splice(index, 1)[0]
-      : next.active.exercises.splice(at, 1)[0];
-    const pair = item.pair;
-    if (!setId) pairOff(next.active, item);
-    const timer = next.timer;
-    if (
-      setId
-        ? next.timer?.setId === setId
-        : item.sets.some((t) => t.id === next.timer?.setId)
-    )
-      next.timer = null;
+    if (setId) {
+      e.sets = e.sets.filter((set) => set.id !== setId);
+      if (next.timer?.setId === setId) next.timer = null;
+    } else {
+      pairOff(next.active, e);
+      next.active.exercises = next.active.exercises.filter((x) => x !== e);
+      if (e.sets.some((t) => t.id === next.timer?.setId)) next.timer = null;
+    }
     persist(next);
+    folded.delete(id);
     closeModal();
     render();
-    pendingUndo = {
-      workoutId: current().id,
-      id,
-      item,
-      setId,
-      index,
-      at,
-      pair,
-      timer: next.timer ? null : timer,
-    };
-    clearTimeout(undoHandle);
-    let box = $("#undo");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "undo";
-      document.body.appendChild(box);
-    }
-    box.innerHTML = `已删除${setId ? "这一组" : "动作"} ${btn("undoRemove", "撤销", "text-btn")}`;
-    undoHandle = setTimeout(() => {
-      box.remove();
-      pendingUndo = null;
-    }, 6000);
   }
   function move(id, to) {
     mutate((s) => {
@@ -690,18 +742,6 @@ window.RijiTraining = function (api) {
     render();
     toast("已更新训练");
   }
-  function groupFields(p) {
-    return (
-      field(
-        "计划分组 · 同组按列表顺序循环",
-        "plan-group",
-        p.group || "",
-        "text",
-        'maxlength="100" placeholder="例如：推拉腿"',
-      ) +
-      `<div class="weekday-edit">${[1, 2, 3, 4, 5, 6, 0].map((i) => `<label><input type="checkbox" value="${i}" ${p.weekdays?.includes(i) ? "checked" : ""} /><span>${"日一二三四五六"[i]}</span></label>`).join("")}</div><p class="hint">可选训练日。当日计划优先，未指定时按最近计划与分组推荐。</p>`
-    );
-  }
   function planFrom(w) {
     const existing = w.endedAt && api.data.plans.find((p) => p.id === w.planId);
     const plan = {
@@ -758,9 +798,10 @@ window.RijiTraining = function (api) {
         return [
           e.name,
           `<div class="quick-grid">${btn("moveUp", "上移", "secondary", i ? "" : "disabled")}${btn("moveDown", "下移", "secondary", i === w.exercises.length - 1 ? "disabled" : "")}</div>
-        ${field("动作备注", "ex-note", e.note || "", "text", 'maxlength="500" placeholder="记录器械档位、握距等"')}
-        ${selectField("超级组 · 两个动作交替完成后休息", "ex-pair", [["", "不组合"], ...w.exercises.filter((x) => x.id !== e.id).map((x) => [x.id, x.name])], e.pair || "")}
-        ${field("组间休息（秒）", "ex-rest", e.restSeconds ?? api.data.settings.restSeconds, "number", 'step="1" min="0" max="3600"')}
+        ${field("动作备注", "ex-note", m.draft?.note ?? e.note ?? "", "text", 'maxlength="500" placeholder="记录器械档位、握距等"')}
+        ${selectField("超级组 · 两个动作交替完成", "ex-pair", [["", "不组合"], ...w.exercises.filter((x) => x.id !== e.id).map((x) => [x.id, x.name])], m.draft?.pair ?? e.pair ?? "")}
+        ${field("组间休息（秒，留空不计时）", "ex-rest", m.draft?.rest ?? (restFor(e) || ""), "number", 'step="1" min="0" max="3600" inputmode="numeric" placeholder="不计时"' + (api.data.settings.restSeconds ? "" : " disabled"))}
+        ${api.data.settings.restSeconds ? "" : '<p class="hint">已关闭自动计时，可在训练页顶部的时钟中开启。</p>'}
         <p class="hint">轻触组号可设置热身、递减、用力程度或删除。拖动动作缩略图可排序。</p>`,
           save("saveExercise", "保存设置") +
             `<div class="quick-grid">${btn("swap", "替换动作", "secondary", e.sets.some((t) => t.done) ? "disabled" : "")}${btn("removeExercise", "移除动作", "danger-btn", idAttr(e.id))}</div>`,
@@ -880,7 +921,7 @@ window.RijiTraining = function (api) {
     openModal("managePlans");
   }
   function planButtons(p) {
-    return `<p class="hint">${esc([p.group, planInfo(p)].filter(Boolean).join(" · "))}</p><div class="plan-tools">${btn("pinPlan", p.pinned ? "取消置顶" : "置顶", "text-btn")}${btn("upPlan", "上移", "text-btn")}${btn("copyPlan", "复制", "text-btn")}${btn("archivePlan", p.archived ? "恢复" : "归档", "text-btn")}</div>`;
+    return `<p class="hint">${planInfo(p)}</p><div class="plan-tools">${btn("pinPlan", p.pinned ? "取消置顶" : "置顶", "text-btn")}${btn("upPlan", "上移", "text-btn")}${btn("copyPlan", "复制", "text-btn")}${btn("archivePlan", p.archived ? "恢复" : "归档", "text-btn")}</div>`;
   }
   function timerTick() {
     if (api.modal?.type === "hold" && $(".hold-clock")) {
@@ -968,20 +1009,21 @@ window.RijiTraining = function (api) {
       renderTimer();
     },
     adjustWeight(el) {
-      const input = document.activeElement;
-      if (input?.dataset.field !== "weight") return;
+      const input = controlInput(el);
       input.value = Math.min(
         100000,
         Math.max(0, Number(input.value) + Number(el.dataset.delta)),
       );
+      resetSyncLabel(input);
       updateNumber(input);
-      input.select();
+      replaceOnType = input;
     },
-    nextInput() {
-      document.activeElement
-        ?.closest(".set-row")
-        ?.querySelector("[data-field=reps]")
-        ?.focus();
+    syncField(el) {
+      const count = updateNumber(controlInput(el), true);
+      el.textContent = "已同步 " + count + " 组";
+    },
+    nextInput(el) {
+      el.closest(".set-row").querySelector("[data-field=reps]").focus();
     },
     toggleSet,
     removeSet(el) {
@@ -992,33 +1034,6 @@ window.RijiTraining = function (api) {
     },
     removeExercise(el) {
       removeItem(el.dataset.id);
-    },
-    undoRemove() {
-      const u = pendingUndo;
-      if (!u || current()?.id !== u.workoutId) throw Error("训练已经结束");
-      mutate((s) => {
-        const list = u.setId
-          ? exercise(s.active, u.id)?.sets
-          : s.active.exercises;
-        if (!list || list.length >= 200)
-          throw Error("无法恢复，动作不存在或数量已达上限");
-        if (list.some((x) => x.id === u.item.id)) throw Error("此项已恢复");
-        const item = C.clone(u.item);
-        list.splice(u.setId ? u.index : u.at, 0, item);
-        const partner = u.pair && exercise(s.active, u.pair);
-        if (partner && !partner.pair) {
-          partner.pair = item.id;
-          item.pair = partner.id;
-        }
-        if (
-          !s.timer &&
-          u.timer &&
-          (u.timer.paused || u.timer.endsAt > Date.now())
-        )
-          s.timer = u.timer;
-      });
-      resetUndo();
-      render();
     },
     saveSetMeta() {
       setAction("save");
@@ -1045,12 +1060,7 @@ window.RijiTraining = function (api) {
       $("#memory-photo").replaceChildren();
       $("#session-photo").value = "";
     },
-    expandExercise(el) {
-      const id = el.dataset.id;
-      if (expanded.has(id)) expanded.delete(id);
-      else expanded.add(id);
-      el.closest("article").outerHTML = exerciseCard(exercise(current(), id));
-    },
+    expandExercise: toggleFold,
     jumpExercise(el) {
       jump(el.dataset.id);
     },
@@ -1078,10 +1088,15 @@ window.RijiTraining = function (api) {
       mutate((s) => {
         const e = exercise(s.active, api.modal.id);
         e.note = $("#ex-note").value.trim();
-        const rest = $("#ex-rest").valueAsNumber;
-        if (!Number.isInteger(rest) || rest < 0 || rest > 3600)
-          throw Error("请输入 0 至 3600 之间的整数");
-        e.restSeconds = rest;
+        const rest = $("#ex-rest");
+        if (!rest.validity.valid) throw Error("请输入 0 至 3600 之间的整数");
+        if (!rest.disabled) {
+          const value = Number(rest.value);
+          if (value !== s.settings.restSeconds || e.restSeconds !== undefined)
+            e.restSeconds = value;
+          if (!value && e.sets.some((t) => t.id === s.timer?.setId))
+            s.timer = null;
+        }
         pairOff(s.active, e);
         const pair = exercise(s.active, $("#ex-pair").value);
         if (pair) {
@@ -1148,33 +1163,115 @@ window.RijiTraining = function (api) {
       persist(C.finishWorkout(api.data));
       api.review = w.id;
       api.day = w.date;
-      resetUndo();
       closeModal();
       render();
       window.scrollTo(0, 0);
       feedback();
     },
   };
+  const fieldNames = { weight: "重量", reps: "次数", seconds: "秒数" };
+  const syncLabel = (field) => "同步" + fieldNames[field] + "至未完成组";
+  function controlInput(el) {
+    const bar = el.closest(".set-controls");
+    return bar.parentElement.querySelector(
+      '[data-field="' + bar.dataset.key + '"]',
+    );
+  }
+  function resetSyncLabel(input) {
+    const sync = input
+      .closest(".set-row")
+      .querySelector("[data-action=syncField]");
+    if (sync && sync.textContent !== syncLabel(input.dataset.field))
+      sync.textContent = syncLabel(input.dataset.field);
+  }
+  // Replace on the first digit without creating a native selection toolbar.
+  // A second tap or deliberate caret movement switches to ordinary editing.
+  let replaceOnType;
   document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".weight-controls")) e.preventDefault();
+    // Removing the inline bar on pointerdown would move the next row away
+    // before the click lands. Keep focus until the button has been activated.
+    if (
+      document.activeElement?.dataset.field &&
+      e.target.closest(".running button")
+    )
+      e.preventDefault();
+    if (e.target === replaceOnType) replaceOnType = null;
   });
+  document.addEventListener("click", (e) => {
+    const input = document.activeElement;
+    if (
+      input?.dataset.field &&
+      e.target.closest(".running button") &&
+      !e.target.closest(".set-controls")
+    )
+      input.blur();
+  });
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target.matches(".set-row input")) e.preventDefault();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target === replaceOnType && /^(Arrow|Home|End)/.test(e.key))
+      replaceOnType = null;
+  });
+  document.addEventListener("beforeinput", (e) => {
+    if (e.target !== replaceOnType) return;
+    replaceOnType = null;
+    if (e.inputType === "insertText" && /^[0-9.]+$/.test(e.data))
+      e.target.value = "";
+  });
+  document.addEventListener("input", (e) => {
+    if (!e.target.dataset.field) return;
+    replaceOnType = null;
+    resetSyncLabel(e.target);
+  });
+  function revealInputRow() {
+    const input = document.activeElement;
+    if (!input?.dataset.field) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === input)
+        bringIntoView(input.closest(".set-row"));
+    });
+  }
+  // Soft keyboards can finish resizing the viewport well after focus.
+  (window.visualViewport || window).addEventListener("resize", revealInputRow);
   document.addEventListener("focusin", (e) => {
     const input = e.target;
-    if (input.dataset.field !== "weight") return;
-    const bar = input
-      .closest(".exercise-card")
-      .querySelector(".weight-controls");
-    if (!bar) return;
-    input.closest(".set-row").after(bar);
-    bar.hidden = false;
+    const { field, e: id, s } = input.dataset;
+    if (!field) return;
+    replaceOnType = input;
+    revealInputRow();
+    const row = input.closest(".set-row");
+    row.querySelector(".set-controls")?.remove();
+    const canSync = exercise(current(), id).sets.some(
+      (t) => !t.done && t.id !== s,
+    );
+    if (!canSync && field !== "weight") return;
+    const adjust =
+      field === "weight"
+        ? [-5, -2.5, 2.5, 5]
+            .map((n) =>
+              btn(
+                "adjustWeight",
+                (n > 0 ? "+" : "") + n,
+                "chip",
+                'data-delta="' + n + '"',
+              ),
+            )
+            .join("")
+        : "";
+    const action = canSync
+      ? btn("syncField", syncLabel(field), "text-btn", 'aria-live="polite"')
+      : btn("nextInput", "下一项", "text-btn");
+    row.insertAdjacentHTML(
+      "beforeend",
+      `<div class="set-controls" data-key="${field}">${adjust}${action}</div>`,
+    );
   });
   document.addEventListener("focusout", (e) => {
-    if (e.target.dataset.field === "weight") {
-      const bar = e.target
-        .closest(".exercise-card")
-        ?.querySelector(".weight-controls");
-      if (bar) bar.hidden = true;
-    }
+    if (e.target === replaceOnType) replaceOnType = null;
+    const row = e.target.closest(".set-row");
+    if (row && !row.contains(e.relatedTarget))
+      row.querySelector(".set-controls")?.remove();
   });
   function bind() {
     if (!current() || !$(".running")) return;
@@ -1232,11 +1329,10 @@ window.RijiTraining = function (api) {
     modalView,
     photo,
     bind,
-    resetUndo,
+    resetView: () => folded.clear(),
+    jump,
     replace,
     updateNumber,
-    groupFields,
     planButtons,
-    bringIntoView,
   };
 };
