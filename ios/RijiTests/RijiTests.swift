@@ -86,9 +86,12 @@ final class RijiTests: XCTestCase {
         true
         """)
         try await click("[data-action=toggleSet]")
+        try await click("[data-action=toggleWeightMode]")
         try await reopen()
         let weight = try await js("document.querySelector('[data-field=weight]').value") as? String
-        XCTAssertEqual(weight, "60")
+        XCTAssertEqual(weight, "30")
+        let stored = try await js("JSON.parse(NativeStore.load()).active.exercises[0].sets[0].weight") as? Int
+        XCTAssertEqual(stored, 60)
         let consumed = try await js("window.handleBack()") as? Bool
         XCTAssertEqual(consumed, true)
         try await click("[data-action=resumeWorkout]")
@@ -117,6 +120,22 @@ final class RijiTests: XCTestCase {
         try await reopen()
         let restored = try await js("JSON.parse(NativeStore.load()).sessions[0].title") as? String
         XCTAssertEqual(restored, "iOS 测试训练")
+        let perSide = try await js("JSON.parse(NativeStore.load()).sessions[0].exercises[0].perSide") as? Bool
+        XCTAssertEqual(perSide, true)
+        try await click("[data-tab=history]")
+        try await click(".fp-entry [data-action=copyHistory]")
+        let repeated = try await js("""
+          (() => {
+            const {active, sessions} = JSON.parse(NativeStore.load());
+            const e = active.exercises[0];
+            return active.date === TrainCore.dateKey() && active.id !== sessions[0].id &&
+              e.perSide && e.sets.length === 1 && e.sets[0].weight === 60 &&
+              document.querySelector('[data-field=weight]').value === '30' &&
+              !e.sets[0].done && TrainCore.workoutStats(active).volume === 0 &&
+              sessions.length === 1 && TrainCore.workoutStats(sessions[0]).volume === 600;
+          })()
+        """) as? Bool
+        XCTAssertEqual(repeated, true)
         let privateFolder = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
         XCTAssertEqual(privateFolder.isExcludedFromBackup, true)
     }
@@ -287,7 +306,10 @@ final class RijiTests: XCTestCase {
 
     func testMotionDataIsRestrictedToPackagedAnimations() async throws {
         let valid = try await js("""
-            NativeStore.motionData(EXERCISE_ANIMATIONS.benchpress.animation).startsWith('UklGR')
+            [1, 18, 120].every(index => {
+              const item = Object.values(EXERCISE_ANIMATIONS).find(m => m.index === index);
+              return item && NativeStore.motionData(item.animation).startsWith('UklGR');
+            })
         """) as? Bool
         XCTAssertEqual(valid, true)
         let invalid = try await js("""

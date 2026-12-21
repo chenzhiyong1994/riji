@@ -137,6 +137,24 @@ test("自定义动作可编辑、移出及恢复，备份和旧模版保留，�
   assert.equal(C.exerciseCatalog(state, common, legacy).library.length, 2);
 });
 
+test("升级后原有自定义动作与新常用动作重名，仍可编辑备注且编号独立", () => {
+  const { name, category, mode, equipment } = common[0];
+  const input = { name, category, mode, equipment };
+  const previous = C.saveCustomExercise(C.initialState(), input);
+  const id = previous.customExercises[0].id;
+  const state = C.saveCustomExercise(
+    previous,
+    { ...input, id, notes: "第四档" },
+    common,
+  );
+  assert.equal(state.customExercises[0].id, id);
+  assert.equal(state.customExercises[0].notes, "第四档");
+  assert.throws(
+    () => C.saveCustomExercise(C.initialState(), input, common),
+    /同名/,
+  );
+});
+
 test("次数和计时记录不产生重量容量，旧动作改为计时后不沿用重量组", () => {
   const old = [{ ...common[0], id: "side-plank", name: "侧平板支撑" }];
   let state = C.addExercise(

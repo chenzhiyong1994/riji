@@ -12,6 +12,52 @@ function patch(state, props) {
   const e = state.active.exercises[0];
   return C.updateSet(state, e.id, e.sets[0].id, props);
 }
+test("单边只改变录入和显示，备份、计划和历史比较始终保留总重", () => {
+  let state = active(C.initialState(), "2026-12-20");
+  const e = state.active.exercises[0];
+  assert.equal(C.displayWeight(e, 20), 20);
+  e.perSide = true;
+  assert.equal(C.displayWeight(e, 20), 10);
+  assert.equal(C.totalWeight(e, 12.5), 25);
+  state = patch(state, { weight: C.totalWeight(e, 12.5), done: true });
+  assert.deepEqual(C.restore(C.serialize(state)), state);
+  state = C.finishWorkout(state);
+  const t = {
+    sets: 2,
+    reps: 8,
+    seconds: 0,
+    weight: 25,
+    perSide: true,
+    restSeconds: 0,
+  };
+  state = C.savePlan(state, {
+    id: "p",
+    name: "推",
+    exerciseIds: ["benchpress"],
+    targets: { benchpress: t },
+  });
+  const restored = C.importBackup(C.exportBackup(state));
+  assert.deepEqual(restored, state);
+  assert.equal(C.workoutStats(restored.sessions[0]).volume, 250);
+  const next = active(restored, "2026-12-22").active.exercises[0];
+  assert.equal(next.perSide, true);
+  assert.equal(next.sets[0].weight, 25);
+  const fromPlan = () =>
+    C.startPlan(restored, restored.plans[0], catalog, "2026-12-22").active
+      .exercises[0];
+  assert.equal(fromPlan().perSide, true);
+  restored.plans[0].targets.benchpress.perSide = false;
+  assert.equal(fromPlan().perSide, false);
+  assert.equal(fromPlan().sets[1].weight, 25);
+  for (const item of [
+    state.sessions[0].exercises[0],
+    state.plans[0].targets.benchpress,
+  ]) {
+    item.perSide = "false";
+    assert.throws(() => C.importBackup(C.exportBackup(state)), /损坏/);
+    item.perSide = true;
+  }
+});
 test("补录不覆盖最近成绩，补录时也不会引用更晚的记录", () => {
   let s = C.initialState();
   for (const [date, weight] of [

@@ -3,10 +3,50 @@ const C = require("../../app/src/main/assets/core.js");
 const click = (page, action) =>
   page.locator(`[data-action="${action}"]`).first().click();
 
+test("健身房器械筛选兼顾史密斯、壶铃和自由训练选择器", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-tab="movements"]').click();
+  await click(page, "gearMenu");
+  await expect(page.locator(".gear-option")).toHaveCount(9);
+  await page.locator('[data-action="equipment"][data-value="壶铃"]').click();
+  const list = page.locator("#movement-results");
+  await expect(list.locator(".move-name")).toHaveText(["壶铃摆动"]);
+  await click(page, "gearMenu");
+  await expect(page.locator(".gear-option[aria-pressed=true]")).toHaveText(
+    "壶铃",
+  );
+  await page
+    .locator('[data-action="equipment"][data-value="史密斯机"]')
+    .click();
+  await expect(list.locator(".move-name")).toHaveCount(6);
+  await expect(list).toContainText("史密斯机保加利亚分腿蹲");
+  await click(page, "gearMenu");
+  await page.locator('[data-action="equipment"][data-value="器械"]').click();
+  await expect(list).toContainText("史密斯机保加利亚分腿蹲");
+  await page.locator('[data-tab="training"]').click();
+  await click(page, "newWorkout");
+  await click(page, "startWorkout");
+  await page.locator("#pick-gear").selectOption("壶铃");
+  await expect(page.locator("#picker-results .move-name")).toHaveText([
+    "壶铃摆动",
+  ]);
+  await page.locator("#pick-gear").selectOption("绳索");
+  await page.locator("#picker-search").fill("绳索锤式弯举");
+  await page
+    .locator('[data-action="pick"][data-id="cable-hammer-curl"]')
+    .click();
+  await click(page, "confirmPicker");
+  await expect(page.locator(".exercise-card")).toContainText("绳索锤式弯举");
+  await page.reload();
+  await expect(page.locator(".exercise-card")).toContainText("绳索锤式弯举");
+});
+
 test("精简库与旧模版共存，旧动作只在已用旧动作中出现", async ({ page }) => {
   await page.goto("/");
   await page.locator('[data-tab="movements"]').click();
-  await expect(page.locator(".library-summary")).toContainText("80 个常用动作");
+  await expect(page.locator(".library-summary")).toContainText(
+    "120 个常用动作",
+  );
   await page.screenshot({ path: "qa/library-compact.png", fullPage: true });
   await page.locator('[data-action="category"][data-value="全部"]').click();
   await page.locator("#movement-search").fill("泽奇");

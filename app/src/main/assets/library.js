@@ -2,7 +2,7 @@ window.RijiLibrary = (() => {
   "use strict";
   // Keep search offline, including initials for the complete built-in vocabulary.
   const chars = new Map();
-  for (const part of "杠gang 铃ling 卧wo 推tui 哑ya 上shang 斜xie 器qi 械xie 胸xiong 史shi 密mi 斯si 机ji 飞fei 鸟niao 蝴hu 蝶die 夹jia 绳sheng 索suo 双shuang 臂bi 屈qu 伸shen 俯fu 撑cheng 跪gui 姿zi 宽kuan 距ju 高gao 位wei 下xia 拉la 窄zhai 划hua 船chuan 坐zuo 杆gan 引yin 体ti 向xiang 反fan 手shou 辅fu 助zhu 直zhi 压ya 深shen 蹲dun 硬ying 相xiang 扑pu 罗luo 马ma 尼ni 亚ya 哈ha 克ke 前qian 酒jiu 杯bei 腿tui 弯wan 举ju 箭jian 步bu 自zi 重zhong 臀tun 冲chong 髋kuan 外wai 展zhan 内nei 收shou 桥qiao 肩jian 侧ce 平ping 身shen 站zhan 阿a 诺nuo 德de 面mian 锤chui 式shi 牧mu 师shi 凳deng 过guo 头tou 碎sui 颅lu 者zhe 敞chang 开kai 提ti 踵zhong 卷juan 腹fu 仰yang 抬tai 板ban 支zhi 悬xuan 挂gua 死si 虫chong 跑pao 动dong 感gan 单dan 车che 椭tuo 圆yuan 爬pa 楼lou 梯ti 坡po 走zou".split(
+  for (const part of "杠gang 铃ling 卧wo 推tui 哑ya 上shang 斜xie 器qi 械xie 胸xiong 史shi 密mi 斯si 机ji 飞fei 鸟niao 蝴hu 蝶die 夹jia 绳sheng 索suo 双shuang 臂bi 屈qu 伸shen 俯fu 撑cheng 跪gui 姿zi 宽kuan 距ju 高gao 位wei 下xia 拉la 窄zhai 划hua 船chuan 坐zuo 杆gan 引yin 体ti 向xiang 反fan 手shou 辅fu 助zhu 直zhi 压ya 深shen 蹲dun 硬ying 相xiang 扑pu 罗luo 马ma 尼ni 亚ya 哈ha 克ke 前qian 酒jiu 杯bei 腿tui 弯wan 举ju 箭jian 步bu 自zi 重zhong 臀tun 冲chong 髋kuan 外wai 展zhan 内nei 收shou 桥qiao 肩jian 侧ce 平ping 身shen 站zhan 阿a 诺nuo 德de 面mian 锤chui 式shi 牧mu 师shi 凳deng 过guo 头tou 碎sui 颅lu 者zhe 敞chang 开kai 提ti 踵zhong 卷juan 腹fu 仰yang 抬tai 板ban 支zhi 悬xuan 挂gua 死si 虫chong 跑pao 动dong 感gan 单dan 车che 椭tuo 圆yuan 爬pa 楼lou 梯ti 坡po 走zou 潘pan 雷lei 对dui 握wo 山shan 羊yang 挺ting 保bao 加jia 利li 分fen 后hou 撤che 地di 踢ti 胯kua 壶hu 摆bai 交jiao 叉cha 耸song 集ji 中zhong 佐zuo 特te 曼man 负fu 抗kang 旋xuan 转zhuan 伐fa 木mu".split(
     " ",
   ))
     chars.set(part[0], part.slice(1));
@@ -37,6 +37,7 @@ window.RijiLibrary = (() => {
             e.equipment,
             e.id,
             ...e.parts,
+            ...(e.aliases || []),
             p.join(""),
             p.map((v) => v[0]).join(""),
             ...Object.keys(aliases)
@@ -96,24 +97,59 @@ window.RijiLibrary = (() => {
       records = sheet.querySelector(".detail-records");
     const targets = [
       ["演示", ".detail-overview"],
-      ["我的记录", ".detail-records"],
       ["动作说明", ".exercise-guide, .exercise-notes"],
+      ["我的记录", ".detail-records"],
     ].filter(([, sel]) => scroller.querySelector(sel));
-    const nav = document.createElement("div");
+    const nav = document.createElement("nav");
     nav.className = "ex-nav";
-    for (const [text, sel] of targets) {
+    nav.setAttribute("aria-label", "动作详情导航");
+    const sections = targets.map(([, selector]) =>
+      scroller.querySelector(selector),
+    );
+    let active = -1;
+    function highlight(index) {
+      if (index === active) return;
+      nav.children[active]?.removeAttribute("aria-current");
+      nav.children[index].setAttribute("aria-current", "location");
+      active = index;
+    }
+    let requestedTop;
+    for (const [index, [text]] of targets.entries()) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = text;
       button.className = "text-btn";
       button.onclick = () => {
-        scroller.scrollTop +=
-          scroller.querySelector(sel).getBoundingClientRect().top -
+        const y =
+          sections[index].getBoundingClientRect().top -
           scroller.getBoundingClientRect().top;
+        scroller.scrollTop = index === 0 ? 0 : scroller.scrollTop + y - 12;
+        requestedTop = scroller.scrollTop;
+        highlight(index);
       };
       nav.appendChild(button);
     }
     scroller.before(nav);
+    highlight(0);
+    scroller.addEventListener(
+      "scroll",
+      () => {
+        if (requestedTop === scroller.scrollTop) return;
+        requestedTop = undefined;
+        const edge =
+          scroller.getBoundingClientRect().top + scroller.clientHeight * 0.3;
+        const bottom =
+          scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <=
+          1;
+        const next = sections.findIndex(
+          (s) => s.getBoundingClientRect().top > edge,
+        );
+        highlight(
+          bottom || next === -1 ? sections.length - 1 : Math.max(0, next - 1),
+        );
+      },
+      { passive: true },
+    );
     const field =
       e.mode === "weight" ? "weight" : e.mode === "time" ? "seconds" : "reps";
     const pts = [];

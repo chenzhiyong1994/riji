@@ -1,0 +1,7 @@
+Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Source: https://github.com/movekit-dev/exercise-database/tree/59ea9ac34c0ded4602c4e28be0ef3f677f1faf0e/data
+Riji selects and deduplicates English and Simplified Chinese exercise
+names and aliases for offline search, mapped to existing Riji exercise IDs.
+This license covers data only. No MoveKit media or coaching cues are bundled.

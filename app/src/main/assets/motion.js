@@ -1,50 +1,65 @@
 window.RijiMotion = (() => {
   "use strict";
   let active;
-  const count = 72;
-  const width = 768,
-    height = 896;
+  // Earlier catalogues omitted the format shared by every local animation.
+  const legacy = { width: 768, height: 896, frames: 72, durationMs: 3000 };
+  const maxBytes = 2 * 1024 * 1024;
+  const bounded = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
   const u24 = (b, i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
   const tag = (b, i) => String.fromCharCode(...b.subarray(i, i + 4));
 
   // The bundled animations contain opaque full frames (flag 2) and alpha
   // patches (flag 0). Decode only this audited subset, not arbitrary uploads.
-  function parse(encoded) {
-    if (!encoded || encoded.length > 2800000) throw Error("动画大小异常");
+  function parse(encoded, { width, height, frames: count, durationMs }) {
+    if (
+      typeof encoded !== "string" ||
+      encoded.length > 4 * Math.ceil(maxBytes / 3)
+    )
+      throw Error("动画大小异常");
     const raw = atob(encoded);
+    if (!bounded(raw.length, 44, maxBytes)) throw Error("动画大小异常");
     const b = new Uint8Array(raw.length);
     for (let i = 0; i < b.length; i++) b[i] = raw.charCodeAt(i);
     const view = new DataView(b.buffer);
     if (
       tag(b, 0) !== "RIFF" ||
       tag(b, 8) !== "WEBP" ||
-      view.getUint32(4, true) + 8 !== b.length
+      view.getUint32(4, true) + 8 !== b.length ||
+      tag(b, 12) !== "VP8X" ||
+      view.getUint32(16, true) !== 10 ||
+      !(b[20] & 2) ||
+      u24(b, 24) + 1 !== width ||
+      u24(b, 27) + 1 !== height ||
+      tag(b, 30) !== "ANIM" ||
+      view.getUint32(34, true) !== 6 ||
+      view.getUint16(42, true) !== 0
     )
       throw Error("动画格式异常");
     let key = -1,
       duration = 0;
     const frames = [];
-    for (let p = 12; p < b.length; ) {
+    for (let p = 44; p < b.length; ) {
+      if (tag(b, p) !== "ANMF" || frames.length >= count)
+        throw Error("动画帧异常");
       const n = view.getUint32(p + 4, true);
       const end = p + 8 + n;
-      if (end > b.length) throw Error("动画不完整");
-      if (tag(b, p) === "ANMF") {
-        const x = u24(b, p + 8) * 2,
-          y = u24(b, p + 11) * 2;
-        const w = u24(b, p + 14) + 1,
-          h = u24(b, p + 17) + 1;
-        const ms = u24(b, p + 20),
-          flag = b[p + 23];
-        if (flag === 2 && !x && !y && w === width && h === height)
-          key = frames.length;
-        else if (flag !== 0 || x + w > width || y + h > height || key < 0)
-          throw Error("动画帧不受支持");
-        frames.push({ key, x, y, w, h, ms, data: b.subarray(p + 24, end) });
-        duration += ms;
-      }
+      if (n <= 24 || end + (n & 1) > b.length) throw Error("动画不完整");
+      const x = u24(b, p + 8) * 2,
+        y = u24(b, p + 11) * 2;
+      const w = u24(b, p + 14) + 1,
+        h = u24(b, p + 17) + 1;
+      const ms = u24(b, p + 20),
+        flag = b[p + 23];
+      if (flag === 2 && !x && !y && w === width && h === height)
+        key = frames.length;
+      else if (flag !== 0 || x + w > width || y + h > height || key < 0)
+        throw Error("动画帧不受支持");
+      if (!ms || duration + ms > durationMs) throw Error("动画帧时长异常");
+      frames.push({ key, x, y, w, h, ms, data: b.subarray(p + 24, end) });
+      duration += ms;
       p = end + (n & 1);
     }
-    if (frames.length !== count || duration !== 3000)
+    if (frames.length !== count || duration !== durationMs)
       throw Error("动画时长异常");
     return frames;
   }
@@ -108,6 +123,19 @@ window.RijiMotion = (() => {
     const image = player?.querySelector(".motion-image");
     const toggle = player?.querySelector(".motion-toggle");
     if (!image || !toggle || !motion?.animation) return;
+    const format = Object.keys(legacy).every((key) => motion[key] == null)
+      ? legacy
+      : motion;
+    const { width, height, frames: count, durationMs } = format;
+    if (
+      !bounded(width, 1, 1024) ||
+      !bounded(height, 1, 1024) ||
+      !bounded(count, 2, 120) ||
+      !bounded(durationMs, count, 30000)
+    ) {
+      image.removeAttribute("srcset");
+      return;
+    }
     // Show one static fallback until the first complete composite. On decoder
     // failure, destroy() removes srcset to reveal the original animated WebP.
     if (!image.complete || !image.naturalWidth) {
@@ -125,13 +153,13 @@ window.RijiMotion = (() => {
     controls.innerHTML = `
       <div class="motion-track">
         <button type="button" data-step="-1" aria-label="上一帧"><svg viewBox="0 0 20 20"><path d="M4 4v12m12-12-9 6 9 6z"/></svg></button>
-        <input type="range" min="0" max="71" step="1" value="0" aria-label="查看动画帧">
+        <input type="range" min="0" max="${count - 1}" step="1" value="0" aria-label="查看动画帧">
         <button type="button" data-step="1" aria-label="下一帧"><svg viewBox="0 0 20 20"><path d="M16 4v12M4 4l9 6-9 6z"/></svg></button>
       </div>
       <div class="motion-jumps">
         <button type="button" data-frame="0">起始</button>
-        <button type="button" data-frame="36">中段</button>
-        <button type="button" data-frame="71">末帧</button>
+        <button type="button" data-frame="${Math.floor(count / 2)}">中段</button>
+        <button type="button" data-frame="${count - 1}">末帧</button>
         <button type="button" data-slow aria-pressed="false" aria-label="半速播放">0.5×</button>
       </div>`;
     player.after(controls);
@@ -166,7 +194,7 @@ window.RijiMotion = (() => {
       const text = index + 1 + " / " + count;
       slider.setAttribute(
         "aria-valuetext",
-        "第 " + (index + 1) + " 帧，共 72 帧",
+        "第 " + (index + 1) + " 帧，共 " + count + " 帧",
       );
       label.hidden = playing;
       label.textContent = text;
@@ -215,8 +243,13 @@ window.RijiMotion = (() => {
           while (composed < target) {
             const patch = frames[composed + 1];
             const piece = await bitmap(patch);
-            if (!disposed) back.drawImage(piece, patch.x, patch.y);
-            piece.close?.();
+            try {
+              if (piece.width !== patch.w || piece.height !== patch.h)
+                throw Error("动画帧尺寸异常");
+              if (!disposed) back.drawImage(piece, patch.x, patch.y);
+            } finally {
+              piece.close?.();
+            }
             if (disposed) return;
             composed++;
             if (index !== target) break;
@@ -248,7 +281,7 @@ window.RijiMotion = (() => {
     function ready(encoded) {
       if (disposed) return;
       try {
-        frames = parse(encoded);
+        frames = parse(encoded, format);
         buffer = document.createElement("canvas");
         canvas.width = buffer.width = width;
         canvas.height = buffer.height = height;

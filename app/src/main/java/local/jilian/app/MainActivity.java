@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
     // Only the immutable, packaged animation tree may cross the media bridge.
     @JavascriptInterface
     public String motionData(String file) {
-      if (file == null || !file.matches("animations/[0-9]{2}-[a-z0-9_-]+/animation\\.webp"))
+      if (file == null || !file.matches("animations/[0-9]{2,3}-[a-z0-9_-]+/animation\\.webp"))
         return "";
       try (InputStream input = getAssets().open(file);
            ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
@@ -527,14 +527,12 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void setTheme(boolean light) {
       runOnUiThread(() -> {
-        root.setBackgroundColor(
-          Color.parseColor(light ? "#f6f6f8" : "#28272c")
-        );
-        getWindow().setStatusBarColor(
-          Color.parseColor(light ? "#f6f6f8" : "#28272c")
-        );
+        int background = Color.parseColor(light ? "#f6f7f6" : "#141716");
+        root.setBackgroundColor(background);
+        web.setBackgroundColor(background);
+        getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(
-          Color.parseColor(light ? "#ffffff" : "#222125")
+          Color.parseColor(light ? "#ffffff" : "#171b19")
         );
         if (Build.VERSION.SDK_INT >= 30) {
           WindowInsetsController controller = getWindow().getInsetsController();
@@ -550,7 +548,8 @@ public class MainActivity extends Activity {
         } else getWindow()
           .getDecorView()
           .setSystemUiVisibility(
-            light ? android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0
+            light ? android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+              android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0
           );
       });
     }

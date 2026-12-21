@@ -53,23 +53,49 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await click("startWorkout");
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click("confirmPicker");
-  await page.locator('[data-field="weight"]').first().fill("40");
+  const weights = page.locator('[data-field="weight"]');
+  const reps = page.locator('[data-field="reps"]');
+  await weights.first().fill("35");
+  await expect(page.locator("[data-delta]")).toHaveCount(0);
   await click("syncField");
-  await expect(page.locator('[data-field="weight"]').last()).toHaveValue("40");
-  await page.locator('[data-field="reps"]').first().fill("12");
+  await expect(weights.last()).toHaveValue("35");
+  await reps.first().fill("10");
   await click("toggleSet");
   let saved = JSON.parse(await page.evaluate(() => NativeStore.load()));
+  assert.equal(C.workoutStats(saved.active).volume, 350);
+  const timer = saved.timer;
+  await click("toggleWeightMode");
+  await expect(weights.first()).toHaveValue("17.5");
+  await expect(page.locator("#running-summary")).toContainText("350 kg");
+  const nextGroup = page.locator(".rest-next");
+  await expect(nextGroup).toContainText("单边 17.5 kg × 10 次");
+  await weights.nth(1).fill("20");
+  await expect(page.locator(".sync-note")).toHaveText("总重 40 kg");
+  await click("syncField");
+  await expect(weights.first()).toHaveValue("20");
+  await expect(weights.last()).toHaveValue("20");
+  await reps.nth(1).fill("12");
+  await click("syncField");
+  await expect(reps.first()).toHaveValue("12");
+  await expect(page.locator("#running-summary")).toContainText("480 kg");
+  await expect(nextGroup).toContainText("单边 20 kg × 12 次");
+  saved = C.restore(await page.evaluate(() => NativeStore.load()));
+  assert.equal(saved.active.exercises[0].perSide, true);
+  assert.equal(saved.active.exercises[0].sets[0].weight, 40);
+  assert.deepEqual(saved.timer, timer);
   assert.equal(C.workoutStats(saved.active).volume, 480);
+  await reps.nth(1).blur();
+  await page.screenshot({ path: "qa/android-per-side.png" });
   await device.shell("am force-stop local.jilian.app");
   await device.shell("am start -n local.jilian.app/.MainActivity");
   page = await (await device.webView({ pkg: "local.jilian.app" })).page();
-  await expect(page.locator('[data-field="weight"]').first()).toHaveValue("40");
+  await expect(page.locator('[data-field="weight"]').first()).toHaveValue("20");
   await expect(page.locator(".check.done")).toHaveCount(1);
   await expect(page.locator("#welcome")).toHaveCount(0);
   await device.shell("input keyevent 4");
   await expect(page.locator('[data-action="resumeWorkout"]')).toBeVisible();
   await click("resumeWorkout");
-  await expect(page.locator('[data-field="weight"]').last()).toHaveValue("40");
+  await expect(page.locator('[data-field="weight"]').last()).toHaveValue("20");
   await expect(page.locator(".check.done")).toHaveCount(1);
   await click("finish");
   await click("confirmFinish");
@@ -87,6 +113,28 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   saved = JSON.parse(await page.evaluate(() => NativeStore.load()));
   assert.equal(saved.sessions.length, 1);
   assert.equal(saved.sessions[0].exercises[0].sets.length, 1);
+  const restored = C.importBackup(C.exportBackup(saved)).sessions[0];
+  assert.equal(restored.exercises[0].perSide, true);
+  assert.equal(C.workoutStats(restored).volume, 480);
+  await click("copyHistory");
+  await expect(page.locator('[data-field="weight"]').first()).toHaveValue("20");
+  await expect(page.locator('[data-field="reps"]').first()).toHaveValue("12");
+  await expect(page.locator(".check.done")).toHaveCount(0);
+  const repeated = JSON.parse(await page.evaluate(() => NativeStore.load()));
+  assert.equal(
+    repeated.active.date,
+    await page.evaluate(() => TrainCore.dateKey()),
+  );
+  assert.notEqual(repeated.active.id, restored.id);
+  assert.equal(repeated.active.exercises[0].perSide, true);
+  assert.equal(repeated.active.exercises[0].sets[0].weight, 40);
+  assert.equal(C.workoutStats(repeated.active).volume, 0);
+  assert.deepEqual(repeated.sessions, saved.sessions);
+  await page.screenshot({ path: "qa/android-after-copy.png" });
+  await click("discard");
+  await click("confirmDiscard");
+  await page.locator('[data-tab="history"]').click();
+  await expect(page.locator(".summary")).toContainText("480");
   await click("journey");
   await expect(page.locator(".journey-node")).toHaveCount(1);
   await expect(page.locator(".journey-detail")).toContainText("480");
@@ -194,10 +242,14 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
         passed: true,
         checks: [
           "native_save",
-          "sync_unfinished_weights",
+          "weight_without_shortcuts",
+          "sync_completed_weight_and_reps",
+          "per_side_preserves_total_and_backup",
+          "rest_next_group_updates",
           "process_restart_restore",
           "back_minimize_resume",
           "finish_and_statistics",
+          "repeat_history_today",
           "poster_export_and_share_cancel",
           "journey_history_details_export_and_back",
           "offline_animation",

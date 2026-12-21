@@ -1,0 +1,23 @@
+OwnGym exercise library
+Copyright (c) 2026 OwnGym
+https://assets.owngym.app/
+https://assets.owngym.app/README.md
+https://assets.owngym.app/LICENSE
+
+The exercise catalogue (exercises.json, EXERCISES.md) and the media in this repository (gifs/,
+exercises/, models/) are licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0).
+
+You may share and adapt them for any purpose, including commercially, as long as you give
+appropriate credit ("OwnGym exercise library", with a link to this repository), link to the
+licence, and indicate if changes were made.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary: https://creativecommons.org/licenses/by/4.0/
+
+日跻使用男版示范动图。将原 GIF 转码为循环 WebP，保留原尺寸和逐帧时长。
+从原动图选取封面和缩略图，缩略图缩小至最长边 160 像素。动作名称及说明按本项目整理。
+每个来源标识和原始文件的 SHA-256 见随包的 animation-manifest.json。
+Source GIFs: https://assets.owngym.app/gifs/male/{sourceId}.gif
+Changes: selected male GIFs converted to animated WebP, still posters and resized thumbnails.
+The guides were generated using AI image tools and are not medical advice.

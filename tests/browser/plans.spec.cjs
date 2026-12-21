@@ -13,7 +13,10 @@ test("按经验目标筛选模板，添加多日计划并修改，重启与备�
   await page.goto("/");
   await click(page, "templates");
   await page.getByLabel("训练经验").selectOption("入门");
-  await page.getByLabel("训练目标").selectOption("建立习惯");
+  await page
+    .getByRole("dialog")
+    .getByRole("combobox", { name: "训练目标", exact: true })
+    .selectOption("建立习惯");
   await expect(page.locator(".program-card")).toHaveCount(2);
   await page
     .getByRole("dialog")
@@ -91,7 +94,10 @@ test("模板筛选空状态可重置，窄屏与浅色布局可用，取消编�
   await page.locator('[data-tab="training"]').click();
   await click(page, "templates");
   await page.getByLabel("训练经验").selectOption("进阶");
-  await page.getByLabel("训练目标").selectOption("建立习惯");
+  await page
+    .getByRole("dialog")
+    .getByRole("combobox", { name: "训练目标", exact: true })
+    .selectOption("建立习惯");
   await expect(page.getByText("没有符合条件的模板")).toBeVisible();
   await click(page, "resetTemplateFilters");
   await expect(page.locator(".program-card")).toHaveCount(8);

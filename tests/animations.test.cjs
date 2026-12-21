@@ -9,7 +9,7 @@ const source = path.resolve(__dirname, "../art/exercise-library");
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
-test("80 个现役动作逐一绑定原候选动图；安装包只包含登记媒体", () => {
+test("120 个动作绑定男版动画或指定原片，安装包只含登记媒体", () => {
   const context = { window: {} };
   for (const file of ["catalog.js", "animation-catalog.js"])
     vm.runInNewContext(
@@ -19,36 +19,79 @@ test("80 个现役动作逐一绑定原候选动图；安装包只包含登记�
   const catalog = context.window.EXERCISE_ANIMATIONS;
   const manifest = read(path.join(assets, "animation-manifest.json"));
   const specs = read(path.join(source, "specs.json"));
-  assert.equal(Object.keys(catalog).length, 80);
-  assert.equal(manifest.count, 80);
-  assert.equal(manifest.files.length, 240);
+  assert.equal(Object.keys(catalog).length, 120);
+  assert.equal(manifest.count, 120);
+  assert.equal(manifest.files.length, 360);
+  const { owngym, riji } = manifest.sources;
+  assert.equal(owngym.license, "CC-BY-4.0");
+  assert.equal(owngym.baseUrl, "https://assets.owngym.app/gifs/male/");
+  assert.deepEqual(owngym.originals, require("../scripts/owngym.json"));
+  assert.deepEqual(riji.ids, [
+    "machine_pulldown",
+    "dumbbellbackpull",
+    "Dumbbell-Standing-Calf-Raise",
+    "Lever-Seated-Calf-Raise",
+  ]);
+  const upstream = new Map(owngym.originals.map((e) => [e.id, e]));
+  assert.equal(upstream.size, 116);
+  assert.equal(new Set(owngym.originals.map((e) => e.sourceId)).size, 116);
+  assert.equal(new Set(owngym.originals.map((e) => e.sha256)).size, 116);
+  for (const source of Object.values(manifest.sources)) {
+    assert.equal(
+      hash(fs.readFileSync(path.join(assets, source.licensePath))),
+      source.licenseSha256,
+    );
+  }
+  const license = fs.readFileSync(
+    path.join(assets, owngym.licensePath),
+    "utf8",
+  );
+  assert.match(license, /OwnGym exercise library/);
+  assert.ok(license.includes("https://creativecommons.org/licenses/by/4.0/"));
+  assert.ok(license.includes("https://assets.owngym.app/"));
+  assert.match(license, /converted to animated WebP/);
   assert.equal(manifest.poseAcceptance, "pending_user_review");
   assert.equal(
     JSON.stringify(Object.keys(catalog).sort()),
     JSON.stringify(context.window.MOVEMENTS.map((e) => e.id).sort()),
   );
   const registered = new Map(manifest.files.map((f) => [f.path, f]));
-  assert.equal(registered.size, 240);
+  assert.equal(registered.size, 360);
   const animations = new Set();
-  for (const spec of specs) {
-    const entry = catalog[spec.id];
-    assert.equal(entry.index, spec.index);
+  for (const [i, movement] of context.window.MOVEMENTS.entries()) {
+    const spec = specs[i];
+    const entry = catalog[movement.id];
+    assert.equal(entry.index, i + 1);
+    if (spec) assert.equal(movement.id, spec.id);
+    const original = upstream.get(movement.id);
+    if (original) {
+      assert.equal(entry.source, "OwnGym");
+      assert.match(original.sourceId, /^[a-zA-Z0-9_-]+$/);
+      assert.match(original.sha256, /^[a-f0-9]{64}$/);
+      assert.ok(original.thumbFrame >= 0 && original.thumbFrame < entry.frames);
+      assert.ok(entry.frames > 1 && entry.durationMs > 0);
+    } else {
+      assert.ok(riji.ids.includes(movement.id));
+      assert.equal(entry.frames, 72);
+      assert.equal(entry.durationMs, 3000);
+    }
     for (const kind of ["animation", "poster", "thumb"]) {
       const file = registered.get(entry[kind]);
-      assert.ok(file, spec.id + " " + kind);
-      assert.equal(file.exerciseId, spec.id);
+      assert.ok(file, movement.id + " " + kind);
+      assert.equal(file.exerciseId, movement.id);
       assert.equal(file.kind, kind);
       const bytes = fs.readFileSync(path.join(assets, file.path));
       assert.equal(hash(bytes), file.sha256);
       assert.equal(bytes.length, file.size);
-      assert.equal(
-        hash(
-          fs.readFileSync(
-            path.join(source, "output", spec.slug, kind + ".webp"),
+      if (!original)
+        assert.equal(
+          hash(
+            fs.readFileSync(
+              path.join(source, "output", spec.slug, kind + ".webp"),
+            ),
           ),
-        ),
-        file.sha256,
-      );
+          file.sha256,
+        );
       assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
       assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
       let frames = 0,
@@ -64,21 +107,24 @@ test("80 个现役动作逐一绑定原候选动图；安装包只包含登记�
         }
         offset += 8 + size + (size % 2);
       }
-      assert.equal(frames, kind === "animation" ? 72 : 0);
+      assert.equal(frames, kind === "animation" ? entry.frames : 0);
       if (kind === "animation") {
-        assert.equal(duration, 3000);
+        assert.ok(bytes.length <= 2 * 1024 * 1024);
+        assert.match(
+          file.path,
+          /^animations\/[0-9]{2,3}-[a-z0-9_-]+\/animation\.webp$/,
+        );
+        assert.equal(bytes.readUIntLE(24, 3) + 1, entry.width);
+        assert.equal(bytes.readUIntLE(27, 3) + 1, entry.height);
+        assert.equal(duration, entry.durationMs);
         assert.equal(loop, 0);
         animations.add(file.sha256);
       }
     }
   }
-  assert.equal(animations.size, 80);
-  assert.equal(
-    hash(fs.readFileSync(path.join(assets, manifest.licensePath))),
-    manifest.licenseSha256,
-  );
+  assert.equal(animations.size, 120);
   const expected = [...registered.keys()];
-  // Generated journey artwork has its own registry, separate from the 80 exercises.
+  // Generated journey artwork has its own registry.
   const journeyArt = read(path.join(assets, "journey/manifest.json"));
   assert.equal(journeyArt.files.length, 1);
   for (const file of journeyArt.files) {

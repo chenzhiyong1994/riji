@@ -11,24 +11,28 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/");
   await page.locator('[data-tab="movements"]').click();
-  await expect(page.locator(".filter-counter")).toHaveText(
-    "12 个动作 · 12 项配图",
+  const chest = await page.evaluate(
+    () => MOVEMENTS.filter((e) => e.category === "胸").length,
+  );
+  expect(chest).toBeGreaterThan(12);
+  await expect(page.locator(".filter-counter")).toHaveText(`${chest} 个动作`);
+  await expect(page.locator(".filter-counter")).toHaveAccessibleName(
+    `${chest} 个动作，${chest} 个有动画演示`,
   );
   await page.locator('[data-action="detail"][data-id="benchpress"]').click();
   await expect(page.locator(".detail-image")).toHaveCount(1);
   await expect(page.locator(".media-credit")).toHaveText(
     "动画仅作示意，可能存在变形。请对照动作要点，不要模仿异常关节角度或器械位置。",
   );
-  await expect(page.getByRole("dialog")).not.toContainText(/RepDB|MakeHuman/i);
-  await expect
-    .poll(() =>
-      page
-        .locator(".detail-image")
-        .evaluateAll((images) =>
-          images.every((image) => image.complete && image.naturalWidth === 768),
-        ),
-    )
-    .toBe(true);
+  await expect(page.getByRole("dialog")).not.toContainText(
+    /RepDB|MakeHuman|OwnGym/i,
+  );
+  const bench = await page.evaluate(() => EXERCISE_ANIMATIONS.benchpress);
+  await expect(page.locator(".detail-image")).toHaveJSProperty(
+    "naturalWidth",
+    bench.width,
+  );
+  await expect(page.locator(".motion-canvas")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -58,9 +62,11 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.locator('[data-tab="me"]').click();
   await page.locator('[data-action="about"]').click();
   await expect(page.getByRole("dialog")).toContainText(
-    "80 个动作已配备离线动画",
+    "120 个动作已配备离线动画",
   );
-  await expect(page.getByRole("dialog")).not.toContainText(/RepDB|MakeHuman/i);
+  await expect(page.getByRole("dialog")).not.toContainText(
+    /RepDB|MakeHuman|OwnGym/i,
+  );
   await page.screenshot({ path: "qa/remove-repdb/about-1.0.6.png" });
   expect(failures).toEqual([]);
 });
@@ -83,17 +89,16 @@ test("旧平板支撑复用离线动画，收藏与重量记录保持兼容", as
   await page.locator('[data-action="showFavorites"]').click();
   await page.locator('[data-action="detail"][data-id="plan-king"]').click();
   await expect(page.locator(".motion-image")).toHaveCount(1);
-  const expected = await page.evaluate(
-    () => window.EXERCISE_ANIMATIONS.plank_recorder.animation,
+  const plank = await page.evaluate(() => EXERCISE_ANIMATIONS.plank_recorder);
+  await expect(page.locator(".motion-image")).toHaveAttribute(
+    "src",
+    plank.animation,
   );
-  await expect(page.locator(".motion-image")).toHaveAttribute("src", expected);
-  await expect
-    .poll(() =>
-      page
-        .locator(".motion-image")
-        .evaluate((image) => image.complete && image.naturalWidth === 768),
-    )
-    .toBe(true);
+  await expect(page.locator(".motion-image")).toHaveJSProperty(
+    "naturalWidth",
+    plank.width,
+  );
+  await expect(page.locator(".motion-canvas")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("jilian-state"))).toBe(
     stored,
   );

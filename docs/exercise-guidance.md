@@ -1,6 +1,6 @@
 # 动作要点维护
 
-1.1.1 起，全部 80 个现役动作的详情包含发力重点、3 条动作要点、2 条常见误区及纠正办法。内容按动作分别编写，包括准备姿势、动作轨迹、呼吸、可控幅度及器械设置。用户通过“动作 → 动作详情”查看，无需网络。
+当前 120 个常用动作的详情各有发力重点、3 条动作要点、2 条常见误区及纠正办法。1.1.1 起收录的前 80 项保留原说明，新增 40 项侧重健身房器械和自由重量训练。用户通过“动作 → 动作详情”离线查看。
 
 1.1.2 调整详情排版：标题与底部操作固定，中间内容独立滚动；标签、动画与播放控制、文字指导、训练记录按顺序分区。阅读区限制宽度并统一边距，误区与纠正办法分行显示；自定义长说明使用同一布局。深浅主题共用绿色主题色，浅色文字使用更深的绿色保证白底可读性。
 
@@ -29,8 +29,20 @@
 | 卷腹的发力与动作范围 | [ACE：Crunch](https://www.acefitness.org/resources/everyone/exercise-library/52/crunch/) |
 | 划船机发力顺序和回程 | [Concept2：Rowing Technique](https://www.concept2.com/training/rowing-technique) |
 
+### 新增健身房动作
+
+新增说明根据 [OwnGym 动作表](https://assets.owngym.app/exercises.json) 的动作名称、器械和变式编写，参照以下资料核对发力方向与控制原则。部分参考动作使用不同的握把、支撑面或负重方式。日跻按所选变式写明器械设置，例如平板绳索夹胸采用两侧低位滑轮，绳索交叉反向飞鸟采用肩高滑轮。动画关键帧用于辨认变式，无法替代专业动作审校。
+
+| 范围 | ACE 参考资料 |
+| --- | --- |
+| 飞鸟的弧线、仰卧上拉与屈肘角度 | [Lying Chest Fly](https://www.acefitness.org/resources/everyone/exercise-library/21/lying-chest-fly/)、[Lying Pullovers](https://www.acefitness.org/resources/everyone/exercise-library/37/lying-pullovers/) |
+| 坐姿划船与过头推举中的躯干稳定 | [Seated Row](https://www.acefitness.org/resources/everyone/exercise-library/48/seated-row/)、[Seated Overhead Press](https://www.acefitness.org/resources/everyone/exercise-library/45/seated-overhead-press/) |
+| 后脚垫高的支撑、提踵与壶铃摆动 | [Bulgarian Split Squat](https://www.acefitness.org/resources/everyone/exercise-library/366/bulgarian-split-squat/)、[Standing Calf Raises](https://www.acefitness.org/resources/everyone/exercise-library/73/standing-calf-raises-wall/)、[Two-handed Kettlebell Swing](https://www.acefitness.org/continuing-education/certified/january-2025/8788/the-ace-do-it-better-series-the-two-handed-kettlebell-swing/) |
+| 俯身臂屈伸与绳索下压 | [Triceps Kickback](https://www.acefitness.org/resources/everyone/exercise-library/55/triceps-kickback/)、[6 Exercises for Stronger Triceps](https://www.acefitness.org/resources/pros/expert-articles/6112/6-exercises-for-stronger-triceps/) |
+| 抗旋转推与高位伐木的转动区别 | [Standing Anti-Rotation Press](https://www.acefitness.org/resources/everyone/exercise-library/332/standing-anti-rotation-press/)、[Standing Rotational Chop](https://www.acefitness.org/resources/everyone/exercise-library/349/standing-rotational-chop/) |
+
 ## 更新与验证
 
 修改具体动作时核对 ID、名称、器械及变式，优先修正明确有误的文字。避免“膝盖不能过脚尖”“肩胛始终锁死”等绝对化提示，不用统一话术替代动作区别。器械行程以实际设备说明和可控幅度为准。
 
-`npm test` 核对 80 项完整覆盖和字段结构；浏览器测试逐项打开详情，检查离线加载、深浅主题、320px 窄屏、横屏、滚动后的关闭与加入训练、旧平板支撑、自定义长说明及浏览后存储不变。原生页面有改动时另做保留数据的模拟器检查，见 [1.1.3 发布验证](validation.md)。技术测试仅验证显示和兼容性，不验证人体动作质量。
+`npm test` 核对 120 项完整覆盖、字段结构、误区与纠正办法的分隔，以及不同器械的关键提示。浏览器测试逐项打开详情，检查离线加载、深浅主题、320px 窄屏、横屏、滚动后的关闭与加入训练、旧平板支撑、自定义长说明及浏览后存储不变。原生页面有改动时另做保留数据的模拟器检查。技术测试仅验证显示和兼容性，不验证人体动作质量。

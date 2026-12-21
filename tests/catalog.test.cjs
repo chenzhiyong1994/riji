@@ -1,5 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
+const vm = require("node:vm");
+const C = require("../app/src/main/assets/core.js");
 const fs = require("node:fs"),
   path = require("node:path");
 const assets = path.resolve(__dirname, "../app/src/main/assets");
@@ -7,19 +10,44 @@ const text = fs.readFileSync(path.join(assets, "catalog.js"), "utf8");
 const entries = JSON.parse(
   text.replace(/^window\.MOVEMENTS\s*=\s*/, "").replace(/;\s*$/, ""),
 );
-test("精简库仅保留 80 个常用动作，旧编号与记录方式保留且无旧配图引用", () => {
-  assert.equal(entries.length, 80);
-  const legacy = JSON.parse(
-    fs
-      .readFileSync(path.join(assets, "legacy-catalog.js"), "utf8")
-      .replace(/^[\s\S]*?window\.LEGACY_MOVEMENTS\s*=\s*/, "")
-      .replace(/;\s*$/, ""),
-  );
+const legacy = JSON.parse(
+  fs
+    .readFileSync(path.join(assets, "legacy-catalog.js"), "utf8")
+    .replace(/^[\s\S]*?window\.LEGACY_MOVEMENTS\s*=\s*/, "")
+    .replace(/;\s*$/, ""),
+);
+
+test("常用库扩至 120 项，全部旧编号与记录方式保留且无旧配图引用", () => {
+  assert.equal(entries.length, 120);
+  assert.equal(new Set(entries.map((e) => e.name)).size, entries.length);
+  assert.equal(legacy.length, 1081);
   const all = [...entries, ...legacy];
-  assert.equal(all.length, 1191);
-  assert.equal(new Set(all.map((e) => e.id)).size, 1191);
+  assert.equal(new Set(all.map((e) => e.id)).size, 1201);
+  // 30 项从旧库恢复，10 项首次入库。仅对升级前的 ID 和计量方式核对基线。
+  const added = new Set([
+    "incline-dumbbell-row",
+    "barbell-reverse-lunge",
+    "landmine-squat",
+    "dumbbell-romanian-deadlift",
+    "dumbbell-sumo-squat",
+    "dumbbell-preacher-curl",
+    "zottman-curl",
+    "cable-hammer-curl",
+    "landmine-press",
+    "weighted-crunch",
+  ]);
+  const previous = all
+    .filter((e) => !added.has(e.id))
+    .map((e) => [e.id, e.mode])
+    .sort();
+  assert.equal(previous.length, 1191);
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(previous)).digest("hex"),
+    "82e4cde60c023b590f120417ed33f71418badaa70610c2ad7b71e6f251d71fda",
+  );
   assert.equal(legacy.find((e) => e.id === "plan-king").mode, "weight");
   assert.equal(entries.find((e) => e.id === "plank_recorder").mode, "time");
+  assert.ok(entries.slice(80).every((e) => e.mode === "weight"));
   assert.ok(
     !entries.some((e) => /泽奇|杰弗森|颈后|Tabata|TRX|布拉德福德/.test(e.name)),
   );
@@ -32,6 +60,10 @@ test("精简库仅保留 80 个常用动作，旧编号与记录方式保留且�
     "shoulderpress",
     "dumbbellcurl",
     "vbar_pulldown",
+    "landmine-squat",
+    "machine_tricep_extendsion",
+    "cable-hammer-curl",
+    "Sled-45-Calf-Press_Calves",
   ])
     assert.ok(
       entries.some((e) => e.id === id),
@@ -49,4 +81,56 @@ test("精简库仅保留 80 个常用动作，旧编号与记录方式保留且�
     ).mode,
     "time",
   );
+});
+
+test("恢复常用的动作仍能承接旧计划、收藏和同一编号的历史重量", () => {
+  const id = "36801201.mp4";
+  const old = { id, name: "壶铃甩", category: "臀部", mode: "weight" };
+  let state = C.initialState();
+  state.plans.push({ id: "k", name: "壶铃训练", exerciseIds: [id] });
+  state.favorites.push(id);
+  state = C.startPlan(state, state.plans[0], [old]);
+  const exercise = state.active.exercises[0];
+  state = C.updateSet(state, exercise.id, exercise.sets[0].id, {
+    weight: 16,
+    reps: 12,
+    done: true,
+  });
+  state = C.importBackup(C.exportBackup(C.finishWorkout(state)));
+  const catalog = C.exerciseCatalog(state, entries, legacy);
+  assert.equal(catalog.legacy.length, 0);
+  assert.equal(
+    catalog.library.find((e) => e.id === state.favorites[0]).name,
+    "壶铃摆动",
+  );
+  state = C.startPlan(state, state.plans[0], catalog.all);
+  assert.equal(state.sessions[0].exercises[0].name, "壶铃甩");
+  assert.equal(state.active.exercises[0].name, "壶铃摆动");
+  assert.equal(state.active.exercises[0].sets[0].weight, 16);
+});
+
+test("常用动作扩容后可用中文别名、英文、全拼和首字母检索", () => {
+  const context = { window: {} };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(assets, "library.js"), "utf8"),
+    context,
+  );
+  const { matches } = context.window.RijiLibrary;
+  for (const [name, queries] of [
+    ["壶铃摆动", ["壶铃甩", "Kettlebell Swing", "hulingbaidong", "hlbd"]],
+    [
+      "地雷杆深蹲",
+      ["地雷管深蹲", "Landmine Squat", "dileiganshendun", "dlgsd"],
+    ],
+    ["绳索高位伐木", ["绳索伐木", "Cable Woodchop", "ssgwfm"]],
+    [
+      "史密斯机保加利亚分腿蹲",
+      ["保加利亚蹲", "Bulgarian Split Squat", "bjlyftd"],
+    ],
+    ["绳索抗旋转推", ["帕洛夫推", "Pallof Press", "kangxuanzhuantui"]],
+  ]) {
+    const entry = entries.find((e) => e.name === name);
+    for (const query of queries)
+      assert.ok(matches(entry, query), name + " " + query);
+  }
 });

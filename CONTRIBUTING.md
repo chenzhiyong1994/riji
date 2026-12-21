@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-打开 `http://127.0.0.1:8766`。80 份离线动画随源码附带，运行和构建无需额外下载动作图片。
+打开 `http://127.0.0.1:8766`。120 份离线动画随源码附带，运行和构建无需额外下载动作图片。
 
 共享界面位于 `app/src/main/assets/`。训练、动作、足迹、海报与动画播放分别见 `training.js`、`library.js`、`footprint.js`、`posters.js` 和 `motion.js`。跨端存储、导出和提醒行为见[宿主说明](docs/native-v2.md)。
 
@@ -45,10 +45,10 @@ iOS 开发需要 Mac 与 Xcode 16+，打开 `ios/Riji.xcodeproj` 可直接运行
 - `app/src/main/java/`：受限 WebView、原子存储、备份导入导出与启动屏。
 - `ios/`：Swift 原生宿主、Xcode 工程、系统文件选择器及原生集成测试。
 - `tests/`：数据、素材完整性、浏览器流程和品牌布局检查。
-- `art/exercise-library/`：80 个动画的制作脚本、清单、预览与技术验证。
+- `art/exercise-library/`：最初 80 个动画的制作脚本、清单、预览与技术验证。
 - `docs/`：GitHub Pages 介绍页和公开文档。
 - `downloads/`：原签名 Android APK、需个人签名的 iOS IPA 与 SHA-256 校验文件。
 
-修改动画时先定位 `art/exercise-library/specs.json` 中的 ID，按 [制作说明](art/exercise-library/README.md) 只处理目标动作。修改后保留许可与哈希，执行 `node scripts/import-animations.cjs` 和素材测试。动作是否规范需要专门复核，不能以渲染成功替代。
+更新男版示范前先核对[来源与导入方法](docs/media-sources.md)，映射在 `scripts/owngym.json`。修改自制动画时先定位 `art/exercise-library/specs.json` 中的 ID，按 [制作说明](art/exercise-library/README.md) 只处理目标动作。修改后保留许可与哈希，首次使用 `node scripts/import-animations.cjs --fetch` 准备固定来源，再执行素材测试。动作是否规范需要专门复核，不能以渲染成功替代。
 
 先运行覆盖变更范围的检查，再提交清楚说明问题、修改与验证结果的 Pull Request。原创贡献按 MIT 许可提交，第三方内容必须注明实际来源及许可。

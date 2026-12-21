@@ -33,10 +33,8 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
     ),
   ).toBeFalsy();
   const first = p.locator('[data-field="weight"]').first();
-  await first.fill("57.5");
-  await first.focus();
-  await p.locator('[data-delta="2.5"]').first().click();
-  await expect(first).toHaveValue("60");
+  await first.fill("60");
+  await expect(p.locator("[data-delta]")).toHaveCount(0);
   await first.blur();
   await p.evaluate(() => {
     window.saves = 0;

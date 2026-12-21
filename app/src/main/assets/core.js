@@ -47,6 +47,19 @@
     return map;
   }
   const validSet = (e, t) => (e.mode === "time" ? t.seconds > 0 : t.reps > 0);
+  // Sets and plan targets always store total kg, including in v1 backups.
+  // Convert only at the UI boundary, never when copying or aggregating sets.
+  const displayWeight = (item, kg) => (item.perSide ? kg / 2 : kg);
+  const totalWeight = (item, kg) => (item.perSide ? kg * 2 : kg);
+  function weightMode(item, bad) {
+    if (item.perSide === undefined) return {};
+    if (
+      typeof item.perSide !== "boolean" ||
+      (item.mode && item.mode !== "weight")
+    )
+      bad();
+    return { perSide: item.perSide };
+  }
   function validateWorkout(w) {
     if (!w || !w.exercises.some((e) => e.sets.some((s) => s.done)))
       throw Error("至少完成一组后才能保存训练");
@@ -129,7 +142,9 @@
     if (!["weight", "reps", "time"].includes(input.mode))
       throw Error("请选择记录方式");
     if (notes.length > 2000) throw Error("动作说明不能超过 2000 个字符");
+    // New built-ins may share the name of an existing, independently logged custom exercise.
     if (
+      existing?.name.trim().toLowerCase() !== name.toLowerCase() &&
       [...common, ...s.customExercises].some(
         (e) =>
           e.id !== input.id &&
@@ -199,6 +214,57 @@
     };
     return s;
   }
+  // Repeat the saved rows themselves. A plan or a more recent performance
+  // may have different targets, set counts or equipment by now.
+  function repeatWorkout(state, { id, day, append = false }) {
+    const today = dateKey();
+    if (append && state.active?.date !== today)
+      throw Error("只能追加到今天正在进行的训练");
+    const sources = state.sessions
+      .filter((w) => (id !== undefined ? w.id === id : w.date === day))
+      .sort((a, b) => a.startedAt - b.startedAt);
+    if (!sources.length) throw Error("没有找到对应的训练记录");
+    const first = sources[0];
+    const result = append
+      ? workoutDraft(state)
+      : startWorkout(state, {
+          title: sources.length === 1 ? first.title : "组合训练",
+          date: today,
+        });
+    const w = result.active;
+    const offset = w.exercises.length;
+    if (!append && sources.length === 1 && first.planId)
+      w.planId = first.planId;
+    for (const source of sources) {
+      const exercises = source.exercises
+        .map((e) => ({
+          ...e,
+          sets: e.sets.filter((t) => t.done && validSet(e, t)),
+        }))
+        .filter((e) => e.sets.length);
+      if (w.exercises.length + exercises.length > 200)
+        throw Error("复制后会超过 200 个动作，请分次训练");
+      // Exercise IDs need only be unique within one source session.
+      const ids = new Map(exercises.map((e) => [e.id, uid()]));
+      for (const { pair, sets, ...e } of exercises) {
+        w.exercises.push({
+          ...e,
+          id: ids.get(e.id),
+          ...(ids.has(pair) ? { pair: ids.get(pair) } : {}),
+          sets: sets.map(({ type, weight, reps, seconds }) => ({
+            id: uid(),
+            type,
+            weight,
+            reps,
+            seconds,
+            done: false,
+          })),
+        });
+      }
+    }
+    if (w.exercises.length === offset) throw Error("没有可以复制的已完成组");
+    return result;
+  }
   function addExercise(state, id, catalog, previous) {
     if (!state.active) throw Error("请先开始训练");
     if (state.active.exercises.length >= 200)
@@ -225,6 +291,7 @@
       name: e.name,
       category: e.category,
       mode: e.mode || "weight",
+      ...(prior?.perSide ? { perSide: true } : {}),
       sets,
     });
     return s;
@@ -408,6 +475,8 @@
           previous = e.sets;
         if (!(e.mode === "time" ? target.seconds > 0 : target.reps > 0))
           throw Error("计划目标与动作记录方式不符，请编辑该动作的计划目标");
+        if (e.mode === "weight" && target.perSide !== undefined)
+          e.perSide = target.perSide;
         e.sets = Array.from({ length: target.sets }, (_, i) => ({
           ...initialSet(e.mode),
           weight:
@@ -498,6 +567,7 @@
               reps: t.reps,
               seconds: t.seconds,
               restSeconds: t.restSeconds,
+              ...weightMode(t, bad),
               ...(t.weight != null ? { weight: t.weight } : {}),
               ...(t.high != null ? { high: t.high } : {}),
             },
@@ -599,6 +669,7 @@
           name: str(e.name),
           category: str(e.category),
           mode: mode(e.mode),
+          ...weightMode(e, bad),
           ...(e.note !== undefined ? { note: str(e.note, 500) } : {}),
           ...(e.pair !== undefined ? { pair: str(e.pair) } : {}),
           ...(e.restSeconds !== undefined
@@ -718,7 +789,7 @@
     const text = JSON.stringify({
       format: "jilian-backup",
       version: 1,
-      createdWith: "2.0.1",
+      createdWith: "2.1.0",
       exportedAt: new Date().toISOString(),
       data: state,
     });
@@ -737,6 +808,8 @@
     workoutDraft,
     serialize,
     validSet,
+    displayWeight,
+    totalWeight,
     validateWorkout,
     newestFirst,
     previousByExercise,
@@ -754,6 +827,7 @@
     saveCustomExercise,
     archiveCustomExercise,
     startWorkout,
+    repeatWorkout,
     startPlan,
     savePlan,
     addProgram,

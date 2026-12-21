@@ -374,27 +374,118 @@
     memoLimit: 3,
   };
 
-  function historyItem(r, withYear = false) {
+  const weekday = (d) =>
+    "周" + "日一二三四五六"[new Date(d + "T12:00:00").getDay()];
+  function copyDay(date, count) {
+    return count < 2
+      ? ""
+      : `<button type="button" class="copy-day" data-action="copyHistory" data-source-day="${date}" aria-label="复制${date}全天${count}场训练到今天">整天照练 · ${count} 场</button>`;
+  }
+  function historyItem(r, withYear = false, compact = false) {
     const { session: w, stats } = r;
     const metric = dataMetric(stats);
     const names = w.exercises.map((e) => e.name);
-    return detail(
+    const brief = `${stats.sets} 组 · ${metric[0]} ${metric[1]}`;
+    const row = detail(
       r,
-      `<span class="fp-date"><strong>${w.date.slice(-2)}</strong><small>${w.date.slice(5, 7)} 月</small>${withYear ? `<small>${yearOf(w.date)}</small>` : ""}</span><span class="fp-event"><span class="fp-row"><b>${esc(w.title)}</b>${r.records.length ? tag("PR") : ""}</span><span>${stats.sets} 组 · ${metric[0]} ${metric[1]} · ${time(stats.duration)}</span><small>${esc(names.slice(0, 3).join("、"))}${names.length > 3 ? " 等" : ""}</small>${w.feeling ? `<small>体感 · ${esc(w.feeling)}</small>` : ""}</span>${photo(w)}${icon("next")}`,
+      `<span class="fp-date"><strong>${dateShort(w.date)}</strong><small>${weekday(w.date)}</small>${withYear ? `<small>${yearOf(w.date)}</small>` : ""}</span>
+      <span class="fp-event"><span class="fp-row"><b>${esc(w.title)}</b>${r.records.length ? tag("PR") : ""}</span>
+      ${compact ? "" : `<span>${brief} · ${time(stats.duration)}</span>`}
+      <small>${compact ? stats.sets + " 组 · " : ""}${esc(names.slice(0, 3).join("、"))}${names.length > 3 ? " 等" : ""}</small>
+      ${!compact && w.feeling ? `<small>体感 · ${esc(w.feeling)}</small>` : ""}</span>${compact ? "" : photo(w)}`,
       "history-item fp-history-row",
     );
+    return `<div class="fp-entry">${row}<button type="button" class="copy-history" data-action="copyHistory" data-id="${esc(w.id)}" aria-label="复制${w.date}的${esc(w.title)}到今天开练">照练</button></div>`;
+  }
+  function matchesSession(w, query, plans) {
+    return (
+      !query ||
+      [
+        w.title,
+        w.date,
+        weekday(w.date),
+        plans.get(w.planId),
+        ...w.exercises.flatMap((e) => [e.name, e.category]),
+      ].some((x) => x && x.toLowerCase().includes(query))
+    );
+  }
+  function quickHistory(session) {
+    return historyItem(
+      { session, stats: C.workoutStats(session), records: [] },
+      yearOf(session.date) !== yearOf(C.dateKey()),
+      true,
+    );
+  }
+  function repeatList(state, { query = "", lastWeek, limit = 24 }) {
+    const today = C.dateKey();
+    const day = otherDay(today, -7);
+    const plans = new Map(state.plans.map((p) => [p.id, p.name]));
+    const q = query.trim().toLowerCase();
+    const sessions = state.sessions
+      .filter(
+        (w) =>
+          w.endedAt !== null &&
+          (lastWeek ? w.date === day : w.date <= today) &&
+          matchesSession(w, q, plans),
+      )
+      .sort(C.newestFirst);
+    const date = lastWeek
+      ? dateShort(day) + " · " + weekday(day)
+      : q
+        ? "搜索结果"
+        : "最近训练";
+    const group = lastWeek && !q ? copyDay(day, sessions.length) : "";
+    return (
+      `<div class="fp-between repeat-caption"><span>${date} · ${sessions.length} 条</span>${group}</div>` +
+      (sessions.length
+        ? sessions.slice(0, limit).map(quickHistory).join("")
+        : empty(
+            q
+              ? "没有匹配的训练，试试其他动作或部位。"
+              : "这天没有训练记录，可以从日历选其他日期。",
+          )) +
+      (sessions.length > limit
+        ? '<button type="button" data-action="moreHistory" class="fp-link fp-more">查看更多记录</button>'
+        : "")
+    );
+  }
+  function homeHistory(state, featuredId) {
+    const today = C.dateKey();
+    const weekAgo = otherDay(today, -7);
+    const sameDay = state.sessions
+      .filter((w) => w.date === weekAgo)
+      .sort(C.newestFirst);
+    const previous = sameDay.length
+      ? sameDay
+      : state.sessions
+          .filter((w) => w.date < today && w.id !== featuredId)
+          .sort(C.newestFirst);
+    if (
+      !previous.length ||
+      (previous.length === 1 && previous[0].id === featuredId)
+    )
+      return "";
+    return `<section class="fp home-history">
+      <div class="between section"><h2>${sameDay.length ? "上周今天" : "最近训练"}</h2>
+      ${
+        sameDay.length > 1
+          ? copyDay(weekAgo, sameDay.length)
+          : `<button type="button" class="text-btn" data-action="historyCalendar">查看日历${icon("next")}</button>`
+      }</div>
+      ${previous.slice(0, 2).map(quickHistory).join("")}</section>`;
+  }
+  function showCalendar() {
+    ui.view = "records";
+    ui.month = monthOf(C.dateKey());
+    ui.day = ui.search = "";
+    ui.more = 24;
   }
   function list(ctx) {
     const query = ui.search.trim().toLowerCase();
     const records = latest(
       ctx.all.filter(({ session: w }) => {
         if (!query) return w.date.startsWith(ui.day || ui.month);
-        return [
-          w.title,
-          w.date,
-          ctx.plans.get(w.planId),
-          ...w.exercises.flatMap((e) => [e.name, e.category]),
-        ].some((x) => x && x.toLowerCase().includes(query));
+        return matchesSession(w, query, ctx.plans);
       }),
     );
     const label = query
@@ -402,7 +493,7 @@
       : ui.day
         ? dateShort(ui.day)
         : "本月";
-    return `<div class="fp-between"><div class="fp-row"><h2>历史</h2><small>${label}</small></div>${query ? button("clear", "退出搜索", "", "fp-link") : ui.day ? `<div class="fp-row">${button("clear", "本月全部", "", "fp-link")}${records.length ? share(ui.day, "分享当日训练") : ""}</div>` : ""}</div>${
+    return `<div class="fp-between"><div class="fp-row"><h2>历史</h2><small>${label}</small></div>${query ? button("clear", "退出搜索", "", "fp-link") : ui.day ? `<div class="fp-row">${button("clear", "本月全部", "", "fp-link")}${records.length ? share(ui.day, "分享当日训练") : ""}</div>` : ""}</div>${ui.day && !query ? copyDay(ui.day, records.length) : ""}${
       records.length
         ? records
             .slice(0, ui.more)
@@ -445,8 +536,8 @@
       <div class="fp-between fp-month-head"><div class="fp-row">${smallBtn("prev", "previous", "上个月")}<h2>${yearOf(month)} 年 ${Number(month.slice(5))} 月</h2>${smallBtn("next", "next", "下个月")}</div>
       <div class="fp-row">${current !== month ? button("today", "本月", "", "fp-link") : ""}${s.days ? share(month, "分享本月训练") : ""}</div></div>
       <div class="fp-calendar">${[..."一二三四五六日"].map((d) => `<small>${d}</small>`).join("")}${"<span></span>".repeat(offset)}${cells}</div>
-      ${summaryBlock(s)}</div>
-      <label class="fp-search">${icon("search")}<input type="search" aria-label="搜索全部训练" placeholder="搜全部记录 · 动作、部位、计划" data-fp-input="search" value="${esc(ui.search)}"></label>
+      ${day ? "" : summaryBlock(s)}</div>
+      <div class="fp-search">${icon("search")}<input type="search" enterkeyhint="search" aria-label="搜索全部训练" placeholder="搜索动作、部位、计划或日期" data-fp-input="search" value="${esc(ui.search)}"><button type="button" class="icon-btn" aria-label="清空搜索" data-action="clearSearch" ${ui.search ? "" : "hidden"}>${icon("close")}</button></div>
       <section data-fp-list aria-live="polite">${list(ctx)}</section>
       ${journeyLink()}`;
   }
@@ -611,7 +702,7 @@
           "fp-record",
         )
       : "";
-    return `<div class="fp-options">${selection}${load}</div>${plot(points, unit, name)}${personal}<p class="fp-note">${mode === "weight" ? "每次训练取最高重量，也可选定重量比较最多次数。" : mode === "time" ? "每次训练取单组最长时间。" : "每次训练取单组最多次数。"}不含热身组。</p>`;
+    return `<div class="fp-options">${selection}${load}</div>${plot(points, unit, name)}${personal}<p class="fp-note">${mode === "weight" ? "按总重比较，单边记录按两侧合计。可选定重量比较最多次数。" : mode === "time" ? "每次训练取单组最长时间。" : "每次训练取单组最多次数。"}不含热身组。</p>`;
   }
   function trendsPage(ctx) {
     const period = range(ctx.all, ui.days, ctx.today);
@@ -887,7 +978,7 @@
     return true;
   }
   function content(ctx) {
-    return `<header class="topbar"><div><div class="eyebrow">日跻 / FOOTPRINTS</div><h1>足迹</h1></div>
+    return `<header class="topbar"><div><div class="eyebrow">已记录 ${ctx.all.length} 次训练</div><h1>足迹</h1></div>
     <button type="button" class="icon-btn" aria-label="训练统计" data-action="stats">${icon("stats")}</button></header>
     ${segment(
       "view",
@@ -1073,6 +1164,19 @@
           return;
       }
       draw(reset);
+      if (fp === "day" && ui.day) {
+        const entry =
+          q("[data-fp-list] .fp-entry") || q("[data-fp-list] .fp-empty");
+        const bottom =
+          (
+            document.querySelector(".rest-bar") ||
+            document.querySelector(".bottom-nav")
+          )?.getBoundingClientRect().top || innerHeight;
+        if (entry) {
+          const delta = entry.getBoundingClientRect().bottom - bottom + 12;
+          if (delta > 0) window.scrollBy(0, delta);
+        }
+      }
     }
     function change({ target }) {
       const value = target.value;
@@ -1103,6 +1207,7 @@
     function input({ target }) {
       if (target.dataset.fpInput !== "search") return;
       ui.search = target.value;
+      target.nextElementSibling.hidden = !ui.search;
       ui.more = 24;
       q("[data-fp-month]").hidden = !!ui.search.trim();
       q("[data-fp-list]").innerHTML = list(ctx);
@@ -1189,6 +1294,10 @@
   }
   return {
     render,
+    repeatList,
+    homeHistory,
+    showCalendar,
+    copyDay,
     mount,
     back,
     summary,

@@ -1,6 +1,6 @@
 # iOS 版
 
-iOS 版使用 Swift / WKWebView 原生宿主，复用 Android 2.0.1 的完整离线界面、80 个动作动画、训练模板与数据逻辑。支持 iPhone / iPad，最低 iOS / iPadOS 16.0。两端使用同一 JSON 备份格式，可手动导出后在另一台设备导入；没有云同步。
+iOS 版使用 Swift / WKWebView 原生宿主，复用 Android 2.1.0 的完整离线界面、120 个动作动画、训练模板与数据逻辑。支持 iPhone / iPad，最低 iOS / iPadOS 16.0。两端使用同一 JSON 备份格式，可手动导出后在另一台设备导入；没有云同步。
 
 ## 下载包与安装条件
 
@@ -33,12 +33,12 @@ bash scripts/test-ios.sh
 bash scripts/build-ios.sh
 ```
 
-构建输出为 `release/Riji-2.0.1-ios-unsigned.ipa` 和同名 `.sha256`。脚本核对 ARM64 真机架构、最低系统版本、包名、无签名材料，以及全部离线资源与源码逐字节一致。GitHub Actions 的 iOS 工作流执行同样步骤，测试失败时不上传安装包。
+构建输出为 `release/Riji-2.1.0-ios-unsigned.ipa` 和同名 `.sha256`。脚本核对 ARM64 真机架构、最低系统版本、包名、无签名材料，以及全部离线资源与源码逐字节一致。GitHub Actions 的 iOS 工作流执行同样步骤，测试失败时不上传安装包。
 
-原生集成测试运行实际 WKWebView，覆盖记录训练、重建宿主后恢复、JSON 备份导入、失败写入、离线动画、系统文件选择器与外部导航阻断。`npm test` 另覆盖 JavaScript 桥接的同步保存确认与文本传递；现有浏览器测试覆盖共用完整流程。
+原生集成测试运行实际 WKWebView，覆盖单边重量、从历史开练、重建宿主后恢复、JSON 备份导入、失败写入、离线动画、系统文件选择器与外部导航阻断。`npm test` 另覆盖 JavaScript 桥接的同步保存确认与文本传递；现有浏览器测试覆盖共用完整流程。
 
 2.0.1 支持一键同步未完成组、收起并恢复训练、关闭组间计时和边缘滑动返回。[2.0.1 构建与验证](validation-2.0.1.md) · [2.0.0 构建与验证](validation-2.0.0.md) · [1.1.3 历史记录](validation-ios.md)。
 
 项目文件已提交，可直接用 Xcode 打开。新增原生源文件后维护 `scripts/generate-ios-project.cjs`，运行 `node scripts/generate-ios-project.cjs` 重新生成工程。App 图标由既有 `brand-mark.svg` 加深色底色导出，不引入新品牌素材。
 
-实体 iPhone / iPad、个人签名安装、系统文件提供商的实际导入导出，以及最低 iOS 16 版本仍需实机验证；模拟器通过不能替代这些检查。80 份动画姿势仍待复核。
+实体 iPhone / iPad、个人签名安装、系统文件提供商的实际导入导出，以及最低 iOS 16 版本仍需实机验证；模拟器通过不能替代这些检查。120 份动画的姿势仍待逐一复核。

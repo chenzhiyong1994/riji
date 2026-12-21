@@ -1,9 +1,10 @@
-// 将本项目制作的候选动图按现役动作 ID 导入，保留原目录和训练数据。
+// Import reviewed IDs only. Do not mutate the exercise list or user data.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
+const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const assets = path.join(root, "app/src/main/assets");
 const source = path.join(root, "art/exercise-library");
@@ -14,45 +15,81 @@ vm.runInNewContext(
   fs.readFileSync(path.join(assets, "catalog.js"), "utf8"),
   context,
 );
+const entries = context.window.MOVEMENTS;
 const specs = read(path.join(source, "specs.json"));
 const production = read(path.join(source, "production-validation.json"));
 assert.equal(production.complete, true);
-assert.equal(specs.length, 80);
-assert.equal(
-  JSON.stringify(specs.map((s) => s.id)),
-  JSON.stringify(context.window.MOVEMENTS.map((e) => e.id)),
+const selected = require("./owngym.json");
+const byId = new Map(selected.map((e) => [e.id, e]));
+assert.equal(byId.size, selected.length);
+assert.equal(new Set(selected.map((e) => e.sourceId)).size, selected.length);
+const local = new Set([
+  "machine_pulldown",
+  "dumbbellbackpull",
+  "Dumbbell-Standing-Calf-Raise",
+  "Lever-Seated-Calf-Raise",
+]);
+assert.deepEqual(
+  new Set(entries.map((e) => e.id)),
+  new Set([...local, ...byId.keys()]),
+);
+const sizes = JSON.parse(
+  execFileSync(
+    process.env.PYTHON || "python",
+    [
+      path.join(__dirname, "encode-owngym.py"),
+      ...(process.argv.includes("--fetch") ? ["--fetch"] : []),
+    ],
+    { cwd: root, encoding: "utf8" },
+  ),
 );
 const catalog = {},
   files = [],
   copies = [];
-for (const spec of specs) {
-  assert.match(spec.slug, /^[a-z0-9_-]+$/);
-  const folder = path.join(source, "output", spec.slug);
-  const record = read(path.join(folder, "validation.json"));
-  assert.equal(record.id, spec.id);
-  assert.equal(record.animation.frames, 72);
-  assert.equal(record.animation.durationMs, 3000);
+for (const [i, entry] of entries.entries()) {
+  const index = i + 1;
+  const spec = specs[i];
+  if (spec) assert.equal(spec.id, entry.id);
+  const slug = spec?.slug || index + "-owngym";
+  assert.match(slug, /^[0-9]{2,3}-[a-z0-9_-]+$/);
+  const match = byId.get(entry.id);
+  const folder = match
+    ? path.join(root, "qa/owngym/encoded", match.sourceId)
+    : path.join(source, "output", slug);
+  const record = match ? null : read(path.join(folder, "validation.json"));
+  if (record) {
+    assert.equal(record.id, entry.id);
+    assert.equal(record.animation.frames, 72);
+    assert.equal(record.animation.durationMs, 3000);
+  }
   const media = {
-    index: spec.index,
-    source: "Riji / MakeHuman CC0",
+    index,
+    source: match ? "OwnGym" : "Riji / MakeHuman CC0",
     review: "pending",
+    ...(match
+      ? sizes[match.sourceId]
+      : { width: 768, height: 896, frames: 72, durationMs: 3000 }),
   };
+  assert.ok(media.frames > 1 && media.durationMs > 0);
   for (const kind of ["animation", "poster", "thumb"]) {
     const bytes = fs.readFileSync(path.join(folder, kind + ".webp"));
-    assert.equal(sha(bytes), record[kind].sha256);
-    assert.equal(bytes.length, record[kind].bytes);
-    const target = `animations/${spec.slug}/${kind}.webp`;
+    assert.ok(bytes.length <= 2 * 1024 * 1024);
+    if (record) {
+      assert.equal(sha(bytes), record[kind].sha256);
+      assert.equal(bytes.length, record[kind].bytes);
+    }
+    const target = "animations/" + slug + "/" + kind + ".webp";
     media[kind] = target;
     files.push({
       path: target,
-      exerciseId: spec.id,
+      exerciseId: entry.id,
       kind,
       sha256: sha(bytes),
       size: bytes.length,
     });
     copies.push({ target, bytes });
   }
-  catalog[spec.id] = media;
+  catalog[entry.id] = media;
 }
 const licensePath = "licenses/makehuman-cc0.txt";
 const license = fs.readFileSync(
@@ -62,7 +99,30 @@ const license = fs.readFileSync(
   ),
 );
 copies.push({ target: licensePath, bytes: license });
-// 全部来源校验成功后才写入；不移除既有静态图，也不改写动作及备份格式。
+const ownPath = "licenses/owngym.txt";
+const manifest = {
+  version: 2,
+  count: entries.length,
+  poseAcceptance: "pending_user_review",
+  sources: {
+    owngym: {
+      license: "CC-BY-4.0",
+      licensePath: ownPath,
+      licenseSha256: sha(fs.readFileSync(path.join(assets, ownPath))),
+      baseUrl: "https://assets.owngym.app/gifs/male/",
+      originals: selected,
+    },
+    riji: {
+      license: "CC0-1.0 (MakeHuman core graphics assets)",
+      licensePath,
+      licenseSha256: sha(license),
+      sourceRevision: production.sourceRevision,
+      sourceManifestSha256: production.sourceManifestSha256,
+      ids: [...local],
+    },
+  },
+  files,
+};
 for (const { target, bytes } of copies) {
   const file = path.join(assets, target);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -74,26 +134,11 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(assets, "animation-manifest.json"),
-  JSON.stringify(
-    {
-      version: 1,
-      count: 80,
-      poseAcceptance: "pending_user_review",
-      sourceRevision: production.sourceRevision,
-      sourceManifestSha256: production.sourceManifestSha256,
-      license: "CC0-1.0 (MakeHuman core graphics assets)",
-      licensePath,
-      licenseSha256: sha(license),
-      files,
-    },
-    null,
-    2,
-  ) + "\n",
+  JSON.stringify(manifest, null, 2) + "\n",
 );
-console.log(
-  JSON.stringify({
-    imported: 80,
-    files: files.length,
-    bytes: files.reduce((n, f) => n + f.size, 0),
-  }),
-);
+console.log({
+  imported: entries.length,
+  ownGym: byId.size,
+  files: files.length,
+  bytes: files.reduce((n, f) => n + f.size, 0),
+});

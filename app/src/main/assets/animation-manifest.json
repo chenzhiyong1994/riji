@@ -1,369 +1,1315 @@
 {
-  "version": 1,
-  "count": 80,
+  "version": 2,
+  "count": 120,
   "poseAcceptance": "pending_user_review",
-  "sourceRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
-  "sourceManifestSha256": "41092face0d071bec94119a6880d8118b901eb6161ce9656982d2bec6bad9d0f",
-  "license": "CC0-1.0 (MakeHuman core graphics assets)",
-  "licensePath": "licenses/makehuman-cc0.txt",
-  "licenseSha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+  "sources": {
+    "owngym": {
+      "license": "CC-BY-4.0",
+      "licensePath": "licenses/owngym.txt",
+      "licenseSha256": "4877a4a5df31cf8ac65ae3ef7ce5b490c6212d713a5a61460e47dd5c66839ed2",
+      "baseUrl": "https://assets.owngym.app/gifs/male/",
+      "originals": [
+        {
+          "id": "benchpress",
+          "sourceId": "EIeI8Vf",
+          "name": "Barbell Bench Press",
+          "version": "b131180363",
+          "sha256": "0d743efd1b73560fb01a3b88224c6036392f57ee89133ec874807cf48684e924",
+          "thumbFrame": 5
+        },
+        {
+          "id": "dumbellpress",
+          "sourceId": "SpYC0Kp",
+          "name": "Dumbbell Bench Press",
+          "version": "f62deebca0",
+          "sha256": "d4fca921bad795176d411df66e99caa861959b8d60136957b03375ec0cb42b24",
+          "thumbFrame": 5
+        },
+        {
+          "id": "upperdumbellpress",
+          "sourceId": "ns0SIbU",
+          "name": "Dumbbell Incline Bench Press",
+          "version": "ab43ec75b7",
+          "sha256": "61481ae7ca04bb82d716b8944543f7ff43fd0f9974379978980b9991707e4344",
+          "thumbFrame": 5
+        },
+        {
+          "id": "incline-benchpress",
+          "sourceId": "3TZduzM",
+          "name": "Barbell Incline Bench Press",
+          "version": "67d2cfe2bb",
+          "sha256": "c245273acdc0b30a8f12dec6b413d86d8cf8f1b919f35a67d576fe8035578cf5",
+          "thumbFrame": 5
+        },
+        {
+          "id": "machinepress",
+          "sourceId": "WbNq5Xu",
+          "name": "Machine Chest Press",
+          "version": "af9861e105",
+          "sha256": "0e17b618d65d859987864c98ba42b49d00ebc2ba688a51c353848c9a1d4b001e",
+          "thumbFrame": 5
+        },
+        {
+          "id": "smithpress",
+          "sourceId": "trqKQv2",
+          "name": "Smith Bench Press",
+          "version": "6fbb882e18",
+          "sha256": "40094fcc3c18b29b6b00fa6ad28c6db4eda5c0c471ac0d744df9d5a927be7b3a",
+          "thumbFrame": 5
+        },
+        {
+          "id": "fly",
+          "sourceId": "yz9nUhF",
+          "name": "Dumbbell Fly",
+          "version": "e0ab79dd83",
+          "sha256": "6366501c124e0f86163dfbfb0c4977e5f423da8a8c3dc9906a785ac14e055a09",
+          "thumbFrame": 5
+        },
+        {
+          "id": "machinefly",
+          "sourceId": "pec-deck",
+          "name": "Pec Deck",
+          "version": "201be55760",
+          "sha256": "399efb3e275e92197d27fb703d62b6a4172f036ecbbdca397e533dd841b86e0a",
+          "thumbFrame": 4
+        },
+        {
+          "id": "cablefly",
+          "sourceId": "0CXGHya",
+          "name": "Cable Crossover",
+          "version": "f5ffea3d05",
+          "sha256": "952a44c5baff0ddeb358b97dfacc08d62de40e893460837d130b7c5b83a89267",
+          "thumbFrame": 5
+        },
+        {
+          "id": "bardips",
+          "sourceId": "9WTm7dq",
+          "name": "Chest Dip",
+          "version": "20f2df05aa",
+          "sha256": "3edf244ce6d1f08a897c3466049bce3212605aae61fe7c7f014557cf4aaf1b96",
+          "thumbFrame": 5
+        },
+        {
+          "id": "pushup-xunji",
+          "sourceId": "I4hDWkc",
+          "name": "Push-up",
+          "version": "c24774bec2",
+          "sha256": "71f050e331194bc2062ffa03ce3074644e60304569129e9a92ca1c9a58544ad0",
+          "thumbFrame": 5
+        },
+        {
+          "id": "knee-push-up-fz",
+          "sourceId": "knee-push-up",
+          "name": "Knee Push-up",
+          "version": "c605139f71",
+          "sha256": "ed3973e3b9e653b298cd3035f116ae297fb93a9bef6378f1beb2b8c98b317e3b",
+          "thumbFrame": 5
+        },
+        {
+          "id": "pulldown",
+          "sourceId": "wide-grip-lat-pulldown",
+          "name": "Wide-Grip Lat Pulldown",
+          "version": "3c7f8e7797",
+          "sha256": "6f686eab3012d9891c3aa72218d88d6064e2a92ad428f272fe25af87caa9f8ee",
+          "thumbFrame": 4
+        },
+        {
+          "id": "closepulldown",
+          "sourceId": "close-grip-lat-pulldown",
+          "name": "Close-Grip Lat Pulldown",
+          "version": "834206a6e8",
+          "sha256": "818404c0f8775cb854a71c6787f8e89fcb5eddbde4ab59aa3797f480f822182c",
+          "thumbFrame": 5
+        },
+        {
+          "id": "barbellrow",
+          "sourceId": "eZyBC3j",
+          "name": "Barbell Bent Over Row",
+          "version": "919aae3e9b",
+          "sha256": "0e6de18b11dfc22fde554baf885a2a955a4a6a3c4944fc1626acfdfc01ec3db6",
+          "thumbFrame": 5
+        },
+        {
+          "id": "dumbellrowbench",
+          "sourceId": "one-arm-dumbbell-row",
+          "name": "One-Arm Dumbbell Row",
+          "version": "640dc04ee8",
+          "sha256": "55d58fe41056a14732d6d16aa6f064c69be3d985d09f43e68174d51287bbac02",
+          "thumbFrame": 5
+        },
+        {
+          "id": "sit_cable_row",
+          "sourceId": "fUBheHs",
+          "name": "Cable Seated Row",
+          "version": "21405a6e14",
+          "sha256": "4839a7e30d9dcf278565c09826e9de96870cde1f3bc780db1cd6dac981e1d823",
+          "thumbFrame": 5
+        },
+        {
+          "id": "machinerowling",
+          "sourceId": "7I6LNUG",
+          "name": "Machine Seated Row",
+          "version": "ab7e242bad",
+          "sha256": "1ff82f99d1faa3e853be49ea28972490d2348aba7bc80688d9ef856d2b34818b",
+          "thumbFrame": 5
+        },
+        {
+          "id": "tbar_row",
+          "sourceId": "aaXr7ld",
+          "name": "T-Bar Row",
+          "version": "1493b90e00",
+          "sha256": "b7308244242974075929c1020a5d3f5f26e09e9ae3579a6eda4e2bc511ab2547",
+          "thumbFrame": 5
+        },
+        {
+          "id": "weight_pullup",
+          "sourceId": "lBDjFxJ",
+          "name": "Pull-up",
+          "version": "8bb60626c6",
+          "sha256": "6dde094e00f9b35482e9f1aea1e67382ef34af382f2c78f89d9b20364833bfaa",
+          "thumbFrame": 5
+        },
+        {
+          "id": "weight_reverse_pullup",
+          "sourceId": "T2mxWqc",
+          "name": "Chin-up",
+          "version": "7c692332eb",
+          "sha256": "b03245912697298f800106d8fadee409287cfd0ebda40f298de497eb2f05f0d7",
+          "thumbFrame": 4
+        },
+        {
+          "id": "weight_reverse_pullup_heping",
+          "sourceId": "kiJ4Z2K",
+          "name": "Assisted Pull-up",
+          "version": "57729ea24b",
+          "sha256": "232d379505bcbc4fd0b522cfe5cdaab30831728a384258731ade6174116c9ca1",
+          "thumbFrame": 4
+        },
+        {
+          "id": "rollpulldown",
+          "sourceId": "straight-arm-pulldown",
+          "name": "Straight-Arm Pulldown",
+          "version": "5cbf972383",
+          "sha256": "86884068256d4671a3bde870a40d23e07caa267f75f809bf4a29aa512d85e1a0",
+          "thumbFrame": 4
+        },
+        {
+          "id": "squat",
+          "sourceId": "qXTaZnJ",
+          "name": "Barbell Full Squat",
+          "version": "53cf292151",
+          "sha256": "ebdf9b995b0bf6ed4ef7096c5dad768684918e7e7a9c11d0cc576ad5041d49b0",
+          "thumbFrame": 4
+        },
+        {
+          "id": "deadlift",
+          "sourceId": "ila4NZS",
+          "name": "Barbell Deadlift",
+          "version": "e992ac31f2",
+          "sha256": "44d87c9dc148ee4237fbf5aba9b22ae439d90232d5b6bfc1e4d8fd458a9b98ed",
+          "thumbFrame": 5
+        },
+        {
+          "id": "Sumo-Deadlift",
+          "sourceId": "KgI0tqW",
+          "name": "Barbell Sumo Deadlift",
+          "version": "c42a60b588",
+          "sha256": "8f443698e482107a2c9330c95f5613d815dfa3c1363e812f2d57cae3eb2ba37f",
+          "thumbFrame": 5
+        },
+        {
+          "id": "romaniadeadlift",
+          "sourceId": "wQ2c4XD",
+          "name": "Barbell Romanian Deadlift",
+          "version": "ffb5721ac2",
+          "sha256": "4ce9904369195cdc59fd58c6b0937dece7113e7c538e68458bdf6418a59d0133",
+          "thumbFrame": 6
+        },
+        {
+          "id": "hackssssquat",
+          "sourceId": "hack-squat-machine",
+          "name": "Hack Squat",
+          "version": "0c9fcbb081",
+          "sha256": "58e142548a33c4179c5bdd84ba77bdddfaa98e0daf0149027ad3dfb783a533ac",
+          "thumbFrame": 5
+        },
+        {
+          "id": "smithsquat",
+          "sourceId": "NNoHCEA",
+          "name": "Smith Full Squat",
+          "version": "f3712f1e5d",
+          "sha256": "bd98a4b2b88a0cb9b5c1820fe674a8009eb864a3f02e52d4c19843409a6830fe",
+          "thumbFrame": 5
+        },
+        {
+          "id": "Barbell-Front-Squat",
+          "sourceId": "zG0zs85",
+          "name": "Barbell Front Squat",
+          "version": "da261bd1e5",
+          "sha256": "68ee5116dc031ca47a9b164659a42e90b8d24dfaca0547c0a5e00150dc05ccb6",
+          "thumbFrame": 6
+        },
+        {
+          "id": "17601201-Dumbbell-Goblet-Squat_Thighs",
+          "sourceId": "yn8yg1r",
+          "name": "Dumbbell Goblet Squat",
+          "version": "5f3e682e33",
+          "sha256": "3b77f155f6127a02165d934b8a19b853b7795aca700d380ad40693a666447f7b",
+          "thumbFrame": 5
+        },
+        {
+          "id": "leg_curl_linedown",
+          "sourceId": "C5jncD2",
+          "name": "Lying Leg Curl",
+          "version": "36eb60c324",
+          "sha256": "e11b3ce4cee7c826bf043824ac3245268a5152e5294c78596f5fafb96dc36868",
+          "thumbFrame": 5
+        },
+        {
+          "id": "Lever-Seated-Leg",
+          "sourceId": "seated-leg-curl",
+          "name": "Seated Leg Curl",
+          "version": "82ef56d575",
+          "sha256": "fff25ec334f0c5bb68847f6be4780e5c9a988a9351a3e41a14ac2f35e343e918",
+          "thumbFrame": 5
+        },
+        {
+          "id": "legextendtion",
+          "sourceId": "leg-extension",
+          "name": "Leg Extension",
+          "version": "57baf3103b",
+          "sha256": "c5253117140b83b47237fa57da6b5eccb8de94449020c4fbc49fa4f7ea506f47",
+          "thumbFrame": 5
+        },
+        {
+          "id": "legpress_machine",
+          "sourceId": "7zdxRTl",
+          "name": "Leg Press",
+          "version": "a36bdea677",
+          "sha256": "f4da5a78a73c26b13480b79f736a4bf7dc77f32aa38a0946d145d46f40afdca3",
+          "thumbFrame": 5
+        },
+        {
+          "id": "langes",
+          "sourceId": "barbell-lunge",
+          "name": "Barbell Lunge",
+          "version": "abbe0b3c26",
+          "sha256": "034734d00204c7484180918ee847385e84a2ca5a1d966121cc11b1a9fea27596",
+          "thumbFrame": 3
+        },
+        {
+          "id": "11971201-Squat-m_Thighs_small.mp4",
+          "sourceId": "6YUfHPL",
+          "name": "Bodyweight Squat",
+          "version": "a3531cf8dc",
+          "sha256": "0a6659b7fd7b4b0f7ac17afe0865c90898320a943ce0b2785b09698a2bdfe692",
+          "thumbFrame": 5
+        },
+        {
+          "id": "hiptrust",
+          "sourceId": "hip-thrust",
+          "name": "Hip Thrust",
+          "version": "4602a4a92c",
+          "sha256": "f16d73cf284162e084e30bbbd90c5c124cc52a15797130e606024fea596c3881",
+          "thumbFrame": 5
+        },
+        {
+          "id": "smith_hiptrust",
+          "sourceId": "CqhoytW",
+          "name": "Smith Hip Thrust",
+          "version": "a3a93379c2",
+          "sha256": "4d13761a8425d41233f48ffb80cba1362e78bd6d151c306d7aad1d76770ec373",
+          "thumbFrame": 5
+        },
+        {
+          "id": "leg_spred",
+          "sourceId": "hip-abduction-machine",
+          "name": "Hip Abduction Machine",
+          "version": "48a636df52",
+          "sha256": "7a845c07664a4251cd0ad659dbed9f2ed5e6dfb1c53a431627e99cb70a07ec5b",
+          "thumbFrame": 5
+        },
+        {
+          "id": "leg_press_in",
+          "sourceId": "hip-adduction-machine",
+          "name": "Hip Adduction Machine",
+          "version": "a857cbb4ac",
+          "sha256": "56e469ab0bca287420f8973e853d06e0f85877c2d365ac6b71024b61110bd0f8",
+          "thumbFrame": 5
+        },
+        {
+          "id": "f_s_f294",
+          "sourceId": "glute-bridge",
+          "name": "Glute Bridge",
+          "version": "f7775db441",
+          "sha256": "ea946fc87066cae0970198543cda0ee3ee97d5f47cd9783a7cb989ae6ce97228",
+          "thumbFrame": 4
+        },
+        {
+          "id": "shoulderpress",
+          "sourceId": "3d7wHyd",
+          "name": "Seated Dumbbell Shoulder Press",
+          "version": "793c156833",
+          "sha256": "6989d3ab1ea365630b1953973bd37bf89fbeb35f58314d6c5326d7445758c2dd",
+          "thumbFrame": 4
+        },
+        {
+          "id": "laderrow",
+          "sourceId": "DsgkuIt",
+          "name": "Dumbbell Lateral Raise",
+          "version": "41de9ca730",
+          "sha256": "dcd0201730f805931b0fc69e1e326e1cf46ef566cc90bb43e5f248edee992018",
+          "thumbFrame": 5
+        },
+        {
+          "id": "frontraise",
+          "sourceId": "3eGE2JC",
+          "name": "Dumbbell Front Raise",
+          "version": "5c17e01c0f",
+          "sha256": "f5a0c7934c5654223da5acac2f21b7a1403e2ee4c8da793ecb7d9e011935f677",
+          "thumbFrame": 5
+        },
+        {
+          "id": "sideladerrow",
+          "sourceId": "v1qBec9",
+          "name": "Dumbbell Rear Lateral Raise",
+          "version": "0e10dd6058",
+          "sha256": "5db48669bbc29afbacb041cca0b019380acbae926faa723fbd4062878c0a52c9",
+          "thumbFrame": 5
+        },
+        {
+          "id": "barbell_showlderpress",
+          "sourceId": "Kyd9Rz5",
+          "name": "Barbell Standing Wide Military Press",
+          "version": "6d9e6669c4",
+          "sha256": "c9aac3c3a7c256e50a56924264573d8544b9c061ae21414e01e1b4d4079eab45",
+          "thumbFrame": 5
+        },
+        {
+          "id": "machineshoulderpress",
+          "sourceId": "67n3r98",
+          "name": "Lever Shoulder Press",
+          "version": "ecb7d348c9",
+          "sha256": "604114bb35833173a82ccd1c79612710a8d3cc6e16e5a11277a6246384a05ea7",
+          "thumbFrame": 4
+        },
+        {
+          "id": "Lever-Seated-Reverse-Fly",
+          "sourceId": "myfUsKf",
+          "name": "Machine Reverse Fly",
+          "version": "ba335c2245",
+          "sha256": "3d6c29f0c7d960e92afbd820d92b8e34d354b57613f8d9ebed83beed202851d5",
+          "thumbFrame": 5
+        },
+        {
+          "id": "arnold_shoulderpress",
+          "sourceId": "Xy4jlWA",
+          "name": "Dumbbell Arnold Press",
+          "version": "af261599a1",
+          "sha256": "633fecbf803c139428d74d8048c13ae73691f81283814c1d3000448779679479",
+          "thumbFrame": 5
+        },
+        {
+          "id": "face-pullingg",
+          "sourceId": "face-pull",
+          "name": "Face Pull",
+          "version": "e9872cd973",
+          "sha256": "deaef3f3b72c268ccc076b4edee7d878bfa18b5e3b60feb5e5e35752a6038295",
+          "thumbFrame": 5
+        },
+        {
+          "id": "dumbbellcurl",
+          "sourceId": "NbVPDMW",
+          "name": "Dumbbell Biceps Curl",
+          "version": "f0003334e2",
+          "sha256": "acd32880d0e53f908423b90073d106421f720e227d83f732cdb8fb2077730e6f",
+          "thumbFrame": 5
+        },
+        {
+          "id": "barbellcrul",
+          "sourceId": "25GPyDY",
+          "name": "Barbell Curl",
+          "version": "3ad9390d86",
+          "sha256": "24010808bae5f615741c6a58b13d713ca35712e4843df8c13c443ad6f4e79dea",
+          "thumbFrame": 5
+        },
+        {
+          "id": "hammercurl",
+          "sourceId": "slDvUAU",
+          "name": "Dumbbell Hammer Curl",
+          "version": "1403cdc615",
+          "sha256": "a49f3026d25901d57238a3eaf7db5f240d1b45035354f3e0bdfd8ad5abf77a65",
+          "thumbFrame": 5
+        },
+        {
+          "id": "prechercurl",
+          "sourceId": "qOgPVf6",
+          "name": "Barbell Preacher Curl",
+          "version": "6c6529cdcc",
+          "sha256": "c85f561c03eb520d6f573574eb9f930cb8462cd5c772c4aa9f1d17fca8f24483",
+          "thumbFrame": 5
+        },
+        {
+          "id": "cablecurl",
+          "sourceId": "G08RZcQ",
+          "name": "Cable Curl",
+          "version": "31799ccbad",
+          "sha256": "1764d5f5c2370a3d3ce8ede10d67320e57f29ca70602a22817dd9865bdeb70ed",
+          "thumbFrame": 5
+        },
+        {
+          "id": "incline_dumbell_curl",
+          "sourceId": "incline-dumbbell-curl",
+          "name": "Incline Dumbbell Curl",
+          "version": "d2ab701ee0",
+          "sha256": "c54836ae4b7cf4caa452cb8268eddda4f753ea92ce7f44b4b02f2ae8399d2023",
+          "thumbFrame": 5
+        },
+        {
+          "id": "cablepulldowntrp",
+          "sourceId": "rope-tricep-pushdown",
+          "name": "Rope Tricep Pushdown",
+          "version": "6c8390c6be",
+          "sha256": "2a7dbefad4703b4cb9ac1b8a6a7b36ba05c560a0cdc13b09a4ed9ae457611a49",
+          "thumbFrame": 5
+        },
+        {
+          "id": "calble_overhead_pullup",
+          "sourceId": "2IxROQ1",
+          "name": "Cable Overhead Triceps Extension (Rope Attachment)",
+          "version": "2e9b53fa16",
+          "sha256": "0c926d9cf95cc539c9cb7fc9d3cd60342feb08725481c695a5c055c513af9ab1",
+          "thumbFrame": 5
+        },
+        {
+          "id": "vbar_pulldown",
+          "sourceId": "v-bar-pushdown",
+          "name": "V-Bar Triceps Pushdown",
+          "version": "959a43d2bf",
+          "sha256": "7f407e5e23f6d7484834efe5adc27aa6f08d56f56eadf6063800a81d3ee16b3e",
+          "thumbFrame": 4
+        },
+        {
+          "id": "bar_scullcrash",
+          "sourceId": "iZop9xO",
+          "name": "Barbell Lying Triceps Extension",
+          "version": "44c37d906d",
+          "sha256": "75e62e83a689954eb32b375ac96d540a3e30e421a29be557855848342f07fa8d",
+          "thumbFrame": 4
+        },
+        {
+          "id": "closegrip_barbell_press",
+          "sourceId": "J6Dx1Mu",
+          "name": "Barbell Close-grip Bench Press",
+          "version": "c7402d5e67",
+          "sha256": "e397ab1295ba075fcc070fa73ca932488a683e55d0728a8e2d4f804c4c49655c",
+          "thumbFrame": 5
+        },
+        {
+          "id": "f_s_f212",
+          "sourceId": "bJYHBIN",
+          "name": "Bodyweight Standing Calf Raise",
+          "version": "de83e137ad",
+          "sha256": "11b67189d0b26682cf4e12bce22e691d0afc7dfb1c67b62ceeb44afb04ca6329",
+          "thumbFrame": 5
+        },
+        {
+          "id": "abs-curl",
+          "sourceId": "TFqbd8t",
+          "name": "Crunch Floor",
+          "version": "81c5729e57",
+          "sha256": "77bd4b79f8e4127e520a6571adf17095b3c4cfece4dabc0259aa7f44d7aeda8c",
+          "thumbFrame": 5
+        },
+        {
+          "id": "leg-rise",
+          "sourceId": "lying-leg-raise",
+          "name": "Lying Leg Raise",
+          "version": "de0374de1e",
+          "sha256": "480ce7412aa83375dfd45912e499a8786a0b394352e7c690c50fa77109e22a3f",
+          "thumbFrame": 5
+        },
+        {
+          "id": "plank_recorder",
+          "sourceId": "plank-hold",
+          "name": "Plank",
+          "version": "2a15d22b16",
+          "sha256": "01e8e5de463f9b7632b650fd8274b16af1591e93ab016e8f912227eeb2498c8e",
+          "thumbFrame": 5
+        },
+        {
+          "id": "Cable-Kneeling-Crunch_Waist_small",
+          "sourceId": "WW95auq",
+          "name": "Cable Kneeling Crunch",
+          "version": "e5311bf1e5",
+          "sha256": "538de6affc0dfd9c4d9aad2ea7610d96532ac8f6f79eb0da93da3c9eef439eb2",
+          "thumbFrame": 5
+        },
+        {
+          "id": "04741201-Hanging-Straight-Leg-Hip-Raise_Waist",
+          "sourceId": "QOA0FD0",
+          "name": "Hanging Leg Raise",
+          "version": "014444e4e7",
+          "sha256": "818af339cc86ff4b66c16d4a304a20e1380e20ef97a60bbd1ce65f27aa3b9606",
+          "thumbFrame": 4
+        },
+        {
+          "id": "02761201-Dead-Bug_Waist",
+          "sourceId": "dead-bug",
+          "name": "Dead Bug",
+          "version": "b0c7cb1df7",
+          "sha256": "92b4f5006202cec263a242238d742f24f5911761057b1b1f3c0dfe440c789b53",
+          "thumbFrame": 3
+        },
+        {
+          "id": "48111201",
+          "sourceId": "side-plank-hold",
+          "name": "Side Plank",
+          "version": "980042e1a7",
+          "sha256": "5bf0706d66943039a4887a3d494b640bab131255cc7937e9c633fdca02a159aa",
+          "thumbFrame": 5
+        },
+        {
+          "id": "running",
+          "sourceId": "running",
+          "name": "Treadmill Run",
+          "version": "e8a0862554",
+          "sha256": "76608eb96bba1f90eab106abfc9b4ff3836c336b6343a1dd479d7da7d3fa4f21",
+          "thumbFrame": 6
+        },
+        {
+          "id": "bike",
+          "sourceId": "cycling",
+          "name": "Stationary Bike",
+          "version": "ecd23f66d4",
+          "sha256": "00e0c886a2d6d739e27439457a63f3823e8ec0584be5883d2fb99849e0ca2014",
+          "thumbFrame": 4
+        },
+        {
+          "id": "22621301-Rowing-machine",
+          "sourceId": "rowing",
+          "name": "Rowing Machine",
+          "version": "ae3440ca04",
+          "sha256": "c5503b09dcafcd592493de114ec1a559f3557ce5039c2855bc51a52acd2a378e",
+          "thumbFrame": 5
+        },
+        {
+          "id": "21411301-Walk-Elliptical-Cross-Trainer_Cardio_180",
+          "sourceId": "elliptical",
+          "name": "Elliptical Trainer",
+          "version": "04be4f6073",
+          "sha256": "9f7f526297e35217cefe38ecc08851c93b5b72f2007f944541e7e2a35651f770",
+          "thumbFrame": 5
+        },
+        {
+          "id": "23111201-Walking-on-Stepmill_Cardio_time",
+          "sourceId": "stair-climber",
+          "name": "Stair Climber",
+          "version": "b37fd5f0ab",
+          "sha256": "c482732723ee5256eddb0d9e547cf4d950aca8eb45f4fb5364249c5bc5c0c9b6",
+          "thumbFrame": 6
+        },
+        {
+          "id": "36661201221",
+          "sourceId": "treadmill-incline-walk",
+          "name": "Treadmill Incline Walk",
+          "version": "6c408e75b8",
+          "sha256": "060dbdd83b6846f82a0dfb55dc2974a7c6e716bd4eaf2ab3a322db68254ef054",
+          "thumbFrame": 5
+        },
+        {
+          "id": "decline-bar-benchpress",
+          "sourceId": "GrO65fd",
+          "name": "Barbell Decline Bench Press",
+          "version": "4b31acfa05",
+          "sha256": "fc55b085b401faddf894c715ae7b43b286e371eef56b8df9e53ec9acc0da8b6e",
+          "thumbFrame": 4
+        },
+        {
+          "id": "03191201-Dumbbell-Incline-Fly_Chest_small",
+          "sourceId": "incline-dumbbell-fly",
+          "name": "Incline Dumbbell Fly",
+          "version": "191067d1a9",
+          "sha256": "9dc64d9c37a6196f383d6922e5d473792df33fb842601551f01f2907bdc8e8dd",
+          "thumbFrame": 5
+        },
+        {
+          "id": "07571201-Smith-Incline-Bench-Press_Chest_small",
+          "sourceId": "smith-incline-bench-press",
+          "name": "Smith Incline Bench Press",
+          "version": "2e783111f4",
+          "sha256": "ad0291985929f770290656bf450bb9dacddb5760ff92145ee40cb728f25b7baa",
+          "thumbFrame": 5
+        },
+        {
+          "id": "bench_pullover",
+          "sourceId": "9XjtHvS",
+          "name": "Dumbbell Pullover",
+          "version": "c60d712ee0",
+          "sha256": "21adab53ea3ec8ccf1d2cd13f6c6df8264c6ada748c36ec74a59d1b57be57ea9",
+          "thumbFrame": 5
+        },
+        {
+          "id": "Cable-Bench-Press_Chest_small",
+          "sourceId": "flat-bench-cable-fly",
+          "name": "Flat Bench Cable Fly",
+          "version": "6f86002b98",
+          "sha256": "250ad73e727dac06eb136bf1a863645a8e04f360227854249070ab71afcd6129",
+          "thumbFrame": 4
+        },
+        {
+          "id": "02141201-Cable-Seated-One-Arm-Alternate-Row_Back_small.mp4",
+          "sourceId": "single-arm-cable-row",
+          "name": "Single-Arm Cable Row",
+          "version": "cfb2fb9443",
+          "sha256": "4e9620e1dda007f1b174ab0f8641610ee7a345117077504a78af6dbd35de01ab",
+          "thumbFrame": 4
+        },
+        {
+          "id": "incline-dumbbell-row",
+          "sourceId": "7vG5o25",
+          "name": "Dumbbell Incline Row",
+          "version": "45c1a59f6e",
+          "sha256": "146836a228d533dab2dc28fdb54352d7b6daeb36f64514d7fc5c27478c7c6284",
+          "thumbFrame": 4
+        },
+        {
+          "id": "30171201-Barbell-Pendlay-Row_Back",
+          "sourceId": "r0z6xzQ",
+          "name": "Barbell Pendlay Row",
+          "version": "b7eafee250",
+          "sha256": "0ab8fbe772a8495d7beb20be748da1cddcaeb8eb68066e07f45c4d72c17d8794",
+          "thumbFrame": 4
+        },
+        {
+          "id": "18651201",
+          "sourceId": "neutral-grip-pull-up",
+          "name": "Neutral-Grip Pull-up",
+          "version": "dd595990a7",
+          "sha256": "5be250c9660dc4e65e4a66da4fdb394f338665186a9f985bee22f6d87d89906a",
+          "thumbFrame": 5
+        },
+        {
+          "id": "08771201-45-degree-hyperextension-arms-in-front-of-chest_Back_small.mp4",
+          "sourceId": "8urJS9b",
+          "name": "Back Extension",
+          "version": "60f1b053fa",
+          "sha256": "790d96a6ed2adf9975d3f7ad3d3dddb1ed1deaeb6ecc0e49b94c15b480837008",
+          "thumbFrame": 5
+        },
+        {
+          "id": "07681301-Smith-Single-Leg-Split-Squat_thighs_180.gif",
+          "sourceId": "smith-machine-bulgarian-split-squat",
+          "name": "Smith Machine Bulgarian Split Squat",
+          "version": "26ec747de5",
+          "sha256": "4338dc1f46a69b8d3e7deed39a697d1f65caba13b7b4def5c2bc9b9d7db7c3d5",
+          "thumbFrame": 5
+        },
+        {
+          "id": "barbell-reverse-lunge",
+          "sourceId": "barbell-reverse-lunge",
+          "name": "Barbell Reverse Lunge",
+          "version": "7c68d92969",
+          "sha256": "da5ea447600c2a47e1a698ab630b3ec406daf584f94c3fc4829efbc02a7fe7b1",
+          "thumbFrame": 3
+        },
+        {
+          "id": "dumbelllanges",
+          "sourceId": "RRWFUcw",
+          "name": "Dumbbell Lunge",
+          "version": "67f6852899",
+          "sha256": "2a75912f1e57d639910e733df1b984c0184443a0fc88db099986a64cd3ea8f80",
+          "thumbFrame": 5
+        },
+        {
+          "id": "landmine-squat",
+          "sourceId": "landmine-squat",
+          "name": "Landmine Squat",
+          "version": "c62bdddb72",
+          "sha256": "ffea99384d72ab926e331d7c87f3fc63728773b19f9476caacd6bda003e330bf",
+          "thumbFrame": 4
+        },
+        {
+          "id": "dumbbell-romanian-deadlift",
+          "sourceId": "nUwVh7b",
+          "name": "Dumbbell Romanian Deadlift",
+          "version": "8e551b63b3",
+          "sha256": "210f717985dc2a5b47d9dc12ae281c993ba8322957ac3e08cc56f54c49293145",
+          "thumbFrame": 4
+        },
+        {
+          "id": "26351201-Dumbbell-Single-Leg-Deadlift-female_Hips",
+          "sourceId": "single-leg-romanian-deadlift",
+          "name": "Single-Leg Romanian Deadlift",
+          "version": "c8fb94f14e",
+          "sha256": "89220d997f4ec08f78fd4588c551c1ef214ed4e7d3500645cf700f55ce533675",
+          "thumbFrame": 4
+        },
+        {
+          "id": "Sled-45-Calf-Press_Calves",
+          "sourceId": "IeDEXTe",
+          "name": "Leg Press Calf Raise",
+          "version": "088747086f",
+          "sha256": "5799c301efdb17d3d8528cabe1302b2373ba1f23d256dcf0ef357d6427522260",
+          "thumbFrame": 4
+        },
+        {
+          "id": "Lever-Standing-Rear-Kick_Hips_small",
+          "sourceId": "machine-glute-kickback",
+          "name": "Machine Glute Kickback",
+          "version": "a5c3d1381f",
+          "sha256": "644adef0df1f7614d289f058a9052261cca10dfac51b6c1e02fcc42dba4135fc",
+          "thumbFrame": 5
+        },
+        {
+          "id": "08791201",
+          "sourceId": "cable-standing-hip-abduction",
+          "name": "Cable Standing Hip Abduction",
+          "version": "beddc99bc8",
+          "sha256": "e66032c906e3850d6fea4fdfa8b0919be0f20ece9ef384d19e5b663251d89120",
+          "thumbFrame": 4
+        },
+        {
+          "id": "12061201-Cable-pull-through_hips_small",
+          "sourceId": "OM46QHm",
+          "name": "Cable Pull Through (With Rope)",
+          "version": "1b9dea7a85",
+          "sha256": "02a43850cf659d8fce46874cdac102a2bdd381365a603d8a15ee03bd313fccfe",
+          "thumbFrame": 5
+        },
+        {
+          "id": "36801201.mp4",
+          "sourceId": "kettlebell-swing",
+          "name": "Kettlebell Swing",
+          "version": "d91f52dad7",
+          "sha256": "edf76e7c4ad593715d1af9dd977a97934c0d7704bcba3697ac73006bdaa73256",
+          "thumbFrame": 2
+        },
+        {
+          "id": "cable_lader_row",
+          "sourceId": "goJ6ezq",
+          "name": "Cable Lateral Raise",
+          "version": "0c81889545",
+          "sha256": "00fa9461121a3203e07fa790b8465d9d4184e369e03c617edd643310fff3f739",
+          "thumbFrame": 4
+        },
+        {
+          "id": "05841201-Lever-Lateral-Raise_shoulder_small",
+          "sourceId": "machine-lateral-raise",
+          "name": "Machine Lateral Raise",
+          "version": "130b57085e",
+          "sha256": "94b02e6ce7e878398a61230f99c6d798e6b1e7566096c0125aa4b10bc2d2b183",
+          "thumbFrame": 4
+        },
+        {
+          "id": "f_s_f318",
+          "sourceId": "aqvSOQE",
+          "name": "Cable Reverse Fly",
+          "version": "0f3a09d165",
+          "sha256": "e8ffd32e8f04a9aa3e64863e6ac76020681cc4d328d6b752b69ff46bee2fe9ea",
+          "thumbFrame": 4
+        },
+        {
+          "id": "04061301-Dumbbell-Shrug_Back-FIX_180.gif",
+          "sourceId": "NJzBsGJ",
+          "name": "Dumbbell Shrug",
+          "version": "e3c730ca9e",
+          "sha256": "81ffd7812722753685cf23790c463c5c4dbf03da0dd06ae89fd1614794846707",
+          "thumbFrame": 5
+        },
+        {
+          "id": "dumbbell-sumo-squat",
+          "sourceId": "dumbbell-sumo-squat",
+          "name": "Dumbbell Sumo Squat",
+          "version": "152105521d",
+          "sha256": "71455c563488e9954d5165fcd7df88fdeed2d25f07928c56b333db2889e108ce",
+          "thumbFrame": 5
+        },
+        {
+          "id": "dumbbell-preacher-curl",
+          "sourceId": "dumbbell-preacher-curl",
+          "name": "Dumbbell Preacher Curl",
+          "version": "72f6c5e8d3",
+          "sha256": "146fb83efd3f9958ab47e3262b8cc105de5f856da020fae7b2e1ec45cd311358",
+          "thumbFrame": 4
+        },
+        {
+          "id": "consontrade_curl",
+          "sourceId": "gvsWLQw",
+          "name": "Dumbbell Concentration Curl",
+          "version": "58d19166cd",
+          "sha256": "5fd3fc9fdf5c5cb9b3c04c0d24745b404787e1b689a384c137a36578c0e43ae2",
+          "thumbFrame": 5
+        },
+        {
+          "id": "zottman-curl",
+          "sourceId": "zottman-curl",
+          "name": "Zottman Curl",
+          "version": "7da8fae6e1",
+          "sha256": "1b5fcd433c0ea86b7937aead5d977ff9f9943c1a21e079dabe97594d947e2e4e",
+          "thumbFrame": 5
+        },
+        {
+          "id": "machine_tricep_extendsion",
+          "sourceId": "Ser9eQp",
+          "name": "Machine Triceps Extension",
+          "version": "f0bb2131d4",
+          "sha256": "8f83a647f04603ca67f6d9d2d8d4b7a08b831c7bfd2fa0c8475ca3654dfd9741",
+          "thumbFrame": 5
+        },
+        {
+          "id": "kickback",
+          "sourceId": "HEJ6DIX",
+          "name": "Dumbbell Triceps Kickback",
+          "version": "bda7c44a60",
+          "sha256": "f0cef14cd46beb5d40d4db33b9c2e3d22cb931d24e92642f210e00945f4dcc7b",
+          "thumbFrame": 4
+        },
+        {
+          "id": "one_arm_pull",
+          "sourceId": "single-arm-cable-pushdown",
+          "name": "Single-Arm Cable Pushdown",
+          "version": "ba28be8ddb",
+          "sha256": "890b952bf0f773b5a1929f7f51c924f165287e2f1d6afaba5152313a7facf26e",
+          "thumbFrame": 5
+        },
+        {
+          "id": "cable-hammer-curl",
+          "sourceId": "HPlPoQA",
+          "name": "Cable Hammer Curl (With Rope)",
+          "version": "085dcc7de5",
+          "sha256": "f216def69ab43e37485a51b9e5f0e5be6e382a06f78133db15c73d0835cce304",
+          "thumbFrame": 5
+        },
+        {
+          "id": "landmine-press",
+          "sourceId": "landmine-press",
+          "name": "Landmine Press",
+          "version": "87a2b3b7c6",
+          "sha256": "5084daf0a000a38f898aa79b6e71a1b66604a0209feebc147677ab65834a26de",
+          "thumbFrame": 5
+        },
+        {
+          "id": "seatd_barbell_showlderpress",
+          "sourceId": "kTbSH9h",
+          "name": "Barbell Seated Overhead Press",
+          "version": "eac5b8e4ae",
+          "sha256": "5af5195ef77b3481b8c955025a23b7e606abc3f64fee807c17fb559ad0db6fce",
+          "thumbFrame": 2
+        },
+        {
+          "id": "weighted-crunch",
+          "sourceId": "s8nrDXF",
+          "name": "Weighted Crunch",
+          "version": "79d90b1fb3",
+          "sha256": "a1f455eab154faaedd042333ba4ffdeb5c1eb4e219f4f3d236e9ddc13ebdacf5",
+          "thumbFrame": 4
+        },
+        {
+          "id": "12021201.mp4",
+          "sourceId": "pallof-press",
+          "name": "Pallof Press",
+          "version": "893a2a7ebb",
+          "sha256": "25806436d72c4cb82177de15e6ecd8392666745545bab9251bd028ab27246917",
+          "thumbFrame": 4
+        },
+        {
+          "id": "machine_curl",
+          "sourceId": "machine-biceps-curl",
+          "name": "Machine Biceps Curl",
+          "version": "a3b4617cd3",
+          "sha256": "1537f401312a8b45d148a41300e66966b71f681b2187eba80984cfbbfed4e902",
+          "thumbFrame": 4
+        },
+        {
+          "id": "Smith-Calf-Raise-v2_Calves",
+          "sourceId": "ywaNfuh",
+          "name": "Smith Calf Raise",
+          "version": "6888a99d17",
+          "sha256": "fe074a9b6e54a26e90c6c8561c748b9836a0e0246d38b59d9ba0fb52fd32ec0c",
+          "thumbFrame": 4
+        },
+        {
+          "id": "Cable-twist-up-downWaist_small",
+          "sourceId": "MvQPqVW",
+          "name": "Cable Woodchop",
+          "version": "c2ecf3d9df",
+          "sha256": "ed503fb5b741c569e5c59c98d2347bf0bae8a0de1fd4adad71590477ff0c41df",
+          "thumbFrame": 5
+        }
+      ]
+    },
+    "riji": {
+      "license": "CC0-1.0 (MakeHuman core graphics assets)",
+      "licensePath": "licenses/makehuman-cc0.txt",
+      "licenseSha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+      "sourceRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+      "sourceManifestSha256": "41092face0d071bec94119a6880d8118b901eb6161ce9656982d2bec6bad9d0f",
+      "ids": [
+        "machine_pulldown",
+        "dumbbellbackpull",
+        "Dumbbell-Standing-Calf-Raise",
+        "Lever-Seated-Calf-Raise"
+      ]
+    }
+  },
   "files": [
     {
       "path": "animations/01-press-flat-barbell/animation.webp",
       "exerciseId": "benchpress",
       "kind": "animation",
-      "sha256": "a363d0b62d320e18d9840cc41f8a80da1c2430b9e255163188836a2be1dab294",
-      "size": 841814
+      "sha256": "3a8b5a5a6175e9386c5a8d0aa97a687a9b73163e9ccae9885523be91646d6f69",
+      "size": 159078
     },
     {
       "path": "animations/01-press-flat-barbell/poster.webp",
       "exerciseId": "benchpress",
       "kind": "poster",
-      "sha256": "8bbc9e271240ed07d9d520280d825f76c39aebbaacc389974c5ab96586ada1e9",
-      "size": 18774
+      "sha256": "8d21357ae55247388d68c4eb641213696b6ee4a92c4922c75cac084e8de041c2",
+      "size": 14216
     },
     {
       "path": "animations/01-press-flat-barbell/thumb.webp",
       "exerciseId": "benchpress",
       "kind": "thumb",
-      "sha256": "27bc5ed32e313d339c032f097d4908dca35a82784a88b77e27adadf05762e58e",
-      "size": 2134
+      "sha256": "0a66e915f1efdacd90b84c01f446f71c574012fb0c40309e92855ad58034a1e6",
+      "size": 2762
     },
     {
       "path": "animations/02-press-flat-dumbbells/animation.webp",
       "exerciseId": "dumbellpress",
       "kind": "animation",
-      "sha256": "b21f843ace29340a374a878c996d688ac5edcb2417e5aeb1b37a801b995d9119",
-      "size": 890972
+      "sha256": "ceef008bbc98db3e931b4213addf0130007a7c130d0517332b1c9741dba9a147",
+      "size": 109630
     },
     {
       "path": "animations/02-press-flat-dumbbells/poster.webp",
       "exerciseId": "dumbellpress",
       "kind": "poster",
-      "sha256": "24dbd8d4a4d6b8adcc99b5b61423bd08957bd5ba2208884fd91ebd8bcd737371",
-      "size": 22556
+      "sha256": "bed44426c31b2b31637b788c465cafb9b2911e71e33318cfe8ef3c0287e3004d",
+      "size": 9220
     },
     {
       "path": "animations/02-press-flat-dumbbells/thumb.webp",
       "exerciseId": "dumbellpress",
       "kind": "thumb",
-      "sha256": "0e0b73e054c62cddb7c6be142b4b922818726c232b8bed4e195413b0107c2818",
-      "size": 2686
+      "sha256": "16a793d4dab1c6575be854917aed485eb9dc63fd16516eb9c088623b25d205e5",
+      "size": 2262
     },
     {
       "path": "animations/03-press-incline-dumbbells/animation.webp",
       "exerciseId": "upperdumbellpress",
       "kind": "animation",
-      "sha256": "0ef6e6c93e9049b71ece24d0371c32cc20c908c2567aac28e096e911e310e1ac",
-      "size": 969098
+      "sha256": "743473170cb3fc471eb910b15646b246ac6863c0eb648200293ddbc2bf3ae122",
+      "size": 129370
     },
     {
       "path": "animations/03-press-incline-dumbbells/poster.webp",
       "exerciseId": "upperdumbellpress",
       "kind": "poster",
-      "sha256": "f2dfe7738fcf46654cd9f4ac0e62a48fdba66ad211bb6bbb4ffd3419b24c7d39",
-      "size": 22698
+      "sha256": "020094d805c346baf0e25c56dd5487f5443b334fc4290fd920bc605b599ab3c9",
+      "size": 10384
     },
     {
       "path": "animations/03-press-incline-dumbbells/thumb.webp",
       "exerciseId": "upperdumbellpress",
       "kind": "thumb",
-      "sha256": "e07a51e329f2482fba4b4df5ad718c5890e189824907c6a378dc75f628d68868",
-      "size": 2778
+      "sha256": "ded75ae126aac6480d536ac6b603da324fe6038dbe0ad4e4f993185026b96ebe",
+      "size": 2796
     },
     {
       "path": "animations/04-press-incline-barbell/animation.webp",
       "exerciseId": "incline-benchpress",
       "kind": "animation",
-      "sha256": "66ef0ad55f58b70597431e8a0109167fc7c456389ad647f74ac9f22541287e40",
-      "size": 827760
+      "sha256": "5921d19dbd3a16a9c1a5f7e083d867704cf748c3be531133f2377b5ae0533fde",
+      "size": 141164
     },
     {
       "path": "animations/04-press-incline-barbell/poster.webp",
       "exerciseId": "incline-benchpress",
       "kind": "poster",
-      "sha256": "e47fd1e7b8134dc4e9898b2aacdde24d811837aba954c1a699a271278462f0db",
-      "size": 18644
+      "sha256": "df32a83348e042f7327ad2fb86d7994be4929c2ba831f1d389e99e72f0fcad4c",
+      "size": 11608
     },
     {
       "path": "animations/04-press-incline-barbell/thumb.webp",
       "exerciseId": "incline-benchpress",
       "kind": "thumb",
-      "sha256": "13b9d6758c43870b104e7803bc289fb331c6ae0c5e86eff96109df1d279e4ad1",
-      "size": 2162
+      "sha256": "aa0e1d8b2439dfc18077ab0aab191e59e047b2035403e93a49802d16117cdf95",
+      "size": 3014
     },
     {
       "path": "animations/05-press-seated-chest-machine/animation.webp",
       "exerciseId": "machinepress",
       "kind": "animation",
-      "sha256": "1c50e64ae39cbbf31601247737d9f9ca9bf9a8b9cfebebc6212e998c9263d1e7",
-      "size": 966418
+      "sha256": "165a5a46604874aaad0d0bce7309c14ba4addef4e69e4a18f7cd0d922b137fae",
+      "size": 172388
     },
     {
       "path": "animations/05-press-seated-chest-machine/poster.webp",
       "exerciseId": "machinepress",
       "kind": "poster",
-      "sha256": "7a2771deecc3d80bbe7fe7f1de634d5ad6ef56bbe948b55bb24c7c063caaec36",
-      "size": 22468
+      "sha256": "b67ea238638ebefaaa10aad7ff39043838e30b34efb9c6d7b6f4a8b8573529bc",
+      "size": 14354
     },
     {
       "path": "animations/05-press-seated-chest-machine/thumb.webp",
       "exerciseId": "machinepress",
       "kind": "thumb",
-      "sha256": "e415afcf584aa7ad0ed94a7089697ba2ccf7048968d0c4a2c194d95274be3a99",
-      "size": 2650
+      "sha256": "abafaf3effad6c886f5c69e3fcbbaaf8a14fd4a2469810def7665ede644be594",
+      "size": 3388
     },
     {
       "path": "animations/06-press-flat-smith/animation.webp",
       "exerciseId": "smithpress",
       "kind": "animation",
-      "sha256": "e520839bfdeaca4c0f4cb77a7524984819da84cddcd9d2108b356ca9b2496a26",
-      "size": 957744
+      "sha256": "75793d7ae095af8ad954fe097df60fbc0b74d5bf9ed01183de04f26c115a9f0b",
+      "size": 155502
     },
     {
       "path": "animations/06-press-flat-smith/poster.webp",
       "exerciseId": "smithpress",
       "kind": "poster",
-      "sha256": "5c883e53cc0ce49fb48d101253747518fb6b0b535caf6713b379a452029b9b56",
-      "size": 22966
+      "sha256": "62a8cbcf25dba13e3a9bb17b7ec65609f7c3e69aae4493b631bb8e9305ef2081",
+      "size": 12732
     },
     {
       "path": "animations/06-press-flat-smith/thumb.webp",
       "exerciseId": "smithpress",
       "kind": "thumb",
-      "sha256": "099947dded18be9998bfdcb52dd8da9844bf583cd042a61cb112ccdee6dd6867",
-      "size": 2762
+      "sha256": "be41c498665e230bf5c74ea4c3ac3c09afda75d73e6af51852b2298bc681c12e",
+      "size": 3194
     },
     {
       "path": "animations/07-fly-supine-dumbbells/animation.webp",
       "exerciseId": "fly",
       "kind": "animation",
-      "sha256": "c2ae5a4e2a1efbd99103519769c16e3abdc3b2649c89df2fd324b0b39d121e04",
-      "size": 804698
+      "sha256": "b43ad089d1c7bd8c6e67916a17abdfbbd142dfa3650927453c36c27d7013c5bc",
+      "size": 138506
     },
     {
       "path": "animations/07-fly-supine-dumbbells/poster.webp",
       "exerciseId": "fly",
       "kind": "poster",
-      "sha256": "f646444d81d2b031b65eededd265ccf6192a56557514425c6e35d6a4ae87471d",
-      "size": 20748
+      "sha256": "7d5ca200186ac238aba8d6a4f05e7a764965f9293a6e9b34db3fb747ff46a25e",
+      "size": 11744
     },
     {
       "path": "animations/07-fly-supine-dumbbells/thumb.webp",
       "exerciseId": "fly",
       "kind": "thumb",
-      "sha256": "31eb09eb0f6b9916a2d6d8adb9782277c433061606295140340ef980dedaa7e5",
-      "size": 2484
+      "sha256": "94a7479108b6a60c9226f2bd174a7d394580eb716ccdc5561a57214c591c4c92",
+      "size": 2544
     },
     {
       "path": "animations/08-fly-seated-pec-deck/animation.webp",
       "exerciseId": "machinefly",
       "kind": "animation",
-      "sha256": "d6a23ffc39d01c19ee5c0bffabe1e6eeadde9e356c0a741e7c80a36088a310c1",
-      "size": 904896
+      "sha256": "d068d3a8c0c8e6661e0b8ac88d5d45d00cbde9137d6d76fba23ebef2c2279957",
+      "size": 141546
     },
     {
       "path": "animations/08-fly-seated-pec-deck/poster.webp",
       "exerciseId": "machinefly",
       "kind": "poster",
-      "sha256": "3598ce59be833e61fd69c07067d502402beb9d99cf5d5b4728a189f9948bf267",
-      "size": 21296
+      "sha256": "d27ce0a1121fbe4e12d78d013717e442efbe8d872ba2b6a95fa2643c1313a73a",
+      "size": 16046
     },
     {
       "path": "animations/08-fly-seated-pec-deck/thumb.webp",
       "exerciseId": "machinefly",
       "kind": "thumb",
-      "sha256": "52417d1e8b55511f49462219f4717b663c10a28293335dc7679c1858c72afb0f",
-      "size": 2652
+      "sha256": "b17e5eda6ae0bc0d0dca2584e422dac99f3cd51f29b78ed6c0fe0015e426d1e1",
+      "size": 2932
     },
     {
       "path": "animations/09-fly-standing-dual-cable/animation.webp",
       "exerciseId": "cablefly",
       "kind": "animation",
-      "sha256": "01f396b8a14f173a8e3a4ac4a016d4cb4e5104125f05fc45aed108705a66ddb0",
-      "size": 731440
+      "sha256": "b1dd2c4f5a6146fdb522531413d975ae35fe8eaef145492e51d8ac89fdf91bf7",
+      "size": 177518
     },
     {
       "path": "animations/09-fly-standing-dual-cable/poster.webp",
       "exerciseId": "cablefly",
       "kind": "poster",
-      "sha256": "727cc154971914227c3572e7cd359582087527b56d5b03f95bb23a02ad48f1b0",
-      "size": 21740
+      "sha256": "87cb2d2d03b4d7392755b81cad9f887192203abfe5f9f44a32590ffdccdb4f4a",
+      "size": 14458
     },
     {
       "path": "animations/09-fly-standing-dual-cable/thumb.webp",
       "exerciseId": "cablefly",
       "kind": "thumb",
-      "sha256": "8ee0cc2e8a5e95613868a983adf8d550ce093194046c9e14dc1fbc6b4c5ff0ec",
-      "size": 2902
+      "sha256": "95e08377ef69050080598225ae618c69d2e34101d54327b279e346a3b693c6bf",
+      "size": 3514
     },
     {
       "path": "animations/10-dip-forward-dip-bars/animation.webp",
       "exerciseId": "bardips",
       "kind": "animation",
-      "sha256": "590639afbbf4cfffb661e5cd8c46c8c41aa0a56dbf09ed4067f761c36fff9f16",
-      "size": 829790
+      "sha256": "52ca3d8b4edf0092cf386493f0da92457dafd97abee6f861ad93f472fdf95fae",
+      "size": 97228
     },
     {
       "path": "animations/10-dip-forward-dip-bars/poster.webp",
       "exerciseId": "bardips",
       "kind": "poster",
-      "sha256": "449d9a926f299a7edb4db91a180cdaca29cb41ce815620a136763b71a6291d72",
-      "size": 18638
+      "sha256": "ae233f722b70d708ec425d384ddf8182604916e0475e5339ca7b71ef4d7d760a",
+      "size": 8326
     },
     {
       "path": "animations/10-dip-forward-dip-bars/thumb.webp",
       "exerciseId": "bardips",
       "kind": "thumb",
-      "sha256": "9a90539f653e690a7cc4e2614e684d92046df3cb961d52fc906928257807b255",
-      "size": 2336
+      "sha256": "f5787e782d19f364f647f2a6cfcb9ef33047bec520088a9e2e251fdbb4f87867",
+      "size": 2252
     },
     {
       "path": "animations/11-pushup-full-mat/animation.webp",
       "exerciseId": "pushup-xunji",
       "kind": "animation",
-      "sha256": "39cab7403a900a7da995aa054869abbe534c1eefbb6b64d9d59692659788dfce",
-      "size": 603660
+      "sha256": "3912a65194324862aeed26ab4029cfbcc517ddb75aa4ac4334ebfff2fe56e4b7",
+      "size": 77426
     },
     {
       "path": "animations/11-pushup-full-mat/poster.webp",
       "exerciseId": "pushup-xunji",
       "kind": "poster",
-      "sha256": "2e81dd5b40187d20f0a97772ad39fc98097aed7795c43700de53783938fad7bd",
-      "size": 11884
+      "sha256": "337ceaeed485107bd06bd7882967860ff5f04e07e8e7cd141c7fbcb7aeec763a",
+      "size": 6404
     },
     {
       "path": "animations/11-pushup-full-mat/thumb.webp",
       "exerciseId": "pushup-xunji",
       "kind": "thumb",
-      "sha256": "f73c3d092ce21fbb1d25bcc28bcab1db0a61b29a1f22c1f3bd35075998b04725",
-      "size": 1292
+      "sha256": "b31b2431e51f99d4ee71c4582100c4ae0a18e8aadb019b5d3da667af8dcb1eff",
+      "size": 1928
     },
     {
       "path": "animations/12-pushup-knees-mat/animation.webp",
       "exerciseId": "knee-push-up-fz",
       "kind": "animation",
-      "sha256": "38883ec8848a4d806bad08ca945e59c79c38b5525f1a31e199eff2dcb9156b22",
-      "size": 599772
+      "sha256": "557595b8aab04d70fb653714aa4a1abcfc92beb53f40a8252bdf5ad3384bec0d",
+      "size": 109366
     },
     {
       "path": "animations/12-pushup-knees-mat/poster.webp",
       "exerciseId": "knee-push-up-fz",
       "kind": "poster",
-      "sha256": "4b4a1b07a6fa3845bbcbb6e77418eb0c71954dab87931ceafab3295fcab28992",
-      "size": 12714
+      "sha256": "fc3bab1b707a896d6f308694fe7d03a896cb09c1a3237605ff53c0219c51c415",
+      "size": 9854
     },
     {
       "path": "animations/12-pushup-knees-mat/thumb.webp",
       "exerciseId": "knee-push-up-fz",
       "kind": "thumb",
-      "sha256": "b7f7fde6fabb4fcbf1c2b7fe6f52fda32ddd9c1ffdcc2937efedc28471cf91de",
-      "size": 1382
+      "sha256": "e5c3cb338096ad6a1299af811a6ca9f488a9406db9e484b508f13c81fecd4f00",
+      "size": 1950
     },
     {
       "path": "animations/13-pulldown-wide-lat-machine/animation.webp",
       "exerciseId": "pulldown",
       "kind": "animation",
-      "sha256": "7e850e3b74e7467517dbdc7b0f65d195ee2c881565f4d36e664688f7a9aa742c",
-      "size": 911038
+      "sha256": "9999d201d08a8536452d5be70b5dff24c31a00c5a5bd60214d49fd0dae8c5c92",
+      "size": 127566
     },
     {
       "path": "animations/13-pulldown-wide-lat-machine/poster.webp",
       "exerciseId": "pulldown",
       "kind": "poster",
-      "sha256": "032ebc1ef8ee26065543577e52d3faee23bd6982ca6ae04af45c42a2a4387ef6",
-      "size": 22712
+      "sha256": "d74bac124c918855c424240377fe37e3f47c9e19a755920383ece4a05fdf2129",
+      "size": 13272
     },
     {
       "path": "animations/13-pulldown-wide-lat-machine/thumb.webp",
       "exerciseId": "pulldown",
       "kind": "thumb",
-      "sha256": "92bfcbec9160f1be08dc9b2a91331baf7a9c19fde6c29cda21690b53f70249a7",
-      "size": 2494
+      "sha256": "3cd7104501a7654b08602753cbc500b649c41e958f963291ffb1ab27a96da8d8",
+      "size": 2604
     },
     {
       "path": "animations/14-pulldown-close-lat-machine/animation.webp",
       "exerciseId": "closepulldown",
       "kind": "animation",
-      "sha256": "2617d920bf74aa4cda18e810d6e4a5b829fa18a3adae17608e4f4a7861e7e680",
-      "size": 812782
+      "sha256": "1c53c1ae4cd5a47c6206e452305172c8001557896b9e83310f8e5b6172db286c",
+      "size": 117346
     },
     {
       "path": "animations/14-pulldown-close-lat-machine/poster.webp",
       "exerciseId": "closepulldown",
       "kind": "poster",
-      "sha256": "3b0904be3367c00923a8e7ac851b2d5f595ea3cf5f6330f1ce4f754afcb278c9",
-      "size": 22530
+      "sha256": "b7e846de75f00022811cd49c84c6c9b4c60161802d9a505ba46f56099f0fa302",
+      "size": 9666
     },
     {
       "path": "animations/14-pulldown-close-lat-machine/thumb.webp",
       "exerciseId": "closepulldown",
       "kind": "thumb",
-      "sha256": "8f510b83a5f990b9b1d5a2ab4c9307962b27d15655bad6ded4484441513c97dc",
-      "size": 2524
+      "sha256": "e2dc9f0a78ff2fd47ed6b809291cd5c0bfdae3ce76a58b393ec5b7d765fc0e3f",
+      "size": 2354
     },
     {
       "path": "animations/15-row-bent-barbell/animation.webp",
       "exerciseId": "barbellrow",
       "kind": "animation",
-      "sha256": "21287d0f235ed3fb374266953420834d7460922a06ad127d8c7ccf412ce767a6",
-      "size": 594968
+      "sha256": "4ed27792ce4295b583b444e92415cd3774ec62570085a7830aa4436ea2f2ce2f",
+      "size": 127390
     },
     {
       "path": "animations/15-row-bent-barbell/poster.webp",
       "exerciseId": "barbellrow",
       "kind": "poster",
-      "sha256": "796fa3c39a68940a424d2d79298b4853b311b75e50285bbc3f249ca7fa8d424a",
-      "size": 13704
+      "sha256": "058c814aecf4c1c0ae2f0e454519f68fe6c6ca65b930b76cd3e49958428ba9f3",
+      "size": 11172
     },
     {
       "path": "animations/15-row-bent-barbell/thumb.webp",
       "exerciseId": "barbellrow",
       "kind": "thumb",
-      "sha256": "4099c390497abbcc8034b1f0e77e6d558d99368520f4f740a98fcc24210f6d14",
-      "size": 1636
+      "sha256": "3c60ad79c3a9293168a0e2753ee1e922f6f9d2a158058e8d648dedbb3a8c86aa",
+      "size": 2350
     },
     {
       "path": "animations/16-row-single-dumbbell-bench/animation.webp",
       "exerciseId": "dumbellrowbench",
       "kind": "animation",
-      "sha256": "b43246bb5f075ee2e29e6c078fbec60272493f79962788db3328fe38dbb38242",
-      "size": 523288
+      "sha256": "728912a2567101d55101adbb1f59995dd30ad52d72b339adfbc3f688c68ce150",
+      "size": 157364
     },
     {
       "path": "animations/16-row-single-dumbbell-bench/poster.webp",
       "exerciseId": "dumbellrowbench",
       "kind": "poster",
-      "sha256": "f2506995c68f6020ed911d18c15df865632f4b6aad1d122dd49aa8414c56828f",
-      "size": 18850
+      "sha256": "d6324cc678581ce468759af02ee087b40874c56ba7fc9544566754e337f1acd0",
+      "size": 13826
     },
     {
       "path": "animations/16-row-single-dumbbell-bench/thumb.webp",
       "exerciseId": "dumbellrowbench",
       "kind": "thumb",
-      "sha256": "6426ad5410a88c59f17d633ac98601b0a6a8271fba2e9c36fcbce581fce24ed1",
-      "size": 2218
+      "sha256": "ac7577df0ab26234ae839ec039088c9a5d99dcf9b1e1ae7b27d5dedb14c95524",
+      "size": 2582
     },
     {
       "path": "animations/17-row-seated-row-cable/animation.webp",
       "exerciseId": "sit_cable_row",
       "kind": "animation",
-      "sha256": "5cc1b0534de7b61b42490755f5dbb8fe57c97fec44279a20c0784efb7106422d",
-      "size": 729478
+      "sha256": "233fca842434d9cf6735969200dd5ad62765f55cc365f225710cfb59b62459b9",
+      "size": 128100
     },
     {
       "path": "animations/17-row-seated-row-cable/poster.webp",
       "exerciseId": "sit_cable_row",
       "kind": "poster",
-      "sha256": "b853de5435b5e310b9542c9bf4815cff9413fcf9c5b66fd0e2fe4d573b779a0e",
-      "size": 20640
+      "sha256": "2eae29ccd8f0232a01c0dbf94d789ca19becf585cc449a3044d0dc4e38bc064b",
+      "size": 10548
     },
     {
       "path": "animations/17-row-seated-row-cable/thumb.webp",
       "exerciseId": "sit_cable_row",
       "kind": "thumb",
-      "sha256": "b572390e49f2bf7f80695380146755e82d30cd68eaf8b4d01307dbb80bb7f1a1",
-      "size": 2494
+      "sha256": "396d35e92063dd99d538cb0f94b4549f528fe032b46b9c5bd122ed6273f52b58",
+      "size": 2470
     },
     {
       "path": "animations/18-pulldown-neutral-lever-lat/animation.webp",
@@ -390,841 +1336,841 @@
       "path": "animations/19-row-supported-row-machine/animation.webp",
       "exerciseId": "machinerowling",
       "kind": "animation",
-      "sha256": "5ce29e3930912fdd269a9724b69a6599923ff69560eec715806da97b9ef0112c",
-      "size": 639340
+      "sha256": "2fff838976649dac9071bfd95403ebf7a336b16e1fbe6d930df1f070a809f656",
+      "size": 163322
     },
     {
       "path": "animations/19-row-supported-row-machine/poster.webp",
       "exerciseId": "machinerowling",
       "kind": "poster",
-      "sha256": "40efbac0926a31d4fc6dd913c987c525c505d0f6404d33e8770d23c2e445d3b0",
-      "size": 18044
+      "sha256": "80b8d9719821a6b8366e471920fa411fa3a1526cbdd67faebb20ff8b6b846b15",
+      "size": 13512
     },
     {
       "path": "animations/19-row-supported-row-machine/thumb.webp",
       "exerciseId": "machinerowling",
       "kind": "thumb",
-      "sha256": "b99cf9c0c70dfb5746e44f5574937a71e05ad8dc15d7e682f76d04c3505897a9",
-      "size": 2266
+      "sha256": "dd8f77aa79962ab755b2b192499cc455bf4a3beab1b4b8ae86eac0cd05f98d33",
+      "size": 2756
     },
     {
       "path": "animations/20-row-tbar-tbar/animation.webp",
       "exerciseId": "tbar_row",
       "kind": "animation",
-      "sha256": "cdfa087e6a9c2d9f52b22272fa94d4ef11eab08543d14c6a9ffb9fdeff16e99f",
-      "size": 635054
+      "sha256": "51c91cdd5378d775a49d12a0128f454dae9665000cf765bc926b2152b8e42bad",
+      "size": 136138
     },
     {
       "path": "animations/20-row-tbar-tbar/poster.webp",
       "exerciseId": "tbar_row",
       "kind": "poster",
-      "sha256": "890e5987f7db8e12e36a46f2aae60c94f2ce480814849d542a0bfe01122674f6",
-      "size": 14554
+      "sha256": "c6db0233a24614093ed3c81cc3c8dcc2b58fe49274b4773238cc74ec5656ef8b",
+      "size": 11710
     },
     {
       "path": "animations/20-row-tbar-tbar/thumb.webp",
       "exerciseId": "tbar_row",
       "kind": "thumb",
-      "sha256": "253229bd7b6337de4575ba3a5ebf066b546ab6e5d9d920678d600dc799e122b0",
-      "size": 1728
+      "sha256": "c822533b9a82767112fc05b5f3e08292ce497e1963048be243c6efe3588be92f",
+      "size": 2676
     },
     {
       "path": "animations/21-pullup-wide-pullup-bar/animation.webp",
       "exerciseId": "weight_pullup",
       "kind": "animation",
-      "sha256": "e69c6945c9259705b479ae6704f38f941392d893ce80473f94cad24d16ce4c9c",
-      "size": 668490
+      "sha256": "31a257e9cd2b12e5417831ad67aaf1c77a1da6ea1128554bd5595c715722f19d",
+      "size": 109556
     },
     {
       "path": "animations/21-pullup-wide-pullup-bar/poster.webp",
       "exerciseId": "weight_pullup",
       "kind": "poster",
-      "sha256": "55ed4764ddf4cc3c9d6f2eea11896e7811a95c1d51b7d67f56e7d62e094e0f2e",
-      "size": 14168
+      "sha256": "6b5227a36140e7eeaebcf8d13aaf248fb2346c9c9b0af5217bd8552be49b0b73",
+      "size": 8746
     },
     {
       "path": "animations/21-pullup-wide-pullup-bar/thumb.webp",
       "exerciseId": "weight_pullup",
       "kind": "thumb",
-      "sha256": "a8eae39c0219a731e360fcc8b85930b3273337088548f7c76fa2e4a1454f9ea8",
-      "size": 1808
+      "sha256": "17a4ab906103a8106099d916c89ba9b1a07f845c9d184de94ed94457d4f16fe5",
+      "size": 2170
     },
     {
       "path": "animations/22-pullup-underhand-pullup-bar/animation.webp",
       "exerciseId": "weight_reverse_pullup",
       "kind": "animation",
-      "sha256": "653e8b76367f9116e204c00f479530f6575e0783f24f27bf4af7a906f7343ac1",
-      "size": 658028
+      "sha256": "08f0651db54e959444a3d1e09e8d7d7b8b19cee7c14ecc1a9378600eb628bfb6",
+      "size": 97576
     },
     {
       "path": "animations/22-pullup-underhand-pullup-bar/poster.webp",
       "exerciseId": "weight_reverse_pullup",
       "kind": "poster",
-      "sha256": "49f0e9935d719e41ace900afa3aaa3585ff886298d2c90424789a62869c2fcc6",
-      "size": 14494
+      "sha256": "4f0a6acbbb6200a4adcb0d7067e37722a825999525f1931d1e72417b88874e29",
+      "size": 10966
     },
     {
       "path": "animations/22-pullup-underhand-pullup-bar/thumb.webp",
       "exerciseId": "weight_reverse_pullup",
       "kind": "thumb",
-      "sha256": "392ccb81fa2309c5ab182217615d90fd7b739385816113c2f462f7b078f2c796",
-      "size": 1846
+      "sha256": "6b9831fa34baee5e9f31115df81aa3f37f86c929dcdba2886f4202c79f3e5295",
+      "size": 2384
     },
     {
       "path": "animations/23-pullup-assisted-assisted-pullup/animation.webp",
       "exerciseId": "weight_reverse_pullup_heping",
       "kind": "animation",
-      "sha256": "6ab2ab2c4bf431c21cd68c88b699839b0a50e68502bd636906dd87bd89638948",
-      "size": 838996
+      "sha256": "fb3e92d6fa9e51118cf111d0197027af0ca99c780b78d9082ac31e120ef1e384",
+      "size": 118814
     },
     {
       "path": "animations/23-pullup-assisted-assisted-pullup/poster.webp",
       "exerciseId": "weight_reverse_pullup_heping",
       "kind": "poster",
-      "sha256": "2744abe129faf1060083c668d780cc3dd7c86b86dfedce39e751cf04dc2780b7",
-      "size": 16558
+      "sha256": "f9a9242224cb53b07bb00ed044d95f284835d2887ed9684c9c2d93ebbbf632b0",
+      "size": 13138
     },
     {
       "path": "animations/23-pullup-assisted-assisted-pullup/thumb.webp",
       "exerciseId": "weight_reverse_pullup_heping",
       "kind": "thumb",
-      "sha256": "74f52c599bb9d02fd698006052011070cea9cdc17b6eb97c8cede0687aa03d06",
-      "size": 2168
+      "sha256": "96c5d4636c68c50fdaf0742e47f3b8ec4e662ad5a98185be9f80c47f435c29ae",
+      "size": 2782
     },
     {
       "path": "animations/24-straight_pull-standing-high-cable/animation.webp",
       "exerciseId": "rollpulldown",
       "kind": "animation",
-      "sha256": "30ef204a1344bb8f7d90481a529981aa485ff6d6bf421e8c462de92c03976bc8",
-      "size": 513440
+      "sha256": "6262d051d6fed05625928b474cc80c9bd45c2b47a3cdd6b8c8a68d9013103636",
+      "size": 132872
     },
     {
       "path": "animations/24-straight_pull-standing-high-cable/poster.webp",
       "exerciseId": "rollpulldown",
       "kind": "poster",
-      "sha256": "80209795efd838b2d31a8c877c0a50d11759111a9396f15a70a0905d6c8e6050",
-      "size": 15778
+      "sha256": "f80102f993eea37d05cec140a9e04bb3ac2952d4b3d571cb7b42a37a905dbbfb",
+      "size": 14190
     },
     {
       "path": "animations/24-straight_pull-standing-high-cable/thumb.webp",
       "exerciseId": "rollpulldown",
       "kind": "thumb",
-      "sha256": "642209d781a6ed8d1d3417781eb0bec970d02ecb5a8e1eddb2deab0e3108f81a",
-      "size": 1912
+      "sha256": "62cf1e97bcc187d2d9e5e2bac168bc90d50914361563f3f1dd1ae2664f54699c",
+      "size": 2700
     },
     {
       "path": "animations/25-squat-back-barbell/animation.webp",
       "exerciseId": "squat",
       "kind": "animation",
-      "sha256": "ae94562a2b798f86df207e90e37ffef9990d6a42970396bfc93fbd0fa0e68edf",
-      "size": 834972
+      "sha256": "28eddcf609ed16580119cbbf6476eaaa048212e56ee5254ec80be27b2f6530cc",
+      "size": 96688
     },
     {
       "path": "animations/25-squat-back-barbell/poster.webp",
       "exerciseId": "squat",
       "kind": "poster",
-      "sha256": "b25846bba8fc060b6592f68f3b5c7f7262c2eb360e443b9fa410517bf949c693",
-      "size": 15546
+      "sha256": "59217672c73392f457b32bc7b22e770c591b79eb60e8095337bcad4c4a00107f",
+      "size": 10494
     },
     {
       "path": "animations/25-squat-back-barbell/thumb.webp",
       "exerciseId": "squat",
       "kind": "thumb",
-      "sha256": "96ae51663a5055aac7623d309e278be37c60e576dcc0bb5aae67aaf01a595157",
-      "size": 1750
+      "sha256": "a5d0249d8d12c18c77c125c6cd62674dec60c0f7c5569a259f0c1a3b119d6c47",
+      "size": 2618
     },
     {
       "path": "animations/26-hinge-deadlift-barbell/animation.webp",
       "exerciseId": "deadlift",
       "kind": "animation",
-      "sha256": "732ae2df01950b18e5abf32d294c29510cc4d4ec9a2514e1f68e590132a7a1d0",
-      "size": 825280
+      "sha256": "2ee2880f896f48a26992b3ca3720756f602c9ac529099270882b45e69dc157ac",
+      "size": 110408
     },
     {
       "path": "animations/26-hinge-deadlift-barbell/poster.webp",
       "exerciseId": "deadlift",
       "kind": "poster",
-      "sha256": "06135f25c2ca7ef36a26f1112703660f5317930dc5aea21b3a5419ed5f1357cf",
-      "size": 14508
+      "sha256": "968b9b9f3d66d6fc5014116f1d08b28c1d5171a68498dc336bd5faf336047c79",
+      "size": 8560
     },
     {
       "path": "animations/26-hinge-deadlift-barbell/thumb.webp",
       "exerciseId": "deadlift",
       "kind": "thumb",
-      "sha256": "36ce0d95cdb3609529de603bba5e10da770b91280131493843b270715936b24d",
-      "size": 1766
+      "sha256": "6d736169fb7257ac34a3bfb07eea93fbf74586850618d168663baa3ccc1f44c8",
+      "size": 2246
     },
     {
       "path": "animations/27-hinge-sumo-barbell/animation.webp",
       "exerciseId": "Sumo-Deadlift",
       "kind": "animation",
-      "sha256": "6ab677a4b93abf385b9df8b00e8a18b05709f6b2dcbbe081c9b3b9152a63b4f2",
-      "size": 882912
+      "sha256": "5df9853e66201107799a5f00ade2b93ff6870c8b78f3b799e53d42d65d53bab0",
+      "size": 98400
     },
     {
       "path": "animations/27-hinge-sumo-barbell/poster.webp",
       "exerciseId": "Sumo-Deadlift",
       "kind": "poster",
-      "sha256": "7595302dbb8a394fb8dc593b8f3462703295ddd7e09593b936fd079a168194a7",
-      "size": 15728
+      "sha256": "210e18cf33fdab07b25a2983ee679afbcc56cb6a3e00ddd80fecba6ded42f4dc",
+      "size": 7622
     },
     {
       "path": "animations/27-hinge-sumo-barbell/thumb.webp",
       "exerciseId": "Sumo-Deadlift",
       "kind": "thumb",
-      "sha256": "f09ed471e6d446c439a9690b45af29f485288c7cc054d0d3cef925b0036a1303",
-      "size": 1856
+      "sha256": "04df63ec5a36e192cc411fdb37609dbce53f63bf2e10c0d0bdff15dfa1b918bb",
+      "size": 2338
     },
     {
       "path": "animations/28-hinge-romanian-barbell/animation.webp",
       "exerciseId": "romaniadeadlift",
       "kind": "animation",
-      "sha256": "a71f750d8e852f884b6fb945538e8e044defba4e129991900df03246554537d2",
-      "size": 787186
+      "sha256": "6d1da52bf8833cfeb8b3553f67d2a6bbab78d5f5ed78281e3d0fb1da6e386c61",
+      "size": 112760
     },
     {
       "path": "animations/28-hinge-romanian-barbell/poster.webp",
       "exerciseId": "romaniadeadlift",
       "kind": "poster",
-      "sha256": "f59d97233e52b8d06b82fcb81658e0174ea8564a9c2cb890d6434c467cc2db2f",
-      "size": 14154
+      "sha256": "f883b9b5234c08f2224cea187ff950a90dab9273379d7ce4a6cd57d0845b2228",
+      "size": 7176
     },
     {
       "path": "animations/28-hinge-romanian-barbell/thumb.webp",
       "exerciseId": "romaniadeadlift",
       "kind": "thumb",
-      "sha256": "85d3aa7fd606872fd0a9dfabc07f1682e7ee5940fcae5e87bd6c10f9663f212a",
-      "size": 1714
+      "sha256": "4eb6d7870ac27cb02609efe5ee01c7e200841aaeb8c6f3e13f97b1cb829bf78a",
+      "size": 2502
     },
     {
       "path": "animations/29-squat-hack-hack-machine/animation.webp",
       "exerciseId": "hackssssquat",
       "kind": "animation",
-      "sha256": "ab0979b8dfa2410f1babfb2a1cb962e513947e0026bd7e7033cc445eaa1a1732",
-      "size": 1245696
+      "sha256": "2cb9ca678f2f0a509121794d8c117047b27aba745fe79c0d962bdcc4e22c3244",
+      "size": 160924
     },
     {
       "path": "animations/29-squat-hack-hack-machine/poster.webp",
       "exerciseId": "hackssssquat",
       "kind": "poster",
-      "sha256": "c760a3bb341ab69d8c5be4f03bf210adaca12e73a59ec91d11f1c6ec66b1ad40",
-      "size": 26578
+      "sha256": "8ae69a1fd015a5474343d8c71e8983453ee2bce6ff831db07c37fa7c01a460f3",
+      "size": 13820
     },
     {
       "path": "animations/29-squat-hack-hack-machine/thumb.webp",
       "exerciseId": "hackssssquat",
       "kind": "thumb",
-      "sha256": "3b98d129cf92ce4de2d6a0c45c5f154122f2c92f7185528710ed970038f10d2e",
-      "size": 3184
+      "sha256": "0016cf3591ec25aa60cf6a8e32c2a8af4ff56d18e4dfdfef40a76f6a655a0dce",
+      "size": 2926
     },
     {
       "path": "animations/30-squat-smith-smith/animation.webp",
       "exerciseId": "smithsquat",
       "kind": "animation",
-      "sha256": "c55e3bf6f276b6d9ab0482437bf2e55f193bbbff70c3c852e247b1a0e8c56118",
-      "size": 1001262
+      "sha256": "990b9175b38fe9b32f7989db5d2b06d0bb2e628acd085791b8f62735aea2a388",
+      "size": 153408
     },
     {
       "path": "animations/30-squat-smith-smith/poster.webp",
       "exerciseId": "smithsquat",
       "kind": "poster",
-      "sha256": "7049c13d817f2c50f81f725b6af193e9250e0148f0159852b5fc7f8c47b3c649",
-      "size": 21640
+      "sha256": "037a4a9b9a23aea025a02851a9833f858e844aff911504f99906ea4011642110",
+      "size": 12394
     },
     {
       "path": "animations/30-squat-smith-smith/thumb.webp",
       "exerciseId": "smithsquat",
       "kind": "thumb",
-      "sha256": "96a58678a20989fa941e3358384489a06351451a111a316485264b829558dcb7",
-      "size": 2686
+      "sha256": "edc931669727093bd548b6bf90cb3bad9ccb77971a7700a3a752e15aa408431d",
+      "size": 3656
     },
     {
       "path": "animations/31-squat-front-barbell/animation.webp",
       "exerciseId": "Barbell-Front-Squat",
       "kind": "animation",
-      "sha256": "4256b30c5738101d5ec566d5dd018548abc69bb966be65b1cfc39936b83f7031",
-      "size": 866140
+      "sha256": "acda068597cf58b834f99d4ab75908478863d7d293c9462dbe5bf38fd5d2c835",
+      "size": 123070
     },
     {
       "path": "animations/31-squat-front-barbell/poster.webp",
       "exerciseId": "Barbell-Front-Squat",
       "kind": "poster",
-      "sha256": "2fb66b435720b6dcdee42c251ab4cc29d334a1f1588a226f7069281ae8566626",
-      "size": 16338
+      "sha256": "642b0d5cafa1a3e886f6c6e5d33b047efa0dbeb59c87f21986b6070097dca1dc",
+      "size": 7762
     },
     {
       "path": "animations/31-squat-front-barbell/thumb.webp",
       "exerciseId": "Barbell-Front-Squat",
       "kind": "thumb",
-      "sha256": "98974cb09795775ff0702cdbfbe77ea478e0a457bb9477b96108e006da8fcbe1",
-      "size": 1824
+      "sha256": "c7676f0017d6e83dc88e30cf62bff2a9c51cd4b932e728e18d8c23475ad1100e",
+      "size": 2146
     },
     {
       "path": "animations/32-squat-goblet-goblet/animation.webp",
       "exerciseId": "17601201-Dumbbell-Goblet-Squat_Thighs",
       "kind": "animation",
-      "sha256": "2a372b81b78b32442bc25dc169079fa4335e72b330fed0d18480bf5b295884ca",
-      "size": 797592
+      "sha256": "a765bb2af82581beffdfe73b06cd1548fde0faf449edb68cb6f4d6ee4d981ccd",
+      "size": 84862
     },
     {
       "path": "animations/32-squat-goblet-goblet/poster.webp",
       "exerciseId": "17601201-Dumbbell-Goblet-Squat_Thighs",
       "kind": "poster",
-      "sha256": "71330454d72a50471e498ac85542c3b761917164760c737cd448ed66dcb07bd8",
-      "size": 14952
+      "sha256": "1804ca5e1cd19347b164e6c02b598fb57f76aae1585682f3d34a1e0880c0b3dd",
+      "size": 7378
     },
     {
       "path": "animations/32-squat-goblet-goblet/thumb.webp",
       "exerciseId": "17601201-Dumbbell-Goblet-Squat_Thighs",
       "kind": "thumb",
-      "sha256": "ba83c42ac9e8b82b845a9c09b131cc70ae03c1c87c714a162fce7201a2e342d9",
-      "size": 1638
+      "sha256": "ec302a5ced0718b248a22341d53df9db1d1db83bda0cae106baf96bdb062a997",
+      "size": 1826
     },
     {
       "path": "animations/33-leg_curl-lying-lying-curl/animation.webp",
       "exerciseId": "leg_curl_linedown",
       "kind": "animation",
-      "sha256": "852afe7cdbfa1d79079512b989134ffd8ca72af85ae1f5a652f7de692f511a17",
-      "size": 705440
+      "sha256": "4c50c3e057cdbcb18be3473cb3f101c421d625721c9cc229e5431449584c99d3",
+      "size": 117844
     },
     {
       "path": "animations/33-leg_curl-lying-lying-curl/poster.webp",
       "exerciseId": "leg_curl_linedown",
       "kind": "poster",
-      "sha256": "a45cb387a66fe8c30c42fd9891d483d72987942c64d5d1f9efe5da39ce53518d",
-      "size": 20486
+      "sha256": "c729ed8c6ef281a87cedc39a8b14fe8513b2377da87fab8c2f1e8ea730860c8f",
+      "size": 9836
     },
     {
       "path": "animations/33-leg_curl-lying-lying-curl/thumb.webp",
       "exerciseId": "leg_curl_linedown",
       "kind": "thumb",
-      "sha256": "70dbd613db5eca640411dac00f3a1c944022a015c302a386d512e1fab82f9937",
-      "size": 2192
+      "sha256": "05e73ae63173f4eccb315fce850d10129aefa68804de99a0c5719ce3cd4e5f8e",
+      "size": 2452
     },
     {
       "path": "animations/34-leg_curl-seated-seated-curl/animation.webp",
       "exerciseId": "Lever-Seated-Leg",
       "kind": "animation",
-      "sha256": "9726bbeb2a6ebb17adf425d770d4a0379c9afe177548c09eef787d7a469c63f1",
-      "size": 472864
+      "sha256": "cc9654e8581c73cff0609b227e3e8a17ec2f5c31f39dfb0e64b203120066bbfd",
+      "size": 161514
     },
     {
       "path": "animations/34-leg_curl-seated-seated-curl/poster.webp",
       "exerciseId": "Lever-Seated-Leg",
       "kind": "poster",
-      "sha256": "d02a582abdfadf35daa034d20b213dc9f169dc23975b00a19212edd2ac8a1bfe",
-      "size": 16642
+      "sha256": "10691d47d227c878e146315f937614a90688fa81ed1f897648c2030be3bca300",
+      "size": 13946
     },
     {
       "path": "animations/34-leg_curl-seated-seated-curl/thumb.webp",
       "exerciseId": "Lever-Seated-Leg",
       "kind": "thumb",
-      "sha256": "a0c35da0a7b3d65a2cc46589afa5e6d50ef371d13d22de3cb4aa97edeaf995eb",
-      "size": 1772
+      "sha256": "4714f0ec9f0b33530608892854e72e0d01e225e0c2003555d08de5b88f6f7521",
+      "size": 2786
     },
     {
       "path": "animations/35-leg_extension-seated-leg-extension/animation.webp",
       "exerciseId": "legextendtion",
       "kind": "animation",
-      "sha256": "25ae1f3df88cd837d934eaef56a210a5ecc117d3ef2608530bb22d3aabf433eb",
-      "size": 747818
+      "sha256": "bb8e16b32146bd44ab5ceb46a69ce033472663749981bac331f3061ecb4732c1",
+      "size": 158764
     },
     {
       "path": "animations/35-leg_extension-seated-leg-extension/poster.webp",
       "exerciseId": "legextendtion",
       "kind": "poster",
-      "sha256": "293e4d85167a179cc51f0028f7bdc00116555a67f5dbdce33d3b442a4b23bd01",
-      "size": 21904
+      "sha256": "0a4c121316f65258b351ddaceaaba4d05f1efd4293407fe9783d5dc5df8de8a8",
+      "size": 12652
     },
     {
       "path": "animations/35-leg_extension-seated-leg-extension/thumb.webp",
       "exerciseId": "legextendtion",
       "kind": "thumb",
-      "sha256": "a1bd6d3c646e0b476892a7fe240a67b064856eeedc1cb556e9769f70b3eb0787",
-      "size": 2526
+      "sha256": "b019aa93b14ba976a705f4c98673c58ec3778255c1d2c0eb700223230512b93d",
+      "size": 3420
     },
     {
       "path": "animations/36-leg_press-incline-leg-press/animation.webp",
       "exerciseId": "legpress_machine",
       "kind": "animation",
-      "sha256": "dd79519a1829a29afae952efad9eae889357291084875e5c57c12185da037cf4",
-      "size": 963342
+      "sha256": "449339ed1c9b9d60ec090dd53c72deee7a66c160b80d9db8655ea9968265a88a",
+      "size": 137294
     },
     {
       "path": "animations/36-leg_press-incline-leg-press/poster.webp",
       "exerciseId": "legpress_machine",
       "kind": "poster",
-      "sha256": "932cca57968c01bdb96a623d66bbc6501ce6394d9c9210a17a2fedc15e3429d2",
-      "size": 27244
+      "sha256": "8a92b816fb653be8f7ec8e5a6835c9f2ab3d635b84f807543e9bbcf98fa84a7c",
+      "size": 11824
     },
     {
       "path": "animations/36-leg_press-incline-leg-press/thumb.webp",
       "exerciseId": "legpress_machine",
       "kind": "thumb",
-      "sha256": "93860dcda0ee45a37c7dd9dbc517221589f0a79e2e6c63ae2e36b6367c88e740",
-      "size": 3110
+      "sha256": "7f5ff229768d4ed60cf4ab94ac36976748a4eaa196f607cf37444b7c86ee05fe",
+      "size": 2918
     },
     {
       "path": "animations/37-lunge-barbell-barbell/animation.webp",
       "exerciseId": "langes",
       "kind": "animation",
-      "sha256": "dff47ddc2718bfb4075f29e93d4e17bb2ecd7b506d2498a939f4c0ee4b6e7303",
-      "size": 808796
+      "sha256": "92ca8dc5f8eba49dd6cb6c7593ac366a2b91893ccf88de72fb06a44f5f78266c",
+      "size": 100270
     },
     {
       "path": "animations/37-lunge-barbell-barbell/poster.webp",
       "exerciseId": "langes",
       "kind": "poster",
-      "sha256": "94b29616616a88b93b37f761543dda35f6a8cb1cba6d86a1c86ae3c9c2c4d2f7",
-      "size": 14328
+      "sha256": "b47662664a2d4a598a8f276f300938faed8514e85725272302b34bf9399a23e3",
+      "size": 6954
     },
     {
       "path": "animations/37-lunge-barbell-barbell/thumb.webp",
       "exerciseId": "langes",
       "kind": "thumb",
-      "sha256": "fb5794cacb92f42d751caa116fa4e8a290432d8ee981f4bddc3414435dab25a5",
-      "size": 1630
+      "sha256": "12a245529f0d53669738a2b407f2b5c9a08c944b4c50202c19762c6261eb1251",
+      "size": 1982
     },
     {
       "path": "animations/38-squat-bodyweight-none/animation.webp",
       "exerciseId": "11971201-Squat-m_Thighs_small.mp4",
       "kind": "animation",
-      "sha256": "2923aa8bb2918e891b23c6e771d631c8edbfd3b266f89843d6492f8d86653c92",
-      "size": 803274
+      "sha256": "c9c910e8074b5d67d3836ea7813a0dc49329cc59f6ca58e1caf5acb3eefed3b4",
+      "size": 81152
     },
     {
       "path": "animations/38-squat-bodyweight-none/poster.webp",
       "exerciseId": "11971201-Squat-m_Thighs_small.mp4",
       "kind": "poster",
-      "sha256": "05139cf610496f5ac3312cd9efcd678c70f863e560a2c533d8355da613b40049",
-      "size": 15042
+      "sha256": "0857f43398d06491972c70f45a34ad62d05e2003f78e6309100f0eeba3d82e3c",
+      "size": 6896
     },
     {
       "path": "animations/38-squat-bodyweight-none/thumb.webp",
       "exerciseId": "11971201-Squat-m_Thighs_small.mp4",
       "kind": "thumb",
-      "sha256": "a813ca58a411d07b39b4c490dd6cbc12511da9425380940a6c2196937d40efdf",
-      "size": 1618
+      "sha256": "22c16a0e95a61413485a39f1f227c09d625bc9573383118ec2ce66cddecec393",
+      "size": 1794
     },
     {
       "path": "animations/39-bridge-bench-hip-barbell/animation.webp",
       "exerciseId": "hiptrust",
       "kind": "animation",
-      "sha256": "d619f16654c69b23a410e86e5f9930c69729e0e7dc86c66e74525e1698110270",
-      "size": 650414
+      "sha256": "2330f55dda81d4549e5dc25c6a5d40f9a5e72ee4afd899c4adf39bfbd3bdb653",
+      "size": 116688
     },
     {
       "path": "animations/39-bridge-bench-hip-barbell/poster.webp",
       "exerciseId": "hiptrust",
       "kind": "poster",
-      "sha256": "2d68b3146434101f40fd8e53cb17771b507be77fd43026861f0f549ba4c95dd6",
-      "size": 12344
+      "sha256": "b369033681005e94b952afd1df44417055694f3fb86850f6ef941157c9155f18",
+      "size": 9922
     },
     {
       "path": "animations/39-bridge-bench-hip-barbell/thumb.webp",
       "exerciseId": "hiptrust",
       "kind": "thumb",
-      "sha256": "d35e1d62b71292866e29c3f9341ed57f3c480d976e4f4204f0f45f6f096b9a6a",
-      "size": 1396
+      "sha256": "56ba7e70a1c83543bb949b13e793e53d71eb9a9ce2beee7eb054d6a4ee497ecf",
+      "size": 2518
     },
     {
       "path": "animations/40-bridge-bench-hip-smith/animation.webp",
       "exerciseId": "smith_hiptrust",
       "kind": "animation",
-      "sha256": "0cf3c470464ac81fe91b531ef6a2aa0b3d7b987053598e2ba01af1f8d7587a21",
-      "size": 763134
+      "sha256": "009d07f6876e979b2a5a04944ab9adbfb5041aabe64f58c8bfb68c530e022e87",
+      "size": 159984
     },
     {
       "path": "animations/40-bridge-bench-hip-smith/poster.webp",
       "exerciseId": "smith_hiptrust",
       "kind": "poster",
-      "sha256": "7d3f1f2189efe6b355f40f9415ab7ab3357e4028e2dc7bc0967c10618d954462",
-      "size": 16074
+      "sha256": "ae215ef30eff0423ce38144c6e2ed2a71a514c3a55e80fa06e1ff5f8c56a537b",
+      "size": 13422
     },
     {
       "path": "animations/40-bridge-bench-hip-smith/thumb.webp",
       "exerciseId": "smith_hiptrust",
       "kind": "thumb",
-      "sha256": "9770fd728cbd1b228421e9a010c98e7f0dc3aae0964c27d70ebfced9cdaf88f2",
-      "size": 1812
+      "sha256": "6efd1fecc0fd65c361424bc28e68a22f3225ca7f65960c32a80c5974d015a244",
+      "size": 3052
     },
     {
       "path": "animations/41-hip_machine-abduction-hip-machine/animation.webp",
       "exerciseId": "leg_spred",
       "kind": "animation",
-      "sha256": "c418f98966e2a515b839fe2ba2031c8ac6360f08968a3d78626e669a2af52458",
-      "size": 668170
+      "sha256": "c8f60b9da3a309d2ceb9f2c7eab14de06330c648b0d9c7cef4bc18ec1b44dbef",
+      "size": 147588
     },
     {
       "path": "animations/41-hip_machine-abduction-hip-machine/poster.webp",
       "exerciseId": "leg_spred",
       "kind": "poster",
-      "sha256": "af56fad9cd6cec105a8f7fb08a22f7d7f73175b8566cd33e76d28d74fcb716da",
-      "size": 18674
+      "sha256": "0f2b5ad0e6ee9ac484abc8fc9186bed5b8eec20f5f621baf062294d87d1432e9",
+      "size": 12706
     },
     {
       "path": "animations/41-hip_machine-abduction-hip-machine/thumb.webp",
       "exerciseId": "leg_spred",
       "kind": "thumb",
-      "sha256": "23e5b64a40f29ebe9c6078010f847ed865845a40696f8cb19a371534418639cb",
-      "size": 1972
+      "sha256": "042c14017f8edcd888740c528d894f298d6c0bf8d07bce18f4501d7347bd3317",
+      "size": 2986
     },
     {
       "path": "animations/42-hip_machine-adduction-hip-machine/animation.webp",
       "exerciseId": "leg_press_in",
       "kind": "animation",
-      "sha256": "5f2a2177856762fc9c1d2fd03cdf8d8af779403913095da8e3609de50fa47dba",
-      "size": 728108
+      "sha256": "c7ee5bf8d4679bc96d2bb6daa5f7eabcaabc3517dd13f92cc964f7c263d75773",
+      "size": 128454
     },
     {
       "path": "animations/42-hip_machine-adduction-hip-machine/poster.webp",
       "exerciseId": "leg_press_in",
       "kind": "poster",
-      "sha256": "605cb4ce52d8765c7d3bef4236fbc658b357393512d2935a0f8daaaa04ac092e",
-      "size": 21074
+      "sha256": "647feb425cab313cbb9dc6c2f8d4b90f5c328c487431cab856792fe69ca9e8bb",
+      "size": 10830
     },
     {
       "path": "animations/42-hip_machine-adduction-hip-machine/thumb.webp",
       "exerciseId": "leg_press_in",
       "kind": "thumb",
-      "sha256": "e9befc63a74557437be08b4f424c769b78dc6baf9abe0f54ea3d9c2f836fba16",
-      "size": 2448
+      "sha256": "ebdc201bf649c87e313158ac3eef92a48ecf9fbabf7d9de620fcdda85840bbeb",
+      "size": 2326
     },
     {
       "path": "animations/43-bridge-floor-mat/animation.webp",
       "exerciseId": "f_s_f294",
       "kind": "animation",
-      "sha256": "38cca5b431ac0da80bddccdc201eeaeca6ac6523351e808581dac98ffecdfb7b",
-      "size": 793414
+      "sha256": "0efa1e3b0969d0152617f636282a7207e3aacf40e232015548b950be0af047e6",
+      "size": 91854
     },
     {
       "path": "animations/43-bridge-floor-mat/poster.webp",
       "exerciseId": "f_s_f294",
       "kind": "poster",
-      "sha256": "2914c20d64cae6c62e6b4dcca1789c47cf343f6fabed28ec0b16b7bd92e7a165",
-      "size": 14324
+      "sha256": "2374b9af48ad856fa420b2b0ae9663cb79ede5cdcdcf1dd000a52f582de3afeb",
+      "size": 10176
     },
     {
       "path": "animations/43-bridge-floor-mat/thumb.webp",
       "exerciseId": "f_s_f294",
       "kind": "thumb",
-      "sha256": "19c07f24899ef043c0fdb2b7b1748a6a919bbabd548be8481dea08968453bec1",
-      "size": 1646
+      "sha256": "b00887fc23190330889fec9c972251f43a9f8c7d42f547e88222ab97fcda3d07",
+      "size": 2110
     },
     {
       "path": "animations/44-overhead-seated-dumbbells/animation.webp",
       "exerciseId": "shoulderpress",
       "kind": "animation",
-      "sha256": "c8f386db83290d6f5ac18af43dfacbe9ff000e3e3d5c3ec1c7effcc49e4f34e8",
-      "size": 708172
+      "sha256": "daeb61eae7852fa84f6e666889ef75df6d2e9b6725c98d78dae631dbd1118362",
+      "size": 124026
     },
     {
       "path": "animations/44-overhead-seated-dumbbells/poster.webp",
       "exerciseId": "shoulderpress",
       "kind": "poster",
-      "sha256": "6dd55ae539448f6929f8a76341f7137bb9c27bd5a4808943a37375348f71b2ac",
-      "size": 18100
+      "sha256": "f1a2c1452a37131b04e186c3aba42c6076a650613e75423c501ca1131a541408",
+      "size": 14220
     },
     {
       "path": "animations/44-overhead-seated-dumbbells/thumb.webp",
       "exerciseId": "shoulderpress",
       "kind": "thumb",
-      "sha256": "5f3e82a0c5fd15fd2ac551184136a56ebeb2b8be10b820eeb7095be6329c1006",
-      "size": 2166
+      "sha256": "5e8c0e2a047449526afe51e91bf54b9a23484c23ed3d84961b6a399f7888994a",
+      "size": 3162
     },
     {
       "path": "animations/45-raise-lateral-dumbbells/animation.webp",
       "exerciseId": "laderrow",
       "kind": "animation",
-      "sha256": "5846cd3206647ddc87f5cb75c6bddf508f5d220e45c3b01e5ece7c94c9fbefd0",
-      "size": 518874
+      "sha256": "3962983fbbc62c26bff471c9daebfe12e717ea2678a5d14964b8578eb4f7e79a",
+      "size": 81080
     },
     {
       "path": "animations/45-raise-lateral-dumbbells/poster.webp",
       "exerciseId": "laderrow",
       "kind": "poster",
-      "sha256": "b5fa96fdbae47f92695977279e542cb298130c1f46abfa51795e2b170852c9c9",
-      "size": 14114
+      "sha256": "9fe21f133c6a003e8386d7e0b3595890268f42014d8a2fcf658f57678c143f40",
+      "size": 5724
     },
     {
       "path": "animations/45-raise-lateral-dumbbells/thumb.webp",
       "exerciseId": "laderrow",
       "kind": "thumb",
-      "sha256": "59f23ead3ec075b5323c936f42b4a51e1a2cf335c403dfc6e6e9f456e25bd8f2",
-      "size": 1700
+      "sha256": "0470be2c7836ac127e1ee4459cfd5b701af20ae3adf362a836b4fb2f96efbda4",
+      "size": 1934
     },
     {
       "path": "animations/46-raise-front-dumbbells/animation.webp",
       "exerciseId": "frontraise",
       "kind": "animation",
-      "sha256": "9e26f26aadf88193c3ae5f157f22b8ae373733a8f846381d40edd62d9df6bb19",
-      "size": 596928
+      "sha256": "460b82c9c86dae2eb8d6e79eec418dcd0cb5d0e0e01d6fa62fd805af26211516",
+      "size": 90152
     },
     {
       "path": "animations/46-raise-front-dumbbells/poster.webp",
       "exerciseId": "frontraise",
       "kind": "poster",
-      "sha256": "78874a9c5068179d0e274dff25085df5f9b5701f43b93414ede72a1d6a7c83c8",
-      "size": 14128
+      "sha256": "76d3a92f93e5e4ba6e6594e1d6ee3552f7642de3c9b80aad1604c8f2e9a3f230",
+      "size": 7960
     },
     {
       "path": "animations/46-raise-front-dumbbells/thumb.webp",
       "exerciseId": "frontraise",
       "kind": "thumb",
-      "sha256": "430c3fb2d3c31d365f9953e06bd5063343a037db4a481e93cb9943295ecd65f3",
-      "size": 1646
+      "sha256": "df22f27553ea5d4b33e4de2618aa7225990e485943dfe2ae1eb551de0d5c3943",
+      "size": 1772
     },
     {
       "path": "animations/47-raise-reverse-dumbbells/animation.webp",
       "exerciseId": "sideladerrow",
       "kind": "animation",
-      "sha256": "f0ee959e3e65effb9cebe86c6d0ad5323c294cd7d2b8a236824fa17cc304eaa7",
-      "size": 526238
+      "sha256": "94544a93495aadf67704ab7e44c06a411ee4e80f665ef5284d7901860699bb38",
+      "size": 97244
     },
     {
       "path": "animations/47-raise-reverse-dumbbells/poster.webp",
       "exerciseId": "sideladerrow",
       "kind": "poster",
-      "sha256": "2ab77a588c6d86cc8a9d9ce5ac12237810b931ab6b999127eaa2e9b9d5b917f1",
-      "size": 13356
+      "sha256": "feebc8bde518440fe4c9efc543dba47cf42cc953c0abb0d967c3070534229c36",
+      "size": 7384
     },
     {
       "path": "animations/47-raise-reverse-dumbbells/thumb.webp",
       "exerciseId": "sideladerrow",
       "kind": "thumb",
-      "sha256": "c0217457e6884e37ee3af4d0734176bbc31fc1f346f732ab51e31960030633c8",
-      "size": 1560
+      "sha256": "1f830c9e0a48afb4b41bf8c09e71cff86c8e625ff60314476dfdd772284e6b8c",
+      "size": 2262
     },
     {
       "path": "animations/48-overhead-standing-barbell/animation.webp",
       "exerciseId": "barbell_showlderpress",
       "kind": "animation",
-      "sha256": "4d54636e99d164de71c986632ec30ac56741a056717fa60f92e0d5bffea1642a",
-      "size": 573912
+      "sha256": "a7ebba1ecf0b41291f7254f481c349d70a84bf93b55e3c894953cf553680de9b",
+      "size": 91676
     },
     {
       "path": "animations/48-overhead-standing-barbell/poster.webp",
       "exerciseId": "barbell_showlderpress",
       "kind": "poster",
-      "sha256": "d4216145385ba4cbf9ef1fd1e5bca6db80c750b50abc2b7684c120cb6b34b287",
-      "size": 14402
+      "sha256": "df600445d5a7e23cddcbf7d2088c2a6f1b9a8a6db0d5f128adfebbd68c197cd8",
+      "size": 7598
     },
     {
       "path": "animations/48-overhead-standing-barbell/thumb.webp",
       "exerciseId": "barbell_showlderpress",
       "kind": "thumb",
-      "sha256": "01cc9fc5602cf2d0c03d7a5268c9d826499962ef550a5d728a0c107f18d98330",
-      "size": 1732
+      "sha256": "9dcffb433609abc74aaba0b99b05b7a8f99879fa5f5dac7ceaf037fe903f5ddc",
+      "size": 1940
     },
     {
       "path": "animations/49-overhead-seated-shoulder-machine/animation.webp",
       "exerciseId": "machineshoulderpress",
       "kind": "animation",
-      "sha256": "bb1e826de1077fd6d3965ac1149f0555978f5bcf8ddc513d2bff42b98439d6c5",
-      "size": 743402
+      "sha256": "efefb23d8c903aa2722f3be5c42ecd6124dfb65e3c4b1a4b461dcc82d3002087",
+      "size": 116382
     },
     {
       "path": "animations/49-overhead-seated-shoulder-machine/poster.webp",
       "exerciseId": "machineshoulderpress",
       "kind": "poster",
-      "sha256": "ae9d5323b4e07191cc045088a3f58f9f1409f70688b865b2ef3b71e7d175cdef",
-      "size": 20460
+      "sha256": "059cb2e543c02d59e459b8747b6d9005eb66bd6ad3324e3ae748faff7490d560",
+      "size": 12578
     },
     {
       "path": "animations/49-overhead-seated-shoulder-machine/thumb.webp",
       "exerciseId": "machineshoulderpress",
       "kind": "thumb",
-      "sha256": "7602008631348df5d8eea709cd34eb1f0a291114f39788573b253e68c561a1fb",
-      "size": 2594
+      "sha256": "4fdd0000fdef459da1ebdb8a9b3cd443f557654d160ee16728c96c42eb78af00",
+      "size": 3060
     },
     {
       "path": "animations/50-raise-pec-reverse-reverse-deck/animation.webp",
       "exerciseId": "Lever-Seated-Reverse-Fly",
       "kind": "animation",
-      "sha256": "aae74af5b6025b4e504d208237dffcde3125663055b4db153d17d78b659a96f5",
-      "size": 799818
+      "sha256": "c280f36bab81fc5bf5f456a8403a6b1461305eacb2662c34275bf45a04f84b37",
+      "size": 130520
     },
     {
       "path": "animations/50-raise-pec-reverse-reverse-deck/poster.webp",
       "exerciseId": "Lever-Seated-Reverse-Fly",
       "kind": "poster",
-      "sha256": "ce1e1cde6c423d4a48134f7782ad76de571d2ef2e2276f0144d6c5efecfd50e2",
-      "size": 20118
+      "sha256": "db3c2cb89cb9bfac10be6d778c70e19b83b415eeeccf9d57116eca1a355e8708",
+      "size": 10462
     },
     {
       "path": "animations/50-raise-pec-reverse-reverse-deck/thumb.webp",
       "exerciseId": "Lever-Seated-Reverse-Fly",
       "kind": "thumb",
-      "sha256": "08da16e813713691fe4c6cb6010990eac085129fdc9eee6baa6262c00a345e01",
-      "size": 2352
+      "sha256": "bd7b9a27c86a56f932c30eb6a4a8bc1b3eb2fd474bc79d285f8f283537d5cd32",
+      "size": 2614
     },
     {
       "path": "animations/51-overhead-arnold-dumbbells/animation.webp",
       "exerciseId": "arnold_shoulderpress",
       "kind": "animation",
-      "sha256": "e1a72e71a42523c1e792bcb4884edd6acf4f0acff5d9b516cd42bd0d1886e3c0",
-      "size": 628940
+      "sha256": "61f5a69732d136d3399f22254cb9df34e51faeb1d59dc526cab881262a98718a",
+      "size": 132854
     },
     {
       "path": "animations/51-overhead-arnold-dumbbells/poster.webp",
       "exerciseId": "arnold_shoulderpress",
       "kind": "poster",
-      "sha256": "87a6ef2081646b392caea2a788fe2d49465f1716d6453fe133e482f9e69bd062",
-      "size": 17528
+      "sha256": "e41114e094b790bb42daf1eb72b041aabc9a1d678a32425335ac133bddfd5513",
+      "size": 10948
     },
     {
       "path": "animations/51-overhead-arnold-dumbbells/thumb.webp",
       "exerciseId": "arnold_shoulderpress",
       "kind": "thumb",
-      "sha256": "bf91b8444face4df4f16a33a56ad194e72735cd4180fa18c3d5152959c442911",
-      "size": 2066
+      "sha256": "a75cdfe7038417b6feea5b2bdd618c0071647afb92e80f5ef25ce0d2a9ca375f",
+      "size": 2736
     },
     {
       "path": "animations/52-face_pull-standing-high-cable/animation.webp",
       "exerciseId": "face-pullingg",
       "kind": "animation",
-      "sha256": "8ba603b32196e9ba1e62e294161da00f8396a74f978dc1eaa7d87e459de0d07a",
-      "size": 542512
+      "sha256": "7522d893f7ab76a3adfeca04485c3f968977846f2704870f51fdcb3f93a62573",
+      "size": 119074
     },
     {
       "path": "animations/52-face_pull-standing-high-cable/poster.webp",
       "exerciseId": "face-pullingg",
       "kind": "poster",
-      "sha256": "774a00f41cd23c2d005dceb4195f27331717587ec1dc5b01f801ed2c7fd52bf8",
-      "size": 16452
+      "sha256": "8d73a3bd1d692a83fcfb65f289474a00b048380e57100b1174d71146ed38411f",
+      "size": 10276
     },
     {
       "path": "animations/52-face_pull-standing-high-cable/thumb.webp",
       "exerciseId": "face-pullingg",
       "kind": "thumb",
-      "sha256": "8a38f7d282b81dafed37dd157af7f2b091deb0514ba87534fb0ed7d2c69c5804",
-      "size": 1934
+      "sha256": "f57329f392183f06623cebb5a10a58e8c1a28a9ef21d1ba281df8f7edb2e0a15",
+      "size": 2380
     },
     {
       "path": "animations/53-curl-supinated-dumbbells/animation.webp",
       "exerciseId": "dumbbellcurl",
       "kind": "animation",
-      "sha256": "5cb945cabe015252322cd82b0e3db9483e48784c127b837b0b2b6f242c4bd015",
-      "size": 516774
+      "sha256": "7559ea41ae7cb5f03fbd490c36c1833c50defd9534758c9a7d9cbf516e313ea5",
+      "size": 119026
     },
     {
       "path": "animations/53-curl-supinated-dumbbells/poster.webp",
       "exerciseId": "dumbbellcurl",
       "kind": "poster",
-      "sha256": "96c17c1055f6cc3eec21d0f37421969c1322e1f905510574261d5fd29371dd25",
-      "size": 14446
+      "sha256": "f9cad86b81ebe4399927541ce9fa93c61638a3755a1fa23298629aa8505d4522",
+      "size": 10018
     },
     {
       "path": "animations/53-curl-supinated-dumbbells/thumb.webp",
       "exerciseId": "dumbbellcurl",
       "kind": "thumb",
-      "sha256": "67170ea9f744ae661a2a1cb4dc18784b5bf1a508e4a6dc64947dac28aca03ed5",
-      "size": 1798
+      "sha256": "acdc993f55283123a8af7b8efc3c6c0acfe787bad6c973e9dfe0dc47341c38f3",
+      "size": 1988
     },
     {
       "path": "animations/54-curl-supinated-barbell/animation.webp",
       "exerciseId": "barbellcrul",
       "kind": "animation",
-      "sha256": "514cf79fbeeb95e9187638df2ef9828708007b1342c565ebbb13afd425c4b0b0",
-      "size": 655056
+      "sha256": "b2bf994c22941463456870b84502b70a1ee4d29b7bf42b24de1d77c3cc197bca",
+      "size": 107966
     },
     {
       "path": "animations/54-curl-supinated-barbell/poster.webp",
       "exerciseId": "barbellcrul",
       "kind": "poster",
-      "sha256": "e8108ff6613a7d68c400f345f00ae15e31bd831c9fbb38bfb06a3ce422ba0922",
-      "size": 14668
+      "sha256": "3f00850f003608ef3dcdc31f1db3802cee99865027f52068250f844aa19418d8",
+      "size": 9244
     },
     {
       "path": "animations/54-curl-supinated-barbell/thumb.webp",
       "exerciseId": "barbellcrul",
       "kind": "thumb",
-      "sha256": "b09d45dad8067d2b507ba9f65a1beb806bdedcb97c1f7618ccd41a803c1d1010",
-      "size": 1686
+      "sha256": "bfee7a5683f8912eb22e0aa6eb22e672bb508d2f8e276c12bb98dbbe90d75d3f",
+      "size": 2208
     },
     {
       "path": "animations/55-curl-hammer-dumbbells/animation.webp",
       "exerciseId": "hammercurl",
       "kind": "animation",
-      "sha256": "5763ba36d5a107551f977ccf382fa91495f227fb98d3e78e1d96bba973cc7aec",
-      "size": 525424
+      "sha256": "c3b8b695c689f48b90f682e74542c62d2f80c219bc922772ebcedb8e488adead",
+      "size": 93694
     },
     {
       "path": "animations/55-curl-hammer-dumbbells/poster.webp",
       "exerciseId": "hammercurl",
       "kind": "poster",
-      "sha256": "7e0e406977e20ab02b6c129a60e0e6c70c7e272693eba7ea60ee606bd1f9b095",
-      "size": 13974
+      "sha256": "771574db27841ed23645f650a138803e78ce8becfcff66ae19a831b95cf780a2",
+      "size": 7968
     },
     {
       "path": "animations/55-curl-hammer-dumbbells/thumb.webp",
       "exerciseId": "hammercurl",
       "kind": "thumb",
-      "sha256": "51a6db0a8a89043bc9e827df9e411fff4652bf8ba64a7d676dbf3aa4088f5a49",
-      "size": 1648
+      "sha256": "2a92f00cc88a6e3395102e756e8f7542e415665697fa68ca580c171e8ea564c0",
+      "size": 1966
     },
     {
       "path": "animations/56-curl-preacher-preacher-bar/animation.webp",
       "exerciseId": "prechercurl",
       "kind": "animation",
-      "sha256": "5afd3289a44af445e998c0fb8b8c9a4043f764432d919b80cb9626a3d88af11b",
-      "size": 775280
+      "sha256": "934681595b3777f31aaa99c6ff046de2663de7b854185acfcdde82616ce6ed84",
+      "size": 135380
     },
     {
       "path": "animations/56-curl-preacher-preacher-bar/poster.webp",
       "exerciseId": "prechercurl",
       "kind": "poster",
-      "sha256": "a24336795dba44cdb0bad4ce9961c971141faf4cd70806a0f26f66fc446ddac0",
-      "size": 18952
+      "sha256": "eb595a7698d9a7c15138a67c7088a66b504805bf8d6e5fc3265cefda9627ea41",
+      "size": 11086
     },
     {
       "path": "animations/56-curl-preacher-preacher-bar/thumb.webp",
       "exerciseId": "prechercurl",
       "kind": "thumb",
-      "sha256": "fdae86df4e090dbf8d73b79203520f3c345923a426a6f40161eed59499951370",
-      "size": 2188
+      "sha256": "94ee2e6941e039b2b8c30b453719bb84933353178ac603ddf1028eb226c342af",
+      "size": 2892
     },
     {
       "path": "animations/57-curl-cable-low-cable/animation.webp",
       "exerciseId": "cablecurl",
       "kind": "animation",
-      "sha256": "1d9490287927c7c1467c28bdc55155f290a88dd1c0ff65d956b6440f2379c1d9",
-      "size": 690272
+      "sha256": "ced54c8f5c46befdbcafa141b698b0d65cfa7ab8afbb53220b9dd139cde4e545",
+      "size": 175510
     },
     {
       "path": "animations/57-curl-cable-low-cable/poster.webp",
       "exerciseId": "cablecurl",
       "kind": "poster",
-      "sha256": "79a046534953df0b4f9d745f2ca872b707423e1e8bbf6dffb30f82c1d2d2d407",
-      "size": 19420
+      "sha256": "d26e98b63972c17cb4ec01f2a6b5670397a920e2eb69b3f2ccd4d75f8165033f",
+      "size": 14170
     },
     {
       "path": "animations/57-curl-cable-low-cable/thumb.webp",
       "exerciseId": "cablecurl",
       "kind": "thumb",
-      "sha256": "88a2e55b5774a5d2fd72d57f0ea530c96edc2316ec6e14337994b0bf6693c65c",
-      "size": 2190
+      "sha256": "4da46f8bef03b65ab2e85a4dde91cee21f9f96f8a156963f1c3845208c5d32c2",
+      "size": 3282
     },
     {
       "path": "animations/58-curl-incline-dumbbells/animation.webp",
       "exerciseId": "incline_dumbell_curl",
       "kind": "animation",
-      "sha256": "0f9d701d9092d0c468e4b36890262fdb3769fd83e68a82ddaef1a8a06f15c7d5",
-      "size": 601136
+      "sha256": "416b0bd94d460f330215361e33ec4422454bf25a27b311e547fc2e8ef9d1f2ca",
+      "size": 138222
     },
     {
       "path": "animations/58-curl-incline-dumbbells/poster.webp",
       "exerciseId": "incline_dumbell_curl",
       "kind": "poster",
-      "sha256": "bffd9c2c5bae17fe26c1803abf90afdb897fc19214bf942f548cc54a21ddca66",
-      "size": 17204
+      "sha256": "80902cc9a7f1c4627feb97527a838ca889a8c90e688f9bac190fd0b3deff6b98",
+      "size": 11828
     },
     {
       "path": "animations/58-curl-incline-dumbbells/thumb.webp",
       "exerciseId": "incline_dumbell_curl",
       "kind": "thumb",
-      "sha256": "2c60f1f8fb2366f717ed84d41287cfad0315d6dca54f63442a4fa517dbc786e0",
-      "size": 1944
+      "sha256": "e8eadb48ca71e77b12d9265a63d2cbacd178255338db51a4cc3f8fdd5a165eeb",
+      "size": 2910
     },
     {
       "path": "animations/59-triceps-overhead-single-dumbbell/animation.webp",
@@ -1251,106 +2197,106 @@
       "path": "animations/60-triceps-rope-high-cable/animation.webp",
       "exerciseId": "cablepulldowntrp",
       "kind": "animation",
-      "sha256": "324fd1ff187a13dc7e58d9ac5ed7e38eab9213ab5378b2ab998fa4eaadc8bd94",
-      "size": 504154
+      "sha256": "73bfebf3442889697862606d6f3a5880f935f3153870e272451c412fd2c062a1",
+      "size": 108908
     },
     {
       "path": "animations/60-triceps-rope-high-cable/poster.webp",
       "exerciseId": "cablepulldowntrp",
       "kind": "poster",
-      "sha256": "d6854f816d7815a09cf1535bf953e316a904eb77510d2c77e9f7766a99d08895",
-      "size": 16082
+      "sha256": "e77b24fcdcb3e5b24a580585a1823767f07054d849299c1394061b6e19e0267f",
+      "size": 8622
     },
     {
       "path": "animations/60-triceps-rope-high-cable/thumb.webp",
       "exerciseId": "cablepulldowntrp",
       "kind": "thumb",
-      "sha256": "09fe53a2384f357224f89c4f62e33d149af0671811b6d40554f410fe60d2a96f",
-      "size": 1880
+      "sha256": "c73b7070d0ab8bc08955fd3b33b3ac1b1c5a033f1284b3798eee3cd0f8916183",
+      "size": 2284
     },
     {
       "path": "animations/61-triceps-overhead-cable-high-cable/animation.webp",
       "exerciseId": "calble_overhead_pullup",
       "kind": "animation",
-      "sha256": "adb911889f6915e9124d8d48f97ffec3a17c2b20e5b36a3fa82b5e59abd0c27c",
-      "size": 470302
+      "sha256": "9c1e3bde9b67778fad5fc305c9594ebc798a24d6e6c7ab943cefda4eaefab0b7",
+      "size": 117488
     },
     {
       "path": "animations/61-triceps-overhead-cable-high-cable/poster.webp",
       "exerciseId": "calble_overhead_pullup",
       "kind": "poster",
-      "sha256": "6c218fea281cd0e686325a414030c0213838924cdf7511f36efe62e616300dd0",
-      "size": 18124
+      "sha256": "5bb0fef612de473caec2437257e3b19fe8c6cdef00d5d8b061d4128d5225b21d",
+      "size": 9832
     },
     {
       "path": "animations/61-triceps-overhead-cable-high-cable/thumb.webp",
       "exerciseId": "calble_overhead_pullup",
       "kind": "thumb",
-      "sha256": "b9349ee3de55bd97afb8723b61134cf089033a704428f678c96809f4384ebfc2",
-      "size": 2092
+      "sha256": "ecb80c326089eb9a910741b4b9eef85ab70a62066a7be66eedb09235a275b98d",
+      "size": 2402
     },
     {
       "path": "animations/62-triceps-vbar-high-cable/animation.webp",
       "exerciseId": "vbar_pulldown",
       "kind": "animation",
-      "sha256": "4cf515a75f15fdfe37aaafcc2df6d18e5d326ad49f26c8bb02475f3b1822c833",
-      "size": 480030
+      "sha256": "9c8224d4b5e7d953a86575eea9f7544dc71e8ebf85eb2504daf898b3b13a80f8",
+      "size": 120918
     },
     {
       "path": "animations/62-triceps-vbar-high-cable/poster.webp",
       "exerciseId": "vbar_pulldown",
       "kind": "poster",
-      "sha256": "5932b576346b2881f7050701c1320307cb0dfe7e122991e3ed497d71eb124be1",
-      "size": 15622
+      "sha256": "99fda1283a0ef4860b5f0c76a08b3e36e496431cc13c41ac2c105441304c13a8",
+      "size": 13466
     },
     {
       "path": "animations/62-triceps-vbar-high-cable/thumb.webp",
       "exerciseId": "vbar_pulldown",
       "kind": "thumb",
-      "sha256": "fd66422f921835b503332a47616d534187258c7e477759bad4b41bf265d3ed80",
-      "size": 1816
+      "sha256": "91e0f3a11e13f3118458b9d069edf514c8725cb6a6d8ebcfbfca25217a608104",
+      "size": 2540
     },
     {
       "path": "animations/63-triceps-skull-barbell/animation.webp",
       "exerciseId": "bar_scullcrash",
       "kind": "animation",
-      "sha256": "db7858c39e5f712d3e4b39a5561d2aba1d379215c1d1b511926dfd60a919f987",
-      "size": 728892
+      "sha256": "544ecc22239d11d0653ec406045f7cea64e767b2817082c3691fdf175f03e033",
+      "size": 99724
     },
     {
       "path": "animations/63-triceps-skull-barbell/poster.webp",
       "exerciseId": "bar_scullcrash",
       "kind": "poster",
-      "sha256": "eab4eb9bc85c845490f6acd429e0bef91ea2ffea157e00b5cb38a855de3154ad",
-      "size": 17040
+      "sha256": "c01ddbe391a6e8abb1a8d3ea16a762cd4b70cd7966dbcc7c4e967b67be6ceb18",
+      "size": 10838
     },
     {
       "path": "animations/63-triceps-skull-barbell/thumb.webp",
       "exerciseId": "bar_scullcrash",
       "kind": "thumb",
-      "sha256": "7dadd789cb4bccea8f8fd04a61ad3c74e622ad9a5c7751c5e2cc826a91cb9ce0",
-      "size": 1856
+      "sha256": "7d727a6f30e85a8196f7c9228a977346c9e1dbf4c7fe088e7b57dbf10e561058",
+      "size": 2342
     },
     {
       "path": "animations/64-press-close-barbell/animation.webp",
       "exerciseId": "closegrip_barbell_press",
       "kind": "animation",
-      "sha256": "99e1039d7a35918f3b5b3f77af27e144331b357cb626bfdadaccbda93d3a1fd2",
-      "size": 739928
+      "sha256": "bc73d02351cef7f36dc1a827dc75166dad47af4cbd0e6dc83c0c97e5c1529baf",
+      "size": 127110
     },
     {
       "path": "animations/64-press-close-barbell/poster.webp",
       "exerciseId": "closegrip_barbell_press",
       "kind": "poster",
-      "sha256": "f799575287feb74f96625d46342a0ec9b39efed754bafcbb5d47f2babc5ef412",
-      "size": 16390
+      "sha256": "8a498f1e6c67397b0e49309b95584bc312c9d2793eaa9ab720789cacfdd863df",
+      "size": 10904
     },
     {
       "path": "animations/64-press-close-barbell/thumb.webp",
       "exerciseId": "closegrip_barbell_press",
       "kind": "thumb",
-      "sha256": "f17b35d805f34c8b21b95db124a1d6944b0f70bfdffedc6163b7e847edbd2fff",
-      "size": 1774
+      "sha256": "c49fb7e2ef31d0848083280682c19bf7f2d60981aca9aadd9313eacbd7c8fe9d",
+      "size": 2674
     },
     {
       "path": "animations/65-calf-standing-dumbbells/animation.webp",
@@ -1377,22 +2323,22 @@
       "path": "animations/66-calf-standing-none/animation.webp",
       "exerciseId": "f_s_f212",
       "kind": "animation",
-      "sha256": "22158cf50eaaa9adbf1ad2365e41943df07d0efb6b31919867e65defd4d76798",
-      "size": 627848
+      "sha256": "f214a994290d234d9d8bff2ea08872189991af7f098bcbed78b25bb07944dac9",
+      "size": 81460
     },
     {
       "path": "animations/66-calf-standing-none/poster.webp",
       "exerciseId": "f_s_f212",
       "kind": "poster",
-      "sha256": "358702d5e42572b0dc87baf7ed1d1b04cbd20336bb6492a38acaafe90b7e3e5d",
-      "size": 11982
+      "sha256": "b3bdad49902a0849c62f1af702bc73b55d9268d987fcbfa41f070af4236d4c6a",
+      "size": 7244
     },
     {
       "path": "animations/66-calf-standing-none/thumb.webp",
       "exerciseId": "f_s_f212",
       "kind": "thumb",
-      "sha256": "658dcdaa4acc00d36d7cc18bf203eb16bbd2767fae4de1dc01bac3b94051207f",
-      "size": 1358
+      "sha256": "6a9676f53fc99e5c82ffa90d2a0c161e310f2d15432999297313e9bac2fb44be",
+      "size": 1598
     },
     {
       "path": "animations/67-calf-seated-calf-machine/animation.webp",
@@ -1419,274 +2365,1114 @@
       "path": "animations/68-core-crunch-mat/animation.webp",
       "exerciseId": "abs-curl",
       "kind": "animation",
-      "sha256": "e720db9a2b8e7e598031bc6783cdf2546d0483fd03650833088479a34b638968",
-      "size": 708486
+      "sha256": "c4f6e2767b7a56c871fc35317ed38fb23ae66f2f56e536fb75e792ca7b83d1f3",
+      "size": 101242
     },
     {
       "path": "animations/68-core-crunch-mat/poster.webp",
       "exerciseId": "abs-curl",
       "kind": "poster",
-      "sha256": "f88e633b190f5cbb4caea15b56bfc795c9e642705961760fae7513fb5ff9a1a3",
-      "size": 17094
+      "sha256": "efa92b986fdc9a3e962b8946e7e3eb4a50ab49a540ab6f261b73de5a2378d39e",
+      "size": 8226
     },
     {
       "path": "animations/68-core-crunch-mat/thumb.webp",
       "exerciseId": "abs-curl",
       "kind": "thumb",
-      "sha256": "f44020400b33cc16db56fb0dff8f28a3335e618cdabb747e5816cc219f4e0399",
-      "size": 1590
+      "sha256": "a61e169e0e758e1e6eab4aed4407ca57b73ddfdb0205a4d255f67886e603a628",
+      "size": 2114
     },
     {
       "path": "animations/69-core-leg-raise-mat/animation.webp",
       "exerciseId": "leg-rise",
       "kind": "animation",
-      "sha256": "c8dac983ba12df2f0737491d9bd1056114cd2d7d1ddf5507f01193a976961413",
-      "size": 563416
+      "sha256": "64a741f4806386597b9f9a5ca6238c309c8a7df6829dd95259e3ee188109f9d8",
+      "size": 102476
     },
     {
       "path": "animations/69-core-leg-raise-mat/poster.webp",
       "exerciseId": "leg-rise",
       "kind": "poster",
-      "sha256": "3db5eb5f198908d2b5b07a69d38734a0a867c5ee3da5f99a5a1d14c06e2da0a5",
-      "size": 15408
+      "sha256": "9b2dba39148d82d6cd744125ab383c50b587dd6453e49e6eff2f3a1227689cdc",
+      "size": 8348
     },
     {
       "path": "animations/69-core-leg-raise-mat/thumb.webp",
       "exerciseId": "leg-rise",
       "kind": "thumb",
-      "sha256": "18f58374edf08656015c0e585f0753753b7ac554495378b401d81b38a61bd464",
-      "size": 1470
+      "sha256": "923ecb43c39b3c103d0fd8347b37e625bea44409b331aee3120e9400d8b16d2b",
+      "size": 1898
     },
     {
       "path": "animations/70-core-plank-mat/animation.webp",
       "exerciseId": "plank_recorder",
       "kind": "animation",
-      "sha256": "89cd8df9f8d65cc93edc45046a525ee56a4c96d8b6fe25f9cdb5f0ac820ca9a4",
-      "size": 385710
+      "sha256": "d58ee3f7b69018d4f8e960db3cf71d39d2ba8406a61f3d88f09d3e8d4695ae88",
+      "size": 91182
     },
     {
       "path": "animations/70-core-plank-mat/poster.webp",
       "exerciseId": "plank_recorder",
       "kind": "poster",
-      "sha256": "b0bdf16aa641afca3e123da0a4106b4f7c98bdbf0b29554d6798068530737f97",
-      "size": 10974
+      "sha256": "975c3c63538543109a2a11f159605ad4979aa0367e4c78b838b5ad40a048e481",
+      "size": 8330
     },
     {
       "path": "animations/70-core-plank-mat/thumb.webp",
       "exerciseId": "plank_recorder",
       "kind": "thumb",
-      "sha256": "41c9f9cf8bd89cf3c59154b08639a6d922768c8f9651493b8a1e30ae3cb55bc9",
-      "size": 1126
+      "sha256": "37aba7d63920b3007d69c0a95f66cd654a90a621b60bf2a076847d10e51eb931",
+      "size": 1690
     },
     {
       "path": "animations/71-core-cable-crunch-high-cable/animation.webp",
       "exerciseId": "Cable-Kneeling-Crunch_Waist_small",
       "kind": "animation",
-      "sha256": "299b033d3a01a4d7378d097247cb4ec20bbe181fd63e56d43a779b94b32e19d5",
-      "size": 830984
+      "sha256": "b7ec0f7122dce04e3c3f9f12504456690c8e0bb2629a75ced290cd734f8ff180",
+      "size": 118940
     },
     {
       "path": "animations/71-core-cable-crunch-high-cable/poster.webp",
       "exerciseId": "Cable-Kneeling-Crunch_Waist_small",
       "kind": "poster",
-      "sha256": "54e41b6a7fb6131183b1ef9327979b667e185c172872138913484cbce70288e8",
-      "size": 17946
+      "sha256": "a08e7b6e08242159c21ba3d926400ec273ab5c8ad74c8d476e7380481e2b4f55",
+      "size": 9754
     },
     {
       "path": "animations/71-core-cable-crunch-high-cable/thumb.webp",
       "exerciseId": "Cable-Kneeling-Crunch_Waist_small",
       "kind": "thumb",
-      "sha256": "afee3911fa4d441a7b2c8a8fd76f106d0b6c027c518d77a0a70ed66dd7c85b19",
-      "size": 2020
+      "sha256": "05dec9ce228b8ebca18f62da46d335086809f8123ef9271a56bba6afbe9d2fb8",
+      "size": 2396
     },
     {
       "path": "animations/72-core-hanging-raise-pullup-bar/animation.webp",
       "exerciseId": "04741201-Hanging-Straight-Leg-Hip-Raise_Waist",
       "kind": "animation",
-      "sha256": "20a4ef049152407947502a53b3b8a35ca792dccfa51c1828b097dd072dbc704b",
-      "size": 564266
+      "sha256": "4c9c3f7a92169f7a5fdd814c6ca8f3348c31a29be9b15c92d5e366042d749966",
+      "size": 92266
     },
     {
       "path": "animations/72-core-hanging-raise-pullup-bar/poster.webp",
       "exerciseId": "04741201-Hanging-Straight-Leg-Hip-Raise_Waist",
       "kind": "poster",
-      "sha256": "83450c0f828c1adcf6a9e0d028d8f8f1258fe4f4de9ceb22e6062636ffab542f",
-      "size": 17278
+      "sha256": "5e45e5b55883c4a890f2b8978517646f85b856b4d2f056cff54d25b459113b11",
+      "size": 9970
     },
     {
       "path": "animations/72-core-hanging-raise-pullup-bar/thumb.webp",
       "exerciseId": "04741201-Hanging-Straight-Leg-Hip-Raise_Waist",
       "kind": "thumb",
-      "sha256": "4cfc87c1d4e021c8d5a4d975394b475b7259756c5dc4fdb1d5abf6ef63f21657",
-      "size": 2138
+      "sha256": "5cb6c9cfb798a5e0cfd6634d7f819238ef1a945965be2949c4d0ca62fe4a867f",
+      "size": 2218
     },
     {
       "path": "animations/73-core-dead-bug-mat/animation.webp",
       "exerciseId": "02761201-Dead-Bug_Waist",
       "kind": "animation",
-      "sha256": "86f76667629a2dad9f114630f38b19e9f941db668e61ea309abbd8b06b32353d",
-      "size": 811750
+      "sha256": "d1d5fd59b538a74dea597b2fc2937909c3816afe3a364125b534edf1c5f3cc40",
+      "size": 78710
     },
     {
       "path": "animations/73-core-dead-bug-mat/poster.webp",
       "exerciseId": "02761201-Dead-Bug_Waist",
       "kind": "poster",
-      "sha256": "22b7905fed6713eb5763705f5d706800bcf84c759c555ee5519fa46e0f97610d",
-      "size": 16692
+      "sha256": "1df37a8cb4a14cb5eea8cd5d59a1580a681d525eaf4f7be6da8482a7bd2c648b",
+      "size": 5450
     },
     {
       "path": "animations/73-core-dead-bug-mat/thumb.webp",
       "exerciseId": "02761201-Dead-Bug_Waist",
       "kind": "thumb",
-      "sha256": "a311eecc9021d311e4e6d8789b3f1654a4b34f867c7b043cd11b2977ed4ce23c",
-      "size": 1622
+      "sha256": "2c1064c07587e07e867a52c95e32f9cb73f3a1939682433a448a3bca90329c3b",
+      "size": 2406
     },
     {
       "path": "animations/74-core-side-plank-mat/animation.webp",
       "exerciseId": "48111201",
       "kind": "animation",
-      "sha256": "75166f65444cd824c3bec12a28a620326b6524334dd3de7a2fa34c0e08523f33",
-      "size": 653698
+      "sha256": "96ad564762a2c788596458f699157dc802c0709d62f569dbb8ac53dffb9b0336",
+      "size": 75726
     },
     {
       "path": "animations/74-core-side-plank-mat/poster.webp",
       "exerciseId": "48111201",
       "kind": "poster",
-      "sha256": "9486bd04c322e15de6ccad237c8878758c6ac0e9b14db73798b65429e96b8406",
-      "size": 18960
+      "sha256": "e781b31f4028bd0bf9791c08258ee6a0880b3c19c9fe348012280446f1fe091a",
+      "size": 6148
     },
     {
       "path": "animations/74-core-side-plank-mat/thumb.webp",
       "exerciseId": "48111201",
       "kind": "thumb",
-      "sha256": "f429f5776d63b1f6a99db8e47de7cf85e609e7e97f5590e246c6846957a44433",
-      "size": 1888
+      "sha256": "0612c5b777ac73c920643a44d5abe702f4c9e38f46e3ce8b079e08d4e1656f44",
+      "size": 2338
     },
     {
       "path": "animations/75-cardio-run-treadmill/animation.webp",
       "exerciseId": "running",
       "kind": "animation",
-      "sha256": "e22707ce4e45ec28a56cec1f7fc2c98290a9adf723487d530f74ce560c066008",
-      "size": 985002
+      "sha256": "3d631f43d6adffb626e5fd12aada0b65a822b28a34af2c08f9fa1e550138e4a1",
+      "size": 163886
     },
     {
       "path": "animations/75-cardio-run-treadmill/poster.webp",
       "exerciseId": "running",
       "kind": "poster",
-      "sha256": "bb79d9fb33f4d2de5b45115ae8c6f5f67f043374a52b7a9d5708802537898c63",
-      "size": 21936
+      "sha256": "1110cc19c53747e8b59ea2a3f8572e1184973c1667228accac7e86d21566837d",
+      "size": 10294
     },
     {
       "path": "animations/75-cardio-run-treadmill/thumb.webp",
       "exerciseId": "running",
       "kind": "thumb",
-      "sha256": "ae0595511b9592152acf8f4ae1f372666bbfe85309ff0655b3e0446fcec59ba7",
-      "size": 2624
+      "sha256": "369fd34cab0a3b605dfe8a7f544c3ae56b9f0f4b422d8e04dcf5d8cfcce2d3e6",
+      "size": 2748
     },
     {
       "path": "animations/76-cardio-cycle-bike/animation.webp",
       "exerciseId": "bike",
       "kind": "animation",
-      "sha256": "e722370c661e4c9727d6541d621bd48025c7ab9b48d55a329856ffa7573eac95",
-      "size": 751150
+      "sha256": "a89f4134aba6fa78676d29ce18da83f3273e13c2e1b647e6805937cc168e54b6",
+      "size": 87698
     },
     {
       "path": "animations/76-cardio-cycle-bike/poster.webp",
       "exerciseId": "bike",
       "kind": "poster",
-      "sha256": "672a1c3ecd204bf12a2ab459caed496d41e718a611072b464fd8b7ab5de32560",
-      "size": 17072
+      "sha256": "1d6256ea76c4991d1dbf3886af8f843e428fd1281e71b537bbe0bf490f1647ae",
+      "size": 9732
     },
     {
       "path": "animations/76-cardio-cycle-bike/thumb.webp",
       "exerciseId": "bike",
       "kind": "thumb",
-      "sha256": "a7219ffa11af5271364316d21d51f008237a061e570eaf3992b9c02caa41d668",
-      "size": 1984
+      "sha256": "d3a85b8a69253729213b6536bd9505863ee9fd21bc8503b1991e9eee0d71251e",
+      "size": 2410
     },
     {
       "path": "animations/77-cardio-row-rower/animation.webp",
       "exerciseId": "22621301-Rowing-machine",
       "kind": "animation",
-      "sha256": "55e6b5624f14e715f21327d6d0e64e1467e89e33e08f1b3e816d4f69665a6462",
-      "size": 1006310
+      "sha256": "d272bcf0ae87df66395b29c84bfbe0d92fea069676e7f225b089843b1c21994c",
+      "size": 124144
     },
     {
       "path": "animations/77-cardio-row-rower/poster.webp",
       "exerciseId": "22621301-Rowing-machine",
       "kind": "poster",
-      "sha256": "279d7590763668d74bdeb8c5bbe836fd93bb69716d1d27d5efcc09987158ae90",
-      "size": 19024
+      "sha256": "a9cd3fc205ea8e103ac9d7b581573ec7ec7a40ecabbd7536eba826aca6d8e4a6",
+      "size": 10386
     },
     {
       "path": "animations/77-cardio-row-rower/thumb.webp",
       "exerciseId": "22621301-Rowing-machine",
       "kind": "thumb",
-      "sha256": "917b2e9e7628cc171b042d61ee96494a69799bf27a9ad886b5a10b3d5d7f1f21",
-      "size": 2196
+      "sha256": "0930c290065b9b34c8697b1a7c66843dbc6e76af276cb6c993f5caf2fe5c8ef8",
+      "size": 2322
     },
     {
       "path": "animations/78-cardio-elliptical-elliptical/animation.webp",
       "exerciseId": "21411301-Walk-Elliptical-Cross-Trainer_Cardio_180",
       "kind": "animation",
-      "sha256": "6c551496a314d2066b91a0ec192bc9e4e2f5d5f0598259b8e65c88860bb64553",
-      "size": 1162218
+      "sha256": "45aadbc15baf8a8cf61a182fbc831a7502c4bc32db89a8136ba4da4ca849216d",
+      "size": 153350
     },
     {
       "path": "animations/78-cardio-elliptical-elliptical/poster.webp",
       "exerciseId": "21411301-Walk-Elliptical-Cross-Trainer_Cardio_180",
       "kind": "poster",
-      "sha256": "ab3db634504b409a4e3a045dc0764c27b48fa99fb3c7392ba26871a036af7cef",
-      "size": 20304
+      "sha256": "8da3a4c93d45c401a1a8a36e3d93cc6ecf8946313f46878ba106c31d110c3cd6",
+      "size": 12448
     },
     {
       "path": "animations/78-cardio-elliptical-elliptical/thumb.webp",
       "exerciseId": "21411301-Walk-Elliptical-Cross-Trainer_Cardio_180",
       "kind": "thumb",
-      "sha256": "775b8c1355baae1527be039f625b986835bcfc0c953576c355ba3918eff7a939",
-      "size": 2314
+      "sha256": "c4de9a3e208529d8d720aaf850a0020bf5f60b47138f9a05d99eee223753a4f3",
+      "size": 2984
     },
     {
       "path": "animations/79-cardio-stairs-stepmill/animation.webp",
       "exerciseId": "23111201-Walking-on-Stepmill_Cardio_time",
       "kind": "animation",
-      "sha256": "1f6fac3160e706e2ec2a30aaa5b44e0b63cef73146389f38e0eebb78287271bd",
-      "size": 1089988
+      "sha256": "985f7e592d0a885ea2056e41376e418057f171bd9da42c7c8d546ac246d00dff",
+      "size": 144684
     },
     {
       "path": "animations/79-cardio-stairs-stepmill/poster.webp",
       "exerciseId": "23111201-Walking-on-Stepmill_Cardio_time",
       "kind": "poster",
-      "sha256": "af006867e1b198d1283c4860e5dc237145e163704c0e63c0b2072acd409d3097",
-      "size": 19330
+      "sha256": "393278cf72cd87c2a37dacbf17f4682f6ec6b54505352c2a97a50fbbd7d2e6b4",
+      "size": 9440
     },
     {
       "path": "animations/79-cardio-stairs-stepmill/thumb.webp",
       "exerciseId": "23111201-Walking-on-Stepmill_Cardio_time",
       "kind": "thumb",
-      "sha256": "50c10cdfc91ca44d45f6f8025715f513f0a9d51e6fae0b8bdc2ea98aab0f57ad",
-      "size": 2480
+      "sha256": "80d7ad6cb29d159bac188cc2b59f783f4d732b1441f2ba7103b54726bba253bd",
+      "size": 3208
     },
     {
       "path": "animations/80-cardio-incline-walk-treadmill/animation.webp",
       "exerciseId": "36661201221",
       "kind": "animation",
-      "sha256": "e90c8e25e6d9e873d6df784d8ac6455dd89132a1bc2a1501baaba24b4e703ba0",
-      "size": 887256
+      "sha256": "ac34c82d51efff59740902b1d5f97376d93d233dc345263891affe5e6a3d6136",
+      "size": 108970
     },
     {
       "path": "animations/80-cardio-incline-walk-treadmill/poster.webp",
       "exerciseId": "36661201221",
       "kind": "poster",
-      "sha256": "e9425ae59cc422b0a11f6c89e7971a4773ebe19c6424df1160b30057431a2dc9",
-      "size": 20872
+      "sha256": "e7c78a9c98d26472d64dd32a936397583252415b7413fbd3965c0c1009a8b052",
+      "size": 8544
     },
     {
       "path": "animations/80-cardio-incline-walk-treadmill/thumb.webp",
       "exerciseId": "36661201221",
       "kind": "thumb",
-      "sha256": "cbce2fc222c6703a72a51445e6441a5b7fde3633a783556653990831bd4fcbb9",
+      "sha256": "ee7276e7cdab29f39b1b5914d3ce348872c27b15640bdd6ca3e14343e84268d0",
+      "size": 2358
+    },
+    {
+      "path": "animations/81-owngym/animation.webp",
+      "exerciseId": "decline-bar-benchpress",
+      "kind": "animation",
+      "sha256": "f9797445373ecb34bd1e99487a72ad0fec31dbf522022b8f8609d99dd975104d",
+      "size": 118750
+    },
+    {
+      "path": "animations/81-owngym/poster.webp",
+      "exerciseId": "decline-bar-benchpress",
+      "kind": "poster",
+      "sha256": "b9b98269095c906a209b056230fbc3ab076fa0f68da90e56ba28a999d719be54",
+      "size": 13722
+    },
+    {
+      "path": "animations/81-owngym/thumb.webp",
+      "exerciseId": "decline-bar-benchpress",
+      "kind": "thumb",
+      "sha256": "c62f346ec59a0ee48e501aa0189ffe82285513329e816eaed09e99e66af21dd2",
+      "size": 2306
+    },
+    {
+      "path": "animations/82-owngym/animation.webp",
+      "exerciseId": "03191201-Dumbbell-Incline-Fly_Chest_small",
+      "kind": "animation",
+      "sha256": "05e1f0224900a10afbceaf32336652878193dacc3fe569e4b56dfa69e4fadde4",
+      "size": 115316
+    },
+    {
+      "path": "animations/82-owngym/poster.webp",
+      "exerciseId": "03191201-Dumbbell-Incline-Fly_Chest_small",
+      "kind": "poster",
+      "sha256": "7456a7e3b31867b059d4b539b01a7d95ee0fff8512a87fd6373e649bb340112b",
+      "size": 10168
+    },
+    {
+      "path": "animations/82-owngym/thumb.webp",
+      "exerciseId": "03191201-Dumbbell-Incline-Fly_Chest_small",
+      "kind": "thumb",
+      "sha256": "0f2d785f86145b48cd66ee759ea515abc717b29123e6da7982400db966e5aa8b",
+      "size": 2148
+    },
+    {
+      "path": "animations/83-owngym/animation.webp",
+      "exerciseId": "07571201-Smith-Incline-Bench-Press_Chest_small",
+      "kind": "animation",
+      "sha256": "a11160135523c9c37310490192d68deb0924f24d1cb28912ce5fcae0dad91903",
+      "size": 188142
+    },
+    {
+      "path": "animations/83-owngym/poster.webp",
+      "exerciseId": "07571201-Smith-Incline-Bench-Press_Chest_small",
+      "kind": "poster",
+      "sha256": "cab0121f97c4f5e45f66dc276efe0219aea5329f78c135003d6419965f823694",
+      "size": 15860
+    },
+    {
+      "path": "animations/83-owngym/thumb.webp",
+      "exerciseId": "07571201-Smith-Incline-Bench-Press_Chest_small",
+      "kind": "thumb",
+      "sha256": "7665ae0a6a2e2038aeb28c15a0c3ef1a003b101d7b5773042a2d2a02cb80aed8",
+      "size": 3328
+    },
+    {
+      "path": "animations/84-owngym/animation.webp",
+      "exerciseId": "bench_pullover",
+      "kind": "animation",
+      "sha256": "57a48f1771ca1b7143eeadfddebecab4f006f8c91d149e1f0cc701a801b6ad83",
+      "size": 135116
+    },
+    {
+      "path": "animations/84-owngym/poster.webp",
+      "exerciseId": "bench_pullover",
+      "kind": "poster",
+      "sha256": "92e949232d776cc7910115899039ddc9d1ca5460d7a72913bf578e9d2c9e3665",
+      "size": 11716
+    },
+    {
+      "path": "animations/84-owngym/thumb.webp",
+      "exerciseId": "bench_pullover",
+      "kind": "thumb",
+      "sha256": "e1610eee5872173c5c762505d8bf7b1b31a8416f1e3766de2676bb9902e6aa2c",
+      "size": 2432
+    },
+    {
+      "path": "animations/85-owngym/animation.webp",
+      "exerciseId": "Cable-Bench-Press_Chest_small",
+      "kind": "animation",
+      "sha256": "fcb3f7548079df87544c9793bb2a1e9d9b42eb7c85acb17d1bcdf070fda0290c",
+      "size": 143750
+    },
+    {
+      "path": "animations/85-owngym/poster.webp",
+      "exerciseId": "Cable-Bench-Press_Chest_small",
+      "kind": "poster",
+      "sha256": "d50d1925fffc7c2839dbbe9ce40819b2980916a8b8d8d28607c7ee0d99e7fbdb",
+      "size": 14778
+    },
+    {
+      "path": "animations/85-owngym/thumb.webp",
+      "exerciseId": "Cable-Bench-Press_Chest_small",
+      "kind": "thumb",
+      "sha256": "8f1fedff66a68a40da2f069c677be323f7cc1412b127a3be7b33055109fa30ad",
+      "size": 3026
+    },
+    {
+      "path": "animations/86-owngym/animation.webp",
+      "exerciseId": "02141201-Cable-Seated-One-Arm-Alternate-Row_Back_small.mp4",
+      "kind": "animation",
+      "sha256": "c314ee39fcc8d77f6cfd74601e9c6af336c5e03fda8543bf8aaedda6903501f7",
+      "size": 153114
+    },
+    {
+      "path": "animations/86-owngym/poster.webp",
+      "exerciseId": "02141201-Cable-Seated-One-Arm-Alternate-Row_Back_small.mp4",
+      "kind": "poster",
+      "sha256": "6b91348313b607e804988cf7afd67fc085233290e6cc408260e3430be73af01c",
+      "size": 17304
+    },
+    {
+      "path": "animations/86-owngym/thumb.webp",
+      "exerciseId": "02141201-Cable-Seated-One-Arm-Alternate-Row_Back_small.mp4",
+      "kind": "thumb",
+      "sha256": "184f10cb4581136d93f848a0d5b4f34d134b02310ebe08131244d0bb7ff42910",
+      "size": 3256
+    },
+    {
+      "path": "animations/87-owngym/animation.webp",
+      "exerciseId": "incline-dumbbell-row",
+      "kind": "animation",
+      "sha256": "7ad4596b1cede0ac3b49d3bd2002e72d26f9d6e1789ec3b89a7b39914235383e",
+      "size": 108450
+    },
+    {
+      "path": "animations/87-owngym/poster.webp",
+      "exerciseId": "incline-dumbbell-row",
+      "kind": "poster",
+      "sha256": "6728f9fca69ff0510d0849ac9d772ecf79f0ad1c1d26a151bc7d79745fa534be",
+      "size": 12234
+    },
+    {
+      "path": "animations/87-owngym/thumb.webp",
+      "exerciseId": "incline-dumbbell-row",
+      "kind": "thumb",
+      "sha256": "cfab27eca2b3899c4d0cacbda74e826615aebf59689f9cdebb495f308f80929c",
+      "size": 2554
+    },
+    {
+      "path": "animations/88-owngym/animation.webp",
+      "exerciseId": "30171201-Barbell-Pendlay-Row_Back",
+      "kind": "animation",
+      "sha256": "926c7b04cd516157f2421661304b540af6b5f3e40b475c5827580be3181b43a2",
+      "size": 110514
+    },
+    {
+      "path": "animations/88-owngym/poster.webp",
+      "exerciseId": "30171201-Barbell-Pendlay-Row_Back",
+      "kind": "poster",
+      "sha256": "a7ba1f3a2525ab9cd5d4bb09bd5511b7c0bfd9e449a14b9a93f73340193f5283",
+      "size": 11922
+    },
+    {
+      "path": "animations/88-owngym/thumb.webp",
+      "exerciseId": "30171201-Barbell-Pendlay-Row_Back",
+      "kind": "thumb",
+      "sha256": "d14dc229b7902712cc85232cab39eab8299d1d59b2f6fdc5be2fccec2cd5dcc5",
+      "size": 2664
+    },
+    {
+      "path": "animations/89-owngym/animation.webp",
+      "exerciseId": "18651201",
+      "kind": "animation",
+      "sha256": "4a687be61f0053480af6b2076916a067748bbc82a4b3f6203d9c23b60bd7bfd8",
+      "size": 105102
+    },
+    {
+      "path": "animations/89-owngym/poster.webp",
+      "exerciseId": "18651201",
+      "kind": "poster",
+      "sha256": "d7cdf3cacb9f246b58cb508941298f31de471cad7777348df256503ce18c28b2",
+      "size": 8684
+    },
+    {
+      "path": "animations/89-owngym/thumb.webp",
+      "exerciseId": "18651201",
+      "kind": "thumb",
+      "sha256": "b1e30fb575aa5436554c8e4d1cb1dd389593ae2ee8d4e853712e596454a5611f",
+      "size": 2216
+    },
+    {
+      "path": "animations/90-owngym/animation.webp",
+      "exerciseId": "08771201-45-degree-hyperextension-arms-in-front-of-chest_Back_small.mp4",
+      "kind": "animation",
+      "sha256": "8c2836a3308ec323ab2589c994cf5b20be3f3cf39fe0d2295ddfdfb614cec0ee",
+      "size": 124760
+    },
+    {
+      "path": "animations/90-owngym/poster.webp",
+      "exerciseId": "08771201-45-degree-hyperextension-arms-in-front-of-chest_Back_small.mp4",
+      "kind": "poster",
+      "sha256": "edeed5c6953fd28bdef5dca2748db5a42c34cad8765701ba77e3c071aea12a11",
+      "size": 10990
+    },
+    {
+      "path": "animations/90-owngym/thumb.webp",
+      "exerciseId": "08771201-45-degree-hyperextension-arms-in-front-of-chest_Back_small.mp4",
+      "kind": "thumb",
+      "sha256": "cb6e0e70390f54345ab132c4cec9c9d862575c9108ac5968bb7cf0bfa5c5a2f6",
+      "size": 1942
+    },
+    {
+      "path": "animations/91-owngym/animation.webp",
+      "exerciseId": "07681301-Smith-Single-Leg-Split-Squat_thighs_180.gif",
+      "kind": "animation",
+      "sha256": "9c2185af4723192e0855a393d3ce6ccd343938105360f85e0a799aad1db27cb7",
+      "size": 148482
+    },
+    {
+      "path": "animations/91-owngym/poster.webp",
+      "exerciseId": "07681301-Smith-Single-Leg-Split-Squat_thighs_180.gif",
+      "kind": "poster",
+      "sha256": "14d78ce6d7691e891d366fb7aa0b088368f9b6625e78e73250430b22dd52845e",
+      "size": 12168
+    },
+    {
+      "path": "animations/91-owngym/thumb.webp",
+      "exerciseId": "07681301-Smith-Single-Leg-Split-Squat_thighs_180.gif",
+      "kind": "thumb",
+      "sha256": "07f6ecdc07ace06f703a2cd0bc84fa3497469c70bd10b18841ffab26a2bb9eea",
+      "size": 3102
+    },
+    {
+      "path": "animations/92-owngym/animation.webp",
+      "exerciseId": "barbell-reverse-lunge",
+      "kind": "animation",
+      "sha256": "682bb0dbea6a8fce3cc03e005b9ecaf6e2d6c8af2fab36c81cf8437d422707b4",
+      "size": 117806
+    },
+    {
+      "path": "animations/92-owngym/poster.webp",
+      "exerciseId": "barbell-reverse-lunge",
+      "kind": "poster",
+      "sha256": "3981db4bf60b7cd359f9448e161579bec0ee2cafeeea72b5ca069fed49a2f7bd",
+      "size": 7384
+    },
+    {
+      "path": "animations/92-owngym/thumb.webp",
+      "exerciseId": "barbell-reverse-lunge",
+      "kind": "thumb",
+      "sha256": "9bb9dfd0a05dcf997df58180b0bfb298c3dc5d8e74670e63e80fcb4cda1f9da8",
+      "size": 2612
+    },
+    {
+      "path": "animations/93-owngym/animation.webp",
+      "exerciseId": "dumbelllanges",
+      "kind": "animation",
+      "sha256": "3dea927ca2c63427645970e7de24c23ee4a1dafc3c532e37c94cb7c80cabbfc0",
+      "size": 86826
+    },
+    {
+      "path": "animations/93-owngym/poster.webp",
+      "exerciseId": "dumbelllanges",
+      "kind": "poster",
+      "sha256": "09c138741871cb6b9a59bccb8837af9bdc92f93a3f3b1766820c60cdd2c2cf1f",
+      "size": 7230
+    },
+    {
+      "path": "animations/93-owngym/thumb.webp",
+      "exerciseId": "dumbelllanges",
+      "kind": "thumb",
+      "sha256": "716d1f5926ae114369a3d4afab4e1a1684cba2a319e721e8e0e042d44d446bc2",
+      "size": 1892
+    },
+    {
+      "path": "animations/94-owngym/animation.webp",
+      "exerciseId": "landmine-squat",
+      "kind": "animation",
+      "sha256": "666b9c281d88867a6a2fe1fee7b44f1de5c461a18bc343218f58eb3b17d98d8c",
+      "size": 94048
+    },
+    {
+      "path": "animations/94-owngym/poster.webp",
+      "exerciseId": "landmine-squat",
+      "kind": "poster",
+      "sha256": "4f885f7bc95f82c0af3da714fc4c3e55df60d935adc5770e737a839aa696fb3e",
+      "size": 8544
+    },
+    {
+      "path": "animations/94-owngym/thumb.webp",
+      "exerciseId": "landmine-squat",
+      "kind": "thumb",
+      "sha256": "94a35629651383e3770400968c052165935335d2029018ced263310a8b23231a",
+      "size": 2124
+    },
+    {
+      "path": "animations/95-owngym/animation.webp",
+      "exerciseId": "dumbbell-romanian-deadlift",
+      "kind": "animation",
+      "sha256": "cfe3fb0fe9f891a81fc2bc8483dbceebd6bfcc461fe14afb9c1531664d6281cd",
+      "size": 84960
+    },
+    {
+      "path": "animations/95-owngym/poster.webp",
+      "exerciseId": "dumbbell-romanian-deadlift",
+      "kind": "poster",
+      "sha256": "23eac2a5713f83c1c4aa3306b859213f668a6fe6cb31acf136754ab0cc976afb",
+      "size": 9162
+    },
+    {
+      "path": "animations/95-owngym/thumb.webp",
+      "exerciseId": "dumbbell-romanian-deadlift",
+      "kind": "thumb",
+      "sha256": "ac8fe6a7e44fddd1d86f2de3c04aa3fb07456292a4d7ea02ea3c05e182051308",
+      "size": 2230
+    },
+    {
+      "path": "animations/96-owngym/animation.webp",
+      "exerciseId": "26351201-Dumbbell-Single-Leg-Deadlift-female_Hips",
+      "kind": "animation",
+      "sha256": "2ba9d0de72c602d549e182a8746e167ecbbd4cfb7d73eeb95ed570410cb1c49f",
+      "size": 68320
+    },
+    {
+      "path": "animations/96-owngym/poster.webp",
+      "exerciseId": "26351201-Dumbbell-Single-Leg-Deadlift-female_Hips",
+      "kind": "poster",
+      "sha256": "4b4ee15219de8995d9f2660105dcf10310ba91cd3948c63e1b7646b322c6108e",
+      "size": 7098
+    },
+    {
+      "path": "animations/96-owngym/thumb.webp",
+      "exerciseId": "26351201-Dumbbell-Single-Leg-Deadlift-female_Hips",
+      "kind": "thumb",
+      "sha256": "8f814c1c0c9b7135bc2cf43a5a941a1f95621eb592eea7d873e431bd554a6687",
+      "size": 1540
+    },
+    {
+      "path": "animations/97-owngym/animation.webp",
+      "exerciseId": "Sled-45-Calf-Press_Calves",
+      "kind": "animation",
+      "sha256": "9a3842c4810349fbc31ed0ea8122a78130caf10e11e7f77317df05bcdf9856c9",
+      "size": 107914
+    },
+    {
+      "path": "animations/97-owngym/poster.webp",
+      "exerciseId": "Sled-45-Calf-Press_Calves",
+      "kind": "poster",
+      "sha256": "1d03039fd5770fdbbcf82155e0ec90ae5477886a57419021bb894305a5e7539a",
+      "size": 11068
+    },
+    {
+      "path": "animations/97-owngym/thumb.webp",
+      "exerciseId": "Sled-45-Calf-Press_Calves",
+      "kind": "thumb",
+      "sha256": "99d3608ca57ce12c47654de42dbc7a1e48c89a1f4d0ff2a576b2800d52ce3e1b",
+      "size": 2966
+    },
+    {
+      "path": "animations/98-owngym/animation.webp",
+      "exerciseId": "Lever-Standing-Rear-Kick_Hips_small",
+      "kind": "animation",
+      "sha256": "fc3ed0230d132ede0174ab27f166b06ea308d9859282bf791efb19b68859c846",
+      "size": 142612
+    },
+    {
+      "path": "animations/98-owngym/poster.webp",
+      "exerciseId": "Lever-Standing-Rear-Kick_Hips_small",
+      "kind": "poster",
+      "sha256": "a18c58cc41802484b625d9a4a1b4e451704e5e2e7a2fa184a7652900e6d6a4d5",
+      "size": 11236
+    },
+    {
+      "path": "animations/98-owngym/thumb.webp",
+      "exerciseId": "Lever-Standing-Rear-Kick_Hips_small",
+      "kind": "thumb",
+      "sha256": "f5388dd73663fb682c4ee05b3e4ec2e45ee9d5e3d35b95570ebd55388fdc0537",
+      "size": 3168
+    },
+    {
+      "path": "animations/99-owngym/animation.webp",
+      "exerciseId": "08791201",
+      "kind": "animation",
+      "sha256": "289d1d4c3d810950101f3c25a89548bba48836f6c6d29ca94314abc86a0e498c",
+      "size": 120894
+    },
+    {
+      "path": "animations/99-owngym/poster.webp",
+      "exerciseId": "08791201",
+      "kind": "poster",
+      "sha256": "9fc1114c61443188a4aeb3970d81e36442f161cce27eafab3cb36b7faa551b03",
+      "size": 13394
+    },
+    {
+      "path": "animations/99-owngym/thumb.webp",
+      "exerciseId": "08791201",
+      "kind": "thumb",
+      "sha256": "7465e431aca165e847afdc899b5259db3f7dabbb869aae09d2369e2d160ba3ad",
+      "size": 2990
+    },
+    {
+      "path": "animations/100-owngym/animation.webp",
+      "exerciseId": "12061201-Cable-pull-through_hips_small",
+      "kind": "animation",
+      "sha256": "08c101dbb82afbe43562f74ba669fa1d4db620b13761de757f83c605553e4ca4",
+      "size": 131558
+    },
+    {
+      "path": "animations/100-owngym/poster.webp",
+      "exerciseId": "12061201-Cable-pull-through_hips_small",
+      "kind": "poster",
+      "sha256": "d2c3744ac89d32bbb4c789930ef38686a2cd6d95f04bff20dfb0a88142a81408",
+      "size": 10898
+    },
+    {
+      "path": "animations/100-owngym/thumb.webp",
+      "exerciseId": "12061201-Cable-pull-through_hips_small",
+      "kind": "thumb",
+      "sha256": "0b91e8450cc82e94bce481734bcf051f22fadd861427ef970d3a9ef7828a5f32",
+      "size": 2468
+    },
+    {
+      "path": "animations/101-owngym/animation.webp",
+      "exerciseId": "36801201.mp4",
+      "kind": "animation",
+      "sha256": "0c92ecf3684e2bfda651fcf3bf2fe687d606d449342c0e10c320c13a006adfac",
+      "size": 62014
+    },
+    {
+      "path": "animations/101-owngym/poster.webp",
+      "exerciseId": "36801201.mp4",
+      "kind": "poster",
+      "sha256": "380f229f9fe8429238a8ad7357bea317dd5dfe1fef427bc24402ce13f81f192b",
+      "size": 9640
+    },
+    {
+      "path": "animations/101-owngym/thumb.webp",
+      "exerciseId": "36801201.mp4",
+      "kind": "thumb",
+      "sha256": "3367c99e99a0aaaa26c88c4267bc7a3e956e1a77870fc289d5e032fe740dd673",
+      "size": 2120
+    },
+    {
+      "path": "animations/102-owngym/animation.webp",
+      "exerciseId": "cable_lader_row",
+      "kind": "animation",
+      "sha256": "b3412583bc5ab4fd1a9a4c59d7570b38afe2ace6f4a6ed46c8da271c46d5edb9",
+      "size": 140836
+    },
+    {
+      "path": "animations/102-owngym/poster.webp",
+      "exerciseId": "cable_lader_row",
+      "kind": "poster",
+      "sha256": "3f267df08128aa0b8f39dcaf402943d01197bc1c85745896b7b54f06d64dfbd4",
+      "size": 14442
+    },
+    {
+      "path": "animations/102-owngym/thumb.webp",
+      "exerciseId": "cable_lader_row",
+      "kind": "thumb",
+      "sha256": "29fe810e779111b1fa16f874544a16d2ff93f581f037e614473c1c30d82ea33b",
+      "size": 3798
+    },
+    {
+      "path": "animations/103-owngym/animation.webp",
+      "exerciseId": "05841201-Lever-Lateral-Raise_shoulder_small",
+      "kind": "animation",
+      "sha256": "8d05515cdb356de2c71ee16d94cf68e7a03f3295e0b2dcf6be3813ff1075b11a",
+      "size": 142834
+    },
+    {
+      "path": "animations/103-owngym/poster.webp",
+      "exerciseId": "05841201-Lever-Lateral-Raise_shoulder_small",
+      "kind": "poster",
+      "sha256": "91f7f2b301d7fa8d8e156a58d1b9e6111ee04d4bebd00356e71c24c0959b72f3",
+      "size": 14890
+    },
+    {
+      "path": "animations/103-owngym/thumb.webp",
+      "exerciseId": "05841201-Lever-Lateral-Raise_shoulder_small",
+      "kind": "thumb",
+      "sha256": "ef987ee5e827f091a48b7b95f0d72477ce1f6aeb8fd0369db8bd23101d5829b3",
+      "size": 3234
+    },
+    {
+      "path": "animations/104-owngym/animation.webp",
+      "exerciseId": "f_s_f318",
+      "kind": "animation",
+      "sha256": "3d707d0dd21a0118e870bf12b0d4d19b9b99fa563d5ef51c48da0b6774f46b4a",
+      "size": 114924
+    },
+    {
+      "path": "animations/104-owngym/poster.webp",
+      "exerciseId": "f_s_f318",
+      "kind": "poster",
+      "sha256": "9832690134efc66f928e166de4658a5084302af04761e0aa599391267c8ac4ac",
+      "size": 11820
+    },
+    {
+      "path": "animations/104-owngym/thumb.webp",
+      "exerciseId": "f_s_f318",
+      "kind": "thumb",
+      "sha256": "69101ece871b08270b33146ee1c6b291093ae85358f92cacea1a97264b1aaf0e",
+      "size": 2764
+    },
+    {
+      "path": "animations/105-owngym/animation.webp",
+      "exerciseId": "04061301-Dumbbell-Shrug_Back-FIX_180.gif",
+      "kind": "animation",
+      "sha256": "14b24cd06912f01841ba3d26d6a78802a2de05e3afdb7f049ebf799e558ffa11",
+      "size": 92840
+    },
+    {
+      "path": "animations/105-owngym/poster.webp",
+      "exerciseId": "04061301-Dumbbell-Shrug_Back-FIX_180.gif",
+      "kind": "poster",
+      "sha256": "9ff3a597f3c6733011ff9e7df3cd0c53ee085ddd5c332040c2caa4392347869f",
+      "size": 7662
+    },
+    {
+      "path": "animations/105-owngym/thumb.webp",
+      "exerciseId": "04061301-Dumbbell-Shrug_Back-FIX_180.gif",
+      "kind": "thumb",
+      "sha256": "f00597359ac22ad64aae9da0cbabecde80738111bafccd658d3f866733234b93",
+      "size": 1862
+    },
+    {
+      "path": "animations/106-owngym/animation.webp",
+      "exerciseId": "dumbbell-sumo-squat",
+      "kind": "animation",
+      "sha256": "7095d19e8b290a7f977beddec033eddca1519d2dc9c528cc73b30b193dc03e02",
+      "size": 98044
+    },
+    {
+      "path": "animations/106-owngym/poster.webp",
+      "exerciseId": "dumbbell-sumo-squat",
+      "kind": "poster",
+      "sha256": "0acd34944167dfdb0102f083647b9b5e6e01d0faeceee02e0bf6d25545072a93",
+      "size": 8070
+    },
+    {
+      "path": "animations/106-owngym/thumb.webp",
+      "exerciseId": "dumbbell-sumo-squat",
+      "kind": "thumb",
+      "sha256": "14762d5779dc9365615624f06940db6f575f29be1b91b61b102ff0dbea29db6d",
+      "size": 2062
+    },
+    {
+      "path": "animations/107-owngym/animation.webp",
+      "exerciseId": "dumbbell-preacher-curl",
+      "kind": "animation",
+      "sha256": "fa4a61725c98afa5a4556f2f09eea2db3d605033d7d68dbedd9769715e400905",
+      "size": 123366
+    },
+    {
+      "path": "animations/107-owngym/poster.webp",
+      "exerciseId": "dumbbell-preacher-curl",
+      "kind": "poster",
+      "sha256": "bfc143a18e1f84e59dd28a5069b7499804532cc13240eaa2d8053b5817de56ff",
+      "size": 13088
+    },
+    {
+      "path": "animations/107-owngym/thumb.webp",
+      "exerciseId": "dumbbell-preacher-curl",
+      "kind": "thumb",
+      "sha256": "7f657f9b950589109eee73f843a762f7cb68fe061ad170a3fbd73b7b05d23c81",
+      "size": 3116
+    },
+    {
+      "path": "animations/108-owngym/animation.webp",
+      "exerciseId": "consontrade_curl",
+      "kind": "animation",
+      "sha256": "1d6230cc433d70d23ca7295e7f1c37f7b9e9b493a1235143e99c520c4cc2cb68",
+      "size": 129488
+    },
+    {
+      "path": "animations/108-owngym/poster.webp",
+      "exerciseId": "consontrade_curl",
+      "kind": "poster",
+      "sha256": "a21d5d8c50a295a3823110f99902c79af6890e4620fb766c189f508b37719dbf",
+      "size": 11166
+    },
+    {
+      "path": "animations/108-owngym/thumb.webp",
+      "exerciseId": "consontrade_curl",
+      "kind": "thumb",
+      "sha256": "e311cab9c8bd881015455ae31d092228af440e171eb1f6659a3ae12016f6143b",
+      "size": 2702
+    },
+    {
+      "path": "animations/109-owngym/animation.webp",
+      "exerciseId": "zottman-curl",
+      "kind": "animation",
+      "sha256": "c55aaa6ba61b7d1369a8c2c3afbbc9393dc303972855a87a2181f3db7d7a7f67",
+      "size": 92786
+    },
+    {
+      "path": "animations/109-owngym/poster.webp",
+      "exerciseId": "zottman-curl",
+      "kind": "poster",
+      "sha256": "e083b423297d90f5d861f982e68afd8e1e202874c8434eb9847bfb4c57ddfa9e",
+      "size": 8118
+    },
+    {
+      "path": "animations/109-owngym/thumb.webp",
+      "exerciseId": "zottman-curl",
+      "kind": "thumb",
+      "sha256": "adff5cc1c7b967cc946c53808ff5044b0132aacab9af23c79ce088b068a11999",
+      "size": 2002
+    },
+    {
+      "path": "animations/110-owngym/animation.webp",
+      "exerciseId": "machine_tricep_extendsion",
+      "kind": "animation",
+      "sha256": "c0af0420d35392c32556936373b6b363c0230881a504953d42b5e143fc0c732b",
+      "size": 121186
+    },
+    {
+      "path": "animations/110-owngym/poster.webp",
+      "exerciseId": "machine_tricep_extendsion",
+      "kind": "poster",
+      "sha256": "2fb1a43984ac6e5bbd6206f316b873fa8596a467f27166fa4883ec7d39a526a1",
+      "size": 9962
+    },
+    {
+      "path": "animations/110-owngym/thumb.webp",
+      "exerciseId": "machine_tricep_extendsion",
+      "kind": "thumb",
+      "sha256": "ba0fa30228e4ba59678824769e5523afc63b116bba7d524a4c9932aaf7c06e24",
       "size": 2568
+    },
+    {
+      "path": "animations/111-owngym/animation.webp",
+      "exerciseId": "kickback",
+      "kind": "animation",
+      "sha256": "284e90200ceb3b935af50aca123627614f24d5c12c7a98808d64a9e409b17422",
+      "size": 104826
+    },
+    {
+      "path": "animations/111-owngym/poster.webp",
+      "exerciseId": "kickback",
+      "kind": "poster",
+      "sha256": "dcbe3ca2ae892543d0e6e51788d6045ffe3638bfdaecf16ff2fc1967b67ce2f8",
+      "size": 11022
+    },
+    {
+      "path": "animations/111-owngym/thumb.webp",
+      "exerciseId": "kickback",
+      "kind": "thumb",
+      "sha256": "3e03c5c13b973ba36e7a107eae12fe92d4186c161686f651adb684e0bdacbb3a",
+      "size": 2572
+    },
+    {
+      "path": "animations/112-owngym/animation.webp",
+      "exerciseId": "one_arm_pull",
+      "kind": "animation",
+      "sha256": "d26352587a67e50273624e64c63c03a7e00f4df80f596e77bc230a3064eab5c2",
+      "size": 97396
+    },
+    {
+      "path": "animations/112-owngym/poster.webp",
+      "exerciseId": "one_arm_pull",
+      "kind": "poster",
+      "sha256": "b5ef3ec3d51bd0890c5bbd026814e67498e6356d364ab7cdbc9d692098874093",
+      "size": 7922
+    },
+    {
+      "path": "animations/112-owngym/thumb.webp",
+      "exerciseId": "one_arm_pull",
+      "kind": "thumb",
+      "sha256": "a13a104a0d6cb48f526137ad8364414963fb5efa652367f22af58fe37f4d2c06",
+      "size": 2944
+    },
+    {
+      "path": "animations/113-owngym/animation.webp",
+      "exerciseId": "cable-hammer-curl",
+      "kind": "animation",
+      "sha256": "513bff3eb30f188126bd60676fed484f541e7728dc1fc0d2c3e7bb07140f173f",
+      "size": 124170
+    },
+    {
+      "path": "animations/113-owngym/poster.webp",
+      "exerciseId": "cable-hammer-curl",
+      "kind": "poster",
+      "sha256": "33f33d7e912aee1000d956f6ed724eb28b5cfeb1559c3c6e4e6137166422670e",
+      "size": 9822
+    },
+    {
+      "path": "animations/113-owngym/thumb.webp",
+      "exerciseId": "cable-hammer-curl",
+      "kind": "thumb",
+      "sha256": "94441a91e24bb08183c96ffcb9fc7bf3c23c9a86fddaae56c657af64694f7248",
+      "size": 2380
+    },
+    {
+      "path": "animations/114-owngym/animation.webp",
+      "exerciseId": "landmine-press",
+      "kind": "animation",
+      "sha256": "e4fb7df0b73206a22239e63be40f14a8e59c0e8f35bf5d0503f4ffb2dfc04493",
+      "size": 98022
+    },
+    {
+      "path": "animations/114-owngym/poster.webp",
+      "exerciseId": "landmine-press",
+      "kind": "poster",
+      "sha256": "331ca8ae4642f4e75bede64286f34d9d5e5763514b37e9528fec2581cd472ea4",
+      "size": 8152
+    },
+    {
+      "path": "animations/114-owngym/thumb.webp",
+      "exerciseId": "landmine-press",
+      "kind": "thumb",
+      "sha256": "93a3e1aa571766835c8bafc60c6ef101581f2ead7e978ef8a5bdd9d030ba626b",
+      "size": 2186
+    },
+    {
+      "path": "animations/115-owngym/animation.webp",
+      "exerciseId": "seatd_barbell_showlderpress",
+      "kind": "animation",
+      "sha256": "97a3b3ee02bc244a163a51290540b630663579a409353dd8f3496d88430699f0",
+      "size": 105546
+    },
+    {
+      "path": "animations/115-owngym/poster.webp",
+      "exerciseId": "seatd_barbell_showlderpress",
+      "kind": "poster",
+      "sha256": "857429a5348f233ee64c93052e727ee00adf7ab9881075e5c2e612b8e2b0f6a8",
+      "size": 8696
+    },
+    {
+      "path": "animations/115-owngym/thumb.webp",
+      "exerciseId": "seatd_barbell_showlderpress",
+      "kind": "thumb",
+      "sha256": "450ec351f96f0382c1979f0ca8e7184db1fea3c7e96cff25e12de91b8ee9d0ad",
+      "size": 2296
+    },
+    {
+      "path": "animations/116-owngym/animation.webp",
+      "exerciseId": "weighted-crunch",
+      "kind": "animation",
+      "sha256": "95d0df2870ca49dbd743c7ce87e3449ac22ae88756f14fb832d6f4dacbaaee48",
+      "size": 81128
+    },
+    {
+      "path": "animations/116-owngym/poster.webp",
+      "exerciseId": "weighted-crunch",
+      "kind": "poster",
+      "sha256": "519f264aaa11f997f160a9bbb7a55a8473b77d6c38e0c6fbd986441e540d3b74",
+      "size": 8258
+    },
+    {
+      "path": "animations/116-owngym/thumb.webp",
+      "exerciseId": "weighted-crunch",
+      "kind": "thumb",
+      "sha256": "29805731b4be16e04472ba186869924c83c852336e4983d7a216b2e3309e7fe1",
+      "size": 2072
+    },
+    {
+      "path": "animations/117-owngym/animation.webp",
+      "exerciseId": "12021201.mp4",
+      "kind": "animation",
+      "sha256": "5b7baf2b2e57b4576b14423c33ad56a73db968fed00e5a25592fb17a7a87780c",
+      "size": 103798
+    },
+    {
+      "path": "animations/117-owngym/poster.webp",
+      "exerciseId": "12021201.mp4",
+      "kind": "poster",
+      "sha256": "fc4df2947ec0ae8de36c4d026c59a182732081285fbef74a45ccd23f0b609b1b",
+      "size": 11430
+    },
+    {
+      "path": "animations/117-owngym/thumb.webp",
+      "exerciseId": "12021201.mp4",
+      "kind": "thumb",
+      "sha256": "7f663328160c3caaf597b3cc79db60b92670fadc8dfbb75ca3adc6f95bbb2b8c",
+      "size": 2548
+    },
+    {
+      "path": "animations/118-owngym/animation.webp",
+      "exerciseId": "machine_curl",
+      "kind": "animation",
+      "sha256": "ef85b15d70319db4f0e2ba146d17507059badca491d8f3af2dd2dc830be434e7",
+      "size": 164650
+    },
+    {
+      "path": "animations/118-owngym/poster.webp",
+      "exerciseId": "machine_curl",
+      "kind": "poster",
+      "sha256": "a7ed17e400b00d614e29a3ddc88bc85eddd71bc7984c21b1feb73a902d81049b",
+      "size": 18916
+    },
+    {
+      "path": "animations/118-owngym/thumb.webp",
+      "exerciseId": "machine_curl",
+      "kind": "thumb",
+      "sha256": "ab9ab0bf4449559d267f77fc390ae2ce05b5b3e2e719c28576dc2303d53dc4e9",
+      "size": 3252
+    },
+    {
+      "path": "animations/119-owngym/animation.webp",
+      "exerciseId": "Smith-Calf-Raise-v2_Calves",
+      "kind": "animation",
+      "sha256": "a49a415d2e8ae60d7a6ad4de1b8c7d4e3a74102a96cc9e8ca82eaf52b6ced199",
+      "size": 143740
+    },
+    {
+      "path": "animations/119-owngym/poster.webp",
+      "exerciseId": "Smith-Calf-Raise-v2_Calves",
+      "kind": "poster",
+      "sha256": "2d1cea7b4fce8b765f885c18d8ae4d309178c7a438a83dd6393c1d3fca960687",
+      "size": 15452
+    },
+    {
+      "path": "animations/119-owngym/thumb.webp",
+      "exerciseId": "Smith-Calf-Raise-v2_Calves",
+      "kind": "thumb",
+      "sha256": "f1af52dbe18d8dc1c2a053e90f507e23cfb89b774339a48c81a2e3f632aaca77",
+      "size": 3604
+    },
+    {
+      "path": "animations/120-owngym/animation.webp",
+      "exerciseId": "Cable-twist-up-downWaist_small",
+      "kind": "animation",
+      "sha256": "b7918d836a2cd2a2a839e7356dd0ae0302732ce5a6ef768753f91f502386a8ae",
+      "size": 110808
+    },
+    {
+      "path": "animations/120-owngym/poster.webp",
+      "exerciseId": "Cable-twist-up-downWaist_small",
+      "kind": "poster",
+      "sha256": "80c055a7a262e550f3cf907c186b2740e9a089a6520c6b48c14ecda7b16bf4c6",
+      "size": 9092
+    },
+    {
+      "path": "animations/120-owngym/thumb.webp",
+      "exerciseId": "Cable-twist-up-downWaist_small",
+      "kind": "thumb",
+      "sha256": "156165c1d79fd36ca3c38e5c1f16fe717a76e6f9a245b557c9932907065edd93",
+      "size": 2664
     }
   ]
 }

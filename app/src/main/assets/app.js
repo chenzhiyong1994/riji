@@ -4,6 +4,17 @@
   const programs = window.TRAINING_TEMPLATES;
   let templateFilters = { level: "全部", goal: "全部", equipment: "全部" };
   const builtin = [...new Map(window.MOVEMENTS.map((e) => [e.id, e])).values()];
+  const gearOptions = [
+    "全部",
+    "杠铃",
+    "哑铃",
+    "器械",
+    "绳索",
+    "史密斯机",
+    "壶铃",
+    "自重",
+    "其他",
+  ];
   const $ = (s) => document.querySelector(s);
   const esc = (s) =>
     String(s ?? "").replace(
@@ -45,8 +56,10 @@
     shield: "m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6zM8 12l3 3 5-6",
     edit: "m15 3 6 6-12 12H3v-6zM13 5l6 6",
     trash: "M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
-    more: "M5 12h.01M12 12h.01M19 12h.01",
-    copy: "M8 8h13v13H8zM4 16H2V2h14v2",
+    more: "M5 12h.9M11.5 12h.9M18 12h.9",
+    sliders:
+      "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+    history: "M3 4v6h6M3.5 10a9 9 0 1 1 1.2 7M12 7v5l3 2",
     arrow: "M4 12h16m-6-6 6 6-6 6",
     scale: "M3 5h18v16H3zM7 9a6 6 0 0 1 10 0M12 7v4",
     note: "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
@@ -77,7 +90,6 @@
     search = "",
     equipment = "全部",
     libraryScope = "",
-    favoritesOnly = false,
     limit = 45,
     modal = null,
     planDraft = null,
@@ -116,6 +128,7 @@
       openModal("planEdit");
     },
     startPlan: beginPlan,
+    programs,
     esc,
     ib,
     btn,
@@ -175,6 +188,11 @@
         ? (window.NativeStore?.systemLight?.() ?? scheme.matches)
         : data.settings.theme === "light";
     document.body.classList.toggle("light", light);
+    const tint = $('meta[name="theme-color"]');
+    if (tint && light !== previousTheme)
+      tint.content = getComputedStyle(document.body)
+        .getPropertyValue("--bg")
+        .trim();
     if (native() && light !== previousTheme) NativeStore.setTheme(light);
     previousTheme = light;
   }
@@ -316,23 +334,19 @@
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
   const setMetric = training.metric;
-  // First-pass review flags. Keep the original ID and media for a deliberate manual check.
-  const needsReview = new Set([
-    9, 24, 27, 33, 34, 35, 46, 48, 51, 54, 56, 57, 69, 72, 74, 78,
-  ]);
   function thumb(e, detail = false) {
     const motion = animationFor(e);
     if (motion) {
       if (!detail)
-        return `<img class="thumb" src="${esc(motion.thumb)}" alt="${esc(e.name)}" loading="lazy">`;
+        return `<img class="thumb${motion.source === "OwnGym" ? " gym-thumb" : ""}" src="${esc(motion.thumb)}" alt="${esc(e.name)}" loading="lazy">`;
       const playing =
         !modal.paused &&
-        !needsReview.has(motion.index) &&
+        motion.review !== "flagged" &&
         !document.hidden &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       modal.paused = !playing;
       const label = playing ? "暂停动画" : "播放动画";
-      return `<div class="motion-player"><img class="detail-image motion-image" srcset="${esc(motion.poster)}" src="${esc(playing ? motion.animation : motion.poster)}" alt="${esc(e.name)}动作动画">${btn("toggleMotion", icon(playing ? "pause" : "play"), "motion-toggle", `aria-label="${label}" title="${label}" aria-pressed="${playing}"`)}</div>`;
+      return `<div class="motion-player${motion.source === "OwnGym" ? " gym-player" : ""}"><img class="detail-image motion-image" srcset="${esc(motion.poster)}" src="${esc(playing ? motion.animation : motion.poster)}" alt="${esc(e.name)}动作动画">${btn("toggleMotion", icon(playing ? "pause" : "play"), "motion-toggle", `aria-label="${label}" title="${label}" aria-pressed="${playing}"`)}</div>`;
     }
     return detail
       ? `<div class="media-empty">${icon("dumbbell")}<strong>暂无动作图片</strong><span>可以正常添加动作并记录训练</span></div>`
@@ -385,12 +399,13 @@
       .map(([id, i, t]) =>
         btn(
           "tab",
-          icon(i) + `<span>${t}</span>`,
+          icon(i) +
+            `<span>${id === "training" && data.active && tab !== "training" ? "训练中" : t}</span>`,
           "nav-item " +
             (tab === id || (tab === "journey" && id === "history")
               ? "active"
               : ""),
-          `data-tab="${id}" aria-label="${t}" ${tab === id || (tab === "journey" && id === "history") ? 'aria-current="page"' : ""}`,
+          `data-tab="${id}" aria-label="${id === "training" && data.active && tab !== "training" ? "返回进行中的训练" : t}" ${tab === id || (tab === "journey" && id === "history") ? 'aria-current="page"' : ""}`,
         ),
       )
       .join("")}</nav>`;
@@ -429,13 +444,13 @@
         "day",
         `<span>${["一", "二", "三", "四", "五", "六", "日"][i]}</span><strong>${d.getDate()}</strong><span class="dot ${has ? "trained" : ""}"></span>`,
         "day " + (key === selectedDay ? "selected" : ""),
-        `data-date="${key}" aria-label="${key}"`,
+        `data-date="${key}" aria-label="${key}${has ? "，已训练" : ""}" aria-pressed="${key === selectedDay}"${key === C.dateKey() ? ' aria-current="date"' : ""}`,
       );
     }).join("")}</div>`;
   }
   function targetSummary(t, e) {
     return t
-      ? `${t.sets} 组 × ${e?.mode === "time" ? t.seconds + " 秒" : t.reps + (t.high ? "–" + t.high : "") + " 次"}${t.weight != null ? " · " + t.weight + " kg" : ""} · ${t.restSeconds ? "休息 " + t.restSeconds + " 秒" : "不计时"}`
+      ? `${t.sets} 组 × ${e?.mode === "time" ? t.seconds + " 秒" : t.reps + (t.high ? "–" + t.high : "") + " 次"}${t.weight != null ? (t.perSide ? " · 单边 " : " · ") + C.displayWeight(t, t.weight) + " kg" : ""} · ${t.restSeconds ? "休息 " + t.restSeconds + " 秒" : "不计时"}`
       : "沿用上次记录";
   }
   function templateResults() {
@@ -482,17 +497,25 @@
       ],
       ["restSeconds", "休息秒数", 0, 3600, "不计时"],
       ...(e?.mode === "weight"
-        ? [["weight", "目标 kg", 0, 100000, "沿用上次"]]
+        ? [
+            [
+              "weight",
+              t.perSide ? "单边 kg" : "总重 kg",
+              0,
+              C.displayWeight(t, 100000),
+              "沿用上次",
+            ],
+          ]
         : []),
       ...(metric === "reps" ? [["high", "最高次数", 1, 1000, "可选"]] : []),
     ]
       .map(
         ([key, label, min, max, placeholder]) =>
-          `<label class="sheet-field"><span>${label}</span><input type="number" inputmode="${key === "weight" ? "decimal" : "numeric"}" min="${min}" max="${max}" step="${key === "weight" ? "any" : 1}" value="${key === "restSeconds" && !t[key] ? "" : (t[key] ?? "")}" ${placeholder ? `placeholder="${placeholder}"` : "required"} data-plan-id="${esc(id)}" data-target="${key}" aria-label="${esc(e?.name)} ${label}"></label>`,
+          `<label class="sheet-field"><span>${label}</span><input type="number" inputmode="${key === "weight" ? "decimal" : "numeric"}" min="${min}" max="${max}" step="${key === "weight" ? "any" : 1}" value="${key === "restSeconds" && !t[key] ? "" : key === "weight" && t.weight != null ? C.displayWeight(t, t.weight) : (t[key] ?? "")}" ${placeholder ? `placeholder="${placeholder}"` : "required"} data-plan-id="${esc(id)}" data-target="${key}" aria-label="${esc(e?.name)} ${label}"></label>`,
       )
       .join(
         "",
-      )}</div>${btn("clearPlanTarget", "沿用上次记录", "text-btn", `data-id="${esc(id)}"`)}`;
+      )}</div>${e?.mode === "weight" ? training.weightSwitch(t, "togglePlanWeight", `data-id="${esc(id)}"`) : ""}${btn("clearPlanTarget", "沿用上次记录", "text-btn", `data-id="${esc(id)}"`)}`;
   }
   function planExercises() {
     const ids = planDraft.exerciseIds;
@@ -532,24 +555,51 @@
     row.scrollIntoView({ block: "nearest" });
   }
   const trainingPage = training.page;
+  function searchField(id, value, label, placeholder = "搜索动作") {
+    return `<div class="search">${icon("search")}<input id="${id}" type="search" enterkeyhint="search" placeholder="${placeholder}" value="${esc(value)}" aria-label="${label}">${ib("clearSearch", "close", "清空搜索", value ? "" : "hidden")}</div>`;
+  }
+  function scopes(active, action) {
+    return `<div class="scopes" role="group" aria-label="动作范围">${[
+      "",
+      "最近",
+      "常用",
+      "收藏",
+    ]
+      .map((s) =>
+        btn(
+          action,
+          s || "全部",
+          "scope",
+          `data-value="${s}" aria-pressed="${s === active}"`,
+        ),
+      )
+      .join("")}</div>`;
+  }
   function movementsPage() {
+    const custom = data.customExercises.filter((e) => !e.archived).length;
+    const gear = equipment === "全部" ? "器械筛选" : equipment;
     return (
       top(
         "动作",
-        "MOVEMENT LIBRARY",
+        `<span class="library-summary">${builtin.length} 个常用动作${custom ? " · 自定义 " + custom : ""}</span>`,
         btn(
           "customExercise",
           icon("plus") + " 自定义动作",
           "secondary custom-create",
         ),
       ) +
-      `<div class="library-summary"><strong>${builtin.length} 个常用动作</strong><span>自定义 ${data.customExercises.filter((e) => !e.archived).length} 个</span></div><div class="search">${icon("search")}<input id="movement-search" placeholder="搜索动作，如：卧推、划船" value="${esc(search)}" aria-label="搜索动作"></div><div class="chips">${["最近", "常用"].map((s) => btn("libraryScope", s, "chip " + (libraryScope === s ? "active" : ""), `data-value="${s}"`)).join("")}${["全部", "杠铃", "哑铃", "器械", "绳索", "自重", "其他"].map((x) => btn("equipment", x, "chip " + (equipment === x ? "active" : ""), `data-value="${x}"`)).join("")}${btn("favorites", "★ 收藏", "chip " + (favoritesOnly ? "active" : ""))}</div><div class="catalog-layout"><aside class="categories">${categoryOptions()
+      `<div class="library-tools">
+        <div class="library-search">${searchField("movement-search", search, "搜索动作")}
+        ${btn("gearMenu", icon("sliders") + gear, "gear-button" + (equipment !== "全部" ? " filtered" : ""), `aria-haspopup="dialog" aria-label="筛选器械，当前${equipment}"`)}</div>
+        ${scopes(libraryScope, "libraryScope")}
+      </div>
+      <div class="catalog-layout"><aside class="categories" aria-label="训练部位">${categoryOptions()
         .map((x) =>
           btn(
             "category",
             x,
             "cat " + (category === x ? "active" : ""),
-            `data-value="${x}"`,
+            `data-value="${x}" aria-pressed="${category === x}"`,
           ),
         )
         .join(
@@ -557,19 +607,57 @@
         )}</aside><section class="movement-list" id="movement-results">${movementResults()}</section></div>`
     );
   }
+  function refreshLibrary() {
+    limit = 45;
+    const side = $(".categories");
+    for (const item of side.querySelectorAll(".cat")) {
+      const active = item.dataset.value === category;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    }
+    const item = side.querySelector(".active");
+    if (item) {
+      const y = item.offsetTop - side.scrollTop;
+      if (y < 0 || y + item.offsetHeight > side.clientHeight)
+        side.scrollTop =
+          item.offsetTop - (side.clientHeight - item.offsetHeight) / 2;
+    }
+    $("#movement-results").innerHTML = movementResults();
+    const top =
+      $(".catalog-layout").getBoundingClientRect().top -
+      $(".library-tools").offsetHeight;
+    if (top < 0) window.scrollBy(0, top);
+  }
+  function matchesEquipment(e, gear) {
+    return (
+      gear === "全部" ||
+      e.equipment === gear ||
+      (gear === "史密斯机" && e.name.includes("史密斯"))
+    );
+  }
+  function categoryForGear(cat, gear) {
+    // Keep compatible body-part filters. The initial chest tab has no kettlebells.
+    if (gear === "全部" || !builtin.some((e) => e.category === cat)) return cat;
+    return catalogView().library.some(
+      (e) => e.category === cat && matchesEquipment(e, gear),
+    )
+      ? cat
+      : "全部";
+  }
   function filteredCatalog(
     cat = category,
     q = search,
     eq = equipment,
-    fav = favoritesOnly,
+    scope = libraryScope,
   ) {
-    const source = fav
-      ? catalog()
-      : cat === "已删除"
+    const source =
+      cat === "已删除"
         ? data.customExercises.filter((e) => e.archived)
         : cat === "已用旧动作"
           ? catalogView().legacy
-          : catalogView().library;
+          : scope === "收藏"
+            ? [...catalogView().library, ...catalogView().legacy]
+            : catalogView().library;
     return RijiLibrary.rank(
       source.filter(
         (e) =>
@@ -577,29 +665,53 @@
             cat === "已用旧动作" ||
             cat === "已删除" ||
             (cat === "自定义" ? !!customMovement(e.id) : e.category === cat)) &&
-          (eq === "全部" || e.equipment === eq) &&
-          (!fav || data.favorites.includes(e.id)) &&
+          matchesEquipment(e, eq) &&
           RijiLibrary.matches(e, q),
       ),
       data,
-      modal?.type === "picker" ? modal.scope : libraryScope,
+      scope,
+    );
+  }
+  function moveLabel(e) {
+    const saved = data.favorites.includes(e.id);
+    return `<div class="grow"><div class="move-name">${esc(e.name)}</div><div class="move-meta">${saved ? '<span class="saved-star" aria-label="已收藏">' + icon("star") + "</span>" : ""}${esc(e.equipment)} · ${esc(e.category)}</div></div>`;
+  }
+  function noMatches(scope, picker = false) {
+    const hasFilter = picker
+      ? modal.query ||
+        (modal.gear || "全部") !== "全部" ||
+        modal.category !== "全部"
+      : search || equipment !== "全部" || category !== "全部";
+    const reset = btn("resetSearch", "查看全部动作", "text-btn wide");
+    if (scope === "收藏" && !data.favorites.length)
+      return (
+        empty("暂无收藏", "在动作详情里点星标，就能在这里找到它。", "star") +
+        reset
+      );
+    if ((scope === "常用" || scope === "最近") && !data.sessions.length)
+      return (
+        empty("暂无训练记录", "完成训练后，练过的动作会出现在这里。", "clock") +
+        reset
+      );
+    return (
+      empty("没有找到动作", "试试其他关键词或筛选条件", "search") +
+      (scope || hasFilter ? reset : "") +
+      (picker ? "" : btn("customExercise", "新建自定义动作", "secondary wide"))
     );
   }
   function movementResults() {
     const entries = filteredCatalog();
+    const animated = entries.filter((e) => animationFor(e)).length;
     return (
-      `<div class="filter-counter">${entries.length} 个动作 · ${entries.filter((e) => animationFor(e)).length} 项配图</div>` +
+      `<div class="filter-counter" role="status" aria-label="${entries.length} 个动作，${animated} 个有动画演示">${entries.length} 个动作</div>` +
       entries
         .slice(0, limit)
         .map(
           (e) =>
-            `<div class="move-row"><button data-action="detail" data-id="${esc(e.id)}" class="row grow" style="text-align:left">${thumb(e)}<div class="grow"><div class="move-name">${esc(e.name)}</div><div class="move-meta">${esc(e.equipment)} · ${esc(e.category)}</div></div></button><button class="mini-plus" data-action="quickAdd" data-id="${esc(e.id)}" aria-label="添加${esc(e.name)}">${icon("plus")}</button></div>`,
+            `<div class="move-row"><button data-action="detail" data-id="${esc(e.id)}" class="row grow">${thumb(e)}${moveLabel(e)}</button><button class="mini-plus" data-action="quickAdd" data-id="${esc(e.id)}" aria-label="添加${esc(e.name)}">${icon("plus")}</button></div>`,
         )
         .join("") +
-      (entries.length === 0
-        ? empty("没有找到动作", "试试其他关键词，或创建自定义动作", "search") +
-          btn("customExercise", "新建自定义动作", "secondary wide")
-        : "") +
+      (entries.length ? "" : noMatches(libraryScope)) +
       (entries.length > limit
         ? btn(
             "loadMore",
@@ -608,6 +720,30 @@
           )
         : "")
     );
+  }
+  function savedExercise(e) {
+    const rows = e.sets.map((s, i) => {
+      const group =
+        s.type === "warmup"
+          ? "热身"
+          : s.type === "drop"
+            ? "递减"
+            : i + 1 + " 组";
+      const kg = e.perSide
+        ? `单边 ${C.displayWeight(e, s.weight)} kg<small>（总重 ${s.weight} kg）</small>`
+        : s.weight + " kg";
+      const amount =
+        e.mode === "time"
+          ? s.seconds + " 秒" + (s.reps ? " × " + s.reps + " 次" : "")
+          : e.mode === "reps"
+            ? s.reps + " 次"
+            : kg + " × " + s.reps + " 次";
+      return `<div class="saved-line"><span>${group}</span><span>${amount}</span>${s.effort ? "<small>" + esc(s.effort) + "</small>" : ""}</div>`;
+    });
+    return `<section class="saved-exercise">
+      <div class="row">${thumb(movement(e.exerciseId))}<h3 class="grow">${esc(e.name)}</h3><small>${e.sets.length} 组</small></div>
+      ${e.note ? `<p class="memo">${esc(e.note)}</p>` : ""}
+      <div class="saved-set">${rows.join("")}</div></section>`;
   }
   function historyCard(w) {
     const stats = C.workoutStats(w);
@@ -657,8 +793,13 @@
       sets = stats.reduce((n, s) => n + s.sets, 0),
       days = new Set(data.sessions.map((x) => x.date)).size;
     return (
-      top("我的", "PERSONAL SPACE") +
-      `<div class="record-grid"><div class="record"><strong>${days}<small> 天</small></strong><span>累计训练</span></div><div class="record"><strong>${volume ? num(volume) : num(sets)}<small> ${volume ? "kg" : "组"}</small></strong><span>${volume ? "累计训练容量" : "累计完成"}</span></div></div><div class="settings-group">${setting("stats", "chart", "训练统计", "容量 / 部位 / PR")}${setting("body", "scale", "身体数据", "记录 / 变化趋势")}${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}</div><div class="settings-group">${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}${setting("preferences", "shield", "偏好与备份", "跟随系统 / 快速启动")}${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}${setting("weekGoal", "target", "每周训练目标", data.settings.weekGoal + " 天")}</div><div class="settings-group">${setting("export", "download", "导出备份", "JSON 文件")}${setting("import", "upload", "导入备份", "从本机文件恢复")}${setting("about", "shield", "关于与数据", "离线使用")}</div><div class="version">2.0.1 · ${builtin.length} 个内置动作</div>`
+      top(
+        "我的",
+        data.settings.lastBackup
+          ? "上次备份 · " + esc(data.settings.lastBackup)
+          : "记录仅保存在本机",
+      ) +
+      `<div class="record-grid"><div class="record"><strong>${days}<small> 天</small></strong><span>累计训练</span></div><div class="record"><strong>${volume ? num(volume) : num(sets)}<small> ${volume ? "kg" : "组"}</small></strong><span>${volume ? "累计训练容量" : "累计完成"}</span></div></div><div class="settings-group">${setting("stats", "chart", "训练统计", "容量 / 部位 / PR")}${setting("body", "scale", "身体数据", "记录 / 变化趋势")}${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}</div><div class="settings-group">${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}${setting("preferences", "shield", "偏好与备份", "跟随系统 / 快速启动")}${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}${setting("weekGoal", "target", "每周训练目标", data.settings.weekGoal + " 天")}</div><div class="settings-group">${setting("export", "download", "导出备份", "JSON 文件")}${setting("import", "upload", "导入备份", "从本机文件恢复")}${setting("about", "shield", "关于与数据", "离线使用")}</div><div class="version">2.1.0 · ${builtin.length} 个内置动作</div>`
     );
   }
   const renderTimer = training.renderTimer;
@@ -671,9 +812,11 @@
     templates: ["program"],
     programAdded: ["planEdit"],
     exerciseMenu: ["picker"],
+    workoutIndex: ["picker"],
     detail: ["customExercise", "confirm"],
     customExercise: ["confirm"],
-    session: ["editSession", "confirm"],
+    historyPicker: ["session", "copyPrompt"],
+    session: ["editSession", "confirm", "copyPrompt"],
     preferences: ["importConfirm"],
   };
   function openModal(type, more = {}) {
@@ -719,13 +862,16 @@
   function modalFrame(title, content, footer = "", type = "") {
     const detail = type === "detail";
     const bodyPage =
-      type === "body" || type === "bodyEdit" || type === "planEdit";
+      type === "body" ||
+      type === "bodyEdit" ||
+      type === "planEdit" ||
+      type === "session";
     const body = detail
       ? `<div class="detail-scroll" tabindex="0" aria-label="动作介绍内容"><div class="detail-content">${content}</div></div><div class="detail-footer">${footer}</div>`
       : bodyPage
         ? `<div class="body-scroll">${content}</div><div class="body-footer">${footer}</div>`
         : content + footer;
-    return `<div class="sheet-backdrop" data-action="backdrop"><section class="sheet${type === "picker" ? " picker-sheet" : ""}${detail ? " detail-sheet" : bodyPage ? " body-sheet" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="between sheet-header"><h2 class="sheet-title">${esc(title)}</h2>${ib("close", "close", "关闭")}</div>${body}</section></div>`;
+    return `<div class="sheet-backdrop" data-action="backdrop"><section class="sheet${type === "picker" ? " picker-sheet" : ""}${detail ? " detail-sheet" : bodyPage ? " body-sheet" : ""}" role="dialog" data-sheet="${type}" aria-modal="true" aria-label="${esc(title)}"><div class="between sheet-header"><h2 class="sheet-title">${esc(title)}</h2>${ib("close", "close", "关闭")}</div>${body}</section></div>`;
   }
   const bodyNum = (value) =>
     new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 }).format(value);
@@ -894,12 +1040,33 @@
         field("训练日期", "new-date", selectedDay, "date") +
         '<p class="hint">每次填写和勾选都会自动保存在本机。</p>';
       footer = btn("startWorkout", "开始记录", "primary wide start");
+    } else if (m.type === "gearMenu") {
+      title = "筛选器械";
+      content = `<div class="gear-options">${gearOptions
+        .map((x) =>
+          btn(
+            "equipment",
+            x === "全部" ? "全部器械" : x,
+            "gear-option",
+            `data-value="${x}" aria-pressed="${x === equipment}"`,
+          ),
+        )
+        .join("")}</div>`;
     } else if (m.type === "picker") {
-      title = m.target === "plan" ? "选择计划动作" : "添加动作";
-      content = `<div class="search">${icon("search")}<input id="picker-search" placeholder="搜索动作" value="${esc(m.query || "")}" aria-label="筛选动作"></div><div class="pick-filters">${selectField("训练部位", "picker-category", categoryOptions(), m.category || "胸")}${selectField("器械", "pick-gear", ["全部", "杠铃", "哑铃", "器械", "绳索", "自重", "其他"], m.gear || "全部")}</div><div class="chips">${["最近", "常用", "收藏"].map((s) => btn("pickerScope", s, "chip " + (m.scope === s ? "active" : ""), `data-value="${s}"`)).join("")}</div><div class="picker" id="picker-results" style="margin-top:18px">${pickerResults()}</div>`;
-      footer =
-        btn("customFromPicker", "＋ 新建自定义动作", "text-btn wide") +
-        `<div class="sheet-actions">${btn("confirmPicker", `添加已选（${m.selected?.length || 0}）`, "primary wide", `id="confirm-picker"`)}</div>`;
+      title =
+        m.target === "plan"
+          ? "选择计划动作"
+          : m.target === "swap"
+            ? "替换动作"
+            : "添加动作";
+      const all = (options, name) => [["全部", name], ...options.slice(1)];
+      content =
+        searchField("picker-search", m.query || "", "筛选动作") +
+        `<div class="pick-filters">${selectField("训练部位", "picker-category", all(categoryOptions(), "全部部位"), m.category || "胸")}${selectField("器械", "pick-gear", all(gearOptions, "全部器械"), m.gear || "全部")}</div>
+        ${scopes(m.scope || "", "pickerScope")}
+        <div class="picker" id="picker-results">${pickerResults()}</div>`;
+      footer = `<div class="picked-list" role="group" aria-label="已选动作，按加入顺序排列"></div>
+        <div class="sheet-actions">${btn("customFromPicker", icon("plus") + "自定义", "secondary", 'aria-label="新建自定义动作"')}${btn("confirmPicker", "", "primary", 'id="confirm-picker"')}</div>`;
     } else if (m.type === "detail") {
       const e = movement(m.id);
       if (!e) return closeModal();
@@ -929,12 +1096,17 @@
           ),
         );
       content =
-        `<div class="detail-overview"><div class="detail-tags"><span class="tag green">${esc(e.category)}</span><span class="tag">${esc(e.equipment)}</span>${e.parts
-          .slice(0, 4)
-          .map((p) => `<span class="tag">${esc(p)}</span>`)
+        `<div class="detail-overview"><div class="detail-tags">${[
+          ...new Set([e.category, e.equipment, ...e.parts]),
+        ]
+          .slice(0, 6)
+          .map(
+            (p, i) =>
+              `<span class="tag${i === 0 ? " green" : ""}">${esc(p)}</span>`,
+          )
           .join("")}</div>` +
         thumb(e, true) +
-        (needsReview.has(animationFor(e)?.index)
+        (animationFor(e)?.review === "flagged"
           ? '<p class="motion-warning">动作姿势或器械位置待复核，已暂停自动播放。请先查看文字要点。</p>'
           : "") +
         (animationFor(e)
@@ -945,12 +1117,13 @@
         (e.notes
           ? `<div class="exercise-notes"><h3>动作说明</h3><p>${esc(e.notes)}</p></div>`
           : "") +
-        `<section class="detail-records" aria-label="训练记录"><h3>训练记录</h3><div class="record-grid"><div class="record"><strong>${records.length}</strong><span>记录次数</span></div><div class="record"><strong>${num(best)}<small> ${e.mode === "time" ? "秒" : e.mode === "reps" ? "次" : "kg"}</small></strong><span>${e.mode === "time" ? "单组最长时间" : e.mode === "reps" ? "单组最多次数" : "历史最高重量"}</span></div></div>` +
+        `<section class="detail-records" aria-label="训练记录"><h3>训练记录</h3><div class="record-grid"><div class="record"><strong>${records.length}</strong><span>记录次数</span></div><div class="record"><strong>${num(best)}<small> ${e.mode === "time" ? "秒" : e.mode === "reps" ? "次" : "kg"}</small></strong><span>${e.mode === "time" ? "单组最长时间" : e.mode === "reps" ? "单组最多次数" : "历史最高总重"}</span></div></div>` +
         (records.length
           ? `<div class="detail-history"><h3>最近记录</h3>${records.slice(0, 3).map(historyCard).join("")}</div>`
           : "") +
         `</section>`;
-      footer = `<div class="sheet-actions">${btn("favorite", icon("star") + (data.favorites.includes(e.id) ? "已收藏" : "收藏"), "secondary", `data-id="${esc(e.id)}"`)}${btn("quickAdd", "加入训练", "primary", `data-id="${esc(e.id)}"`)}</div>`;
+      const saved = data.favorites.includes(e.id);
+      footer = `<div class="sheet-actions">${btn("favorite", icon("star") + (saved ? "已收藏" : "收藏"), "secondary", `data-id="${esc(e.id)}" aria-pressed="${saved}"`)}${btn("quickAdd", "加入训练", "primary", `data-id="${esc(e.id)}"`)}</div>`;
       if (customMovement(e.id))
         footer += `<div class="sheet-actions custom-management">${btn("editCustom", "编辑动作", "text-btn", `data-id="${esc(e.id)}"`)}${e.archived ? btn("restoreCustom", "恢复到动作库", "text-btn", `data-id="${esc(e.id)}"`) : btn("deleteCustom", "删除动作", "danger-btn", `data-id="${esc(e.id)}"`)}</div>`;
     } else if (m.type === "plan") {
@@ -1004,17 +1177,7 @@
         selectField(
           "器械",
           "custom-equipment",
-          [
-            ...new Set([
-              "自重",
-              "哑铃",
-              "杠铃",
-              "器械",
-              "绳索",
-              "其他",
-              ...(e ? [e.equipment] : []),
-            ]),
-          ],
+          [...new Set([...gearOptions.slice(1), ...(e ? [e.equipment] : [])])],
           e?.equipment || "自重",
         ) +
         selectField(
@@ -1037,13 +1200,44 @@
       title = m.title;
       content = `<p class="muted">${esc(m.message)}</p>`;
       footer = `<div class="sheet-actions">${btn("close", "取消", "secondary")}${btn(m.confirmAction, m.confirmLabel || "确认", "primary", m.id ? `data-id="${esc(m.id)}"` : "")}</div>`;
+    } else if (m.type === "historyPicker") {
+      title = data.active ? "从历史追加动作" : "从历史开练";
+      content =
+        searchField(
+          "history-search",
+          m.query || "",
+          "搜索历史训练",
+          "搜索动作、部位、计划或日期",
+        ) +
+        `<div class="repeat-filters">
+        ${btn("historyRecent", "最近训练", "scope", `aria-pressed="${!m.lastWeek}"`)}
+        ${btn("historyWeek", "上周今天", "scope", `aria-pressed="${!!m.lastWeek}"`)}
+        ${btn("historyCalendar", icon("calendar") + "日历", "scope")}
+        </div>
+        <div id="repeat-list" class="fp body-scroll">${RijiFootprint.repeatList(data, m)}</div>`;
+    } else if (m.type === "copyPrompt") {
+      const today = data.active.date === C.dateKey();
+      title = today ? "追加到今天的训练？" : "还有一场训练进行中";
+      content = today
+        ? `<p class="copy-prompt">将「${esc(m.name)}」的 ${m.count} 个动作加到「${esc(data.active.title)}」末尾。保留已记录的组和正在计时的休息。</p>`
+        : `<p class="copy-prompt">${data.active.date} 的「${esc(data.active.title)}」还没结束。请先返回处理，再复制到今天。</p>`;
+      footer = `<div class="sheet-actions">${btn("close", "取消", "secondary")}${today ? btn("appendHistory", "确认追加") : btn("resumeWorkout", "返回训练")}</div>`;
     } else if (m.type === "session") {
       const w = data.sessions.find((w) => w.id === m.id);
       if (!w) return closeModal();
       title = w.title;
-      content = `<span class="tag green">${w.date} · 已完成</span>${setMetric(w)}${w.exercises.map((e) => `<div class="saved-exercise"><div class="row">${thumb(movement(e.exerciseId))}<h3>${esc(e.name)}</h3></div>${e.note ? `<p class="memo">${esc(e.note)}</p>` : ""}<div class="saved-set" style="padding:8px 0 0 5px">${e.sets.map((s, i) => `${s.type === "warmup" ? "W 热身" : s.type === "drop" ? "D 递减" : i + 1 + " 组"}　${e.mode === "time" ? s.seconds + " 秒" : e.mode === "reps" ? s.reps + " 次" : num(s.weight) + " kg × " + s.reps + " 次"} ${esc(s.effort || "")}　✓`).join("<br>")}</div></div>`).join("")}${w.notes ? `<hr class="divider"><p class="muted">${esc(w.notes)}</p>` : ""}`;
+      content =
+        `<p class="record-date">${w.date} · 已完成</p>${setMetric(w)}` +
+        w.exercises.map(savedExercise).join("") +
+        (w.notes ? `<p class="memo">${esc(w.notes)}</p>` : "");
       content += `${w.feeling ? '<p class="memo">训练感受 · ' + esc(w.feeling) + "</p>" : ""}${w.photo ? '<img class="memory" alt="纪念照片" src="' + w.photo + '">' : ""}<div class="quick-grid">${btn("editSession", "编辑记录", "secondary", `data-id="${esc(w.id)}"`)}${btn("sharePeriod", "分享日签", "secondary", `data-id="${w.date}"`)}</div>`;
-      footer = `<div class="sheet-actions">${btn("deleteSession", "删除", "danger-btn", `data-id="${esc(w.id)}"`)}${data.active ? btn("resumeWorkout", "返回训练", "primary") : btn("repeatSession", "再练一次", "primary", `data-id="${esc(w.id)}"`)}</div>`;
+      content += btn(
+        "deleteSession",
+        "删除记录",
+        "danger-btn wide",
+        `data-id="${esc(w.id)}"`,
+      );
+      footer = `<div class="sheet-actions">${data.active ? btn("resumeWorkout", "返回训练", "secondary") : ""}${btn("repeatSession", data.active ? "复制到今天" : "复制到今天开练", "primary", `data-id="${esc(w.id)}"`)}</div>`;
     } else if (m.type === "stats") {
       title = "训练统计";
       content = statsContent();
@@ -1110,13 +1304,17 @@
       footer = `<div class="sheet-actions">${rawStored ? btn("exportRaw", "导出原始数据", "secondary") : btn("retryLoad", "重试", "secondary")}${btn("import", "导入备份", "primary")}</div>`;
     } else if (m.type === "about") {
       title = "关于日跻";
-      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.0.1</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><p>参照训记的核心训练流程独立实现，无需账号即可记录和查看训练。</p><hr class="divider"><h3>你的数据</h3><p class="hint">训练、计划、收藏和身体记录均保存在本机。APP 不申请联网、通讯录、定位、相机或手机号权限。卸载会删除本地记录，请提前导出 JSON 备份。</p><h3>动作图片</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个动作已配备离线动画，红色高亮提示参与肌群。当前为待检查版本；自定义动作使用缺省图。不使用原版 APK 的图片和动画。</p><h3>当前范围</h3><p class="hint">支持训练记录、普通/热身/递减组、休息计时、我的计划、动作收藏与自定义动作新建/编辑/删除、历史、容量统计、身体数据和备份。未接入原版账号、AI、云端、社区、饮食服务及手表联动。</p>`;
+      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.1.0</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><p>参照训记的核心训练流程独立实现，无需账号即可记录和查看训练。</p><hr class="divider"><h3>你的数据</h3><p class="hint">训练、计划、收藏和身体记录均保存在本机。APP 不申请联网、通讯录、定位、相机或手机号权限。卸载会删除本地记录，请提前导出 JSON 备份。</p><h3>动作图片</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个动作已配备离线动画，部分动画由 AI 生成，高亮区域仅示意参与肌群。请结合文字要点查看。自定义动作使用缺省图。</p><h3>当前范围</h3><p class="hint">支持训练记录、普通/热身/递减组、休息计时、我的计划、动作收藏与自定义动作新建/编辑/删除、历史、容量统计、身体数据和备份。未接入原版账号、AI、云端、社区、饮食服务及手表联动。</p>`;
     }
     window.RijiMotion?.dispose();
     $("#overlay").innerHTML = modalFrame(title, content, footer, m.type);
     $("#app").inert = true;
     const sheet = $(".sheet");
     if (m.type === "timerSettings") syncRestChoice();
+    if (m.type === "picker") {
+      updatePickerSelection();
+      $("#picker-results").scrollTop = m.scrollTop || 0;
+    }
     sheet.tabIndex = -1;
     sheet.focus({ preventScroll: true });
     if (m.type === "detail") {
@@ -1129,28 +1327,64 @@
         );
     }
   }
+  function updatePickerSelection(scrollEnd = true) {
+    const { selected = [], target } = modal;
+    const tray = $(".picked-list");
+    const offset = tray.scrollLeft;
+    tray.innerHTML = selected
+      .map((id, i) => {
+        const name = esc(movement(id)?.name || id);
+        return btn(
+          "unpick",
+          `<b>${i + 1}</b><span>${name}</span>${icon("close")}`,
+          "picked-item",
+          `data-index="${i}" aria-label="移除第${i + 1}项，${name}"`,
+        );
+      })
+      .join("");
+    tray.hidden = !selected.length;
+    tray.scrollLeft = scrollEnd ? tray.scrollWidth : offset;
+    const confirm = $("#confirm-picker");
+    confirm.disabled = !selected.length;
+    confirm.textContent =
+      target === "swap"
+        ? "确认替换"
+        : (target === "plan" ? "确认选择" : "添加已选") +
+          `（${selected.length}）`;
+    for (const row of document.querySelectorAll(
+      "#picker-results [data-action=pick]",
+    )) {
+      const at = selected.indexOf(row.dataset.id);
+      row.setAttribute("aria-pressed", String(at >= 0));
+      row.querySelector(".check-circle").textContent = at < 0 ? "" : at + 1;
+    }
+  }
+  function refreshPicker() {
+    modal.limit = 60;
+    const list = $("#picker-results");
+    list.innerHTML = pickerResults();
+    list.scrollTop = 0;
+  }
   function pickerResults() {
     const m = modal,
       entries = filteredCatalog(
         m.category || "胸",
         m.query || "",
         m.gear || "全部",
-        false,
+        m.scope || "",
       );
     return (
       entries
         .slice(0, m.limit || 60)
-        .map(
-          (e) =>
-            `<button class="move-row" data-action="pick" data-id="${esc(e.id)}">${thumb(e)}<div class="grow"><div class="move-name">${esc(e.name)}</div><div class="move-meta">${esc(e.category)} · ${esc(e.equipment)}</div></div><span class="check-circle ${(m.selected || []).includes(e.id) ? "checked" : ""}">${(m.selected || []).includes(e.id) ? icon("check") : ""}</span></button>`,
-        )
+        .map((e) => {
+          const at = (m.selected || []).indexOf(e.id);
+          return `<button class="move-row" data-action="pick" data-id="${esc(e.id)}" aria-pressed="${at >= 0}">${thumb(e)}${moveLabel(e)}<span class="check-circle" aria-hidden="true">${at < 0 ? "" : at + 1}</span></button>`;
+        })
         .join("") +
       (entries.length > (m.limit || 60)
         ? btn("pickerMore", "加载更多", "text-btn wide")
         : "") +
-      (entries.length
-        ? ""
-        : empty("没有匹配的动作", "试试搜索更短的名字", "search"))
+      (entries.length ? "" : noMatches(m.scope, true))
     );
   }
   function statsContent() {
@@ -1248,6 +1482,8 @@
   const trail = [];
   function visit(next) {
     if (next === tab) return;
+    if (tab === "training" && data.active && !minimized && $(".running"))
+      workoutScroll = window.scrollY;
     const previous = trail.findIndex((page) => page.tab === tab);
     if (previous !== -1) trail.splice(previous, 1);
     trail.push({ tab, y: window.scrollY, review });
@@ -1271,7 +1507,7 @@
   }
   function resumeWorkout() {
     if (!data.active) return;
-    const y = minimized ? workoutScroll : window.scrollY;
+    const y = minimized || tab !== "training" ? workoutScroll : window.scrollY;
     visit("training");
     minimized = false;
     selectedDay = data.active.date;
@@ -1287,6 +1523,47 @@
     closeModal();
     render();
     window.scrollTo(0, 0);
+  }
+  function updateHistoryScope(lastWeek) {
+    modal.lastWeek = !!lastWeek;
+    modal.limit = 24;
+    $('[data-action="historyRecent"]').setAttribute(
+      "aria-pressed",
+      String(!lastWeek),
+    );
+    $('[data-action="historyWeek"]').setAttribute(
+      "aria-pressed",
+      String(!!lastWeek),
+    );
+    const list = $("#repeat-list");
+    list.innerHTML = RijiFootprint.repeatList(data, modal);
+    list.scrollTop = 0;
+  }
+  function requestCopy(el) {
+    const { id, sourceDay: day } = el.dataset;
+    const source = { id, day };
+    if (!data.active) return startCopy(source);
+    const rows = data.sessions.filter((w) =>
+      id !== undefined ? w.id === id : w.date === day,
+    );
+    if (!rows.length) throw Error("没有找到对应的训练记录");
+    openModal("copyPrompt", {
+      source,
+      name: day ? day + " 全天训练" : rows[0].title,
+      count: rows.reduce((n, w) => n + w.exercises.length, 0),
+    });
+  }
+  function startCopy(source) {
+    const offset = data.active?.exercises.length || 0;
+    const next = C.repeatWorkout(data, source);
+    persist(next);
+    minimized = false;
+    selectedDay = next.active.date;
+    visit("training");
+    closeModal();
+    render();
+    if (offset) training.jump(next.active.exercises[offset].id);
+    else window.scrollTo(0, 0);
   }
   function exportText(text) {
     if (native()) NativeStore.exportBackup(text);
@@ -1347,6 +1624,8 @@
       setMotionPlaying(!!modal?.paused);
     },
     tab(el) {
+      if (el.dataset.tab === "training" && tab !== "training" && data.active)
+        return resumeWorkout();
       visit(el.dataset.tab);
       review = "";
       closeModal();
@@ -1383,40 +1662,73 @@
       });
     },
     close() {
-      if (modal?.type === "picker") backModal();
+      if (
+        ["picker", "copyPrompt"].includes(modal?.type) ||
+        modal?.parent?.type === "historyPicker"
+      )
+        backModal();
       else closeModal();
     },
     backdrop(el, event) {
       if (event.target === el) handlers.close();
     },
     libraryScope(el) {
-      libraryScope = libraryScope === el.dataset.value ? "" : el.dataset.value;
+      libraryScope = el.dataset.value;
       category = "全部";
-      favoritesOnly = false;
-      render();
+      for (const button of el.parentElement.children)
+        button.setAttribute("aria-pressed", String(button === el));
+      refreshLibrary();
     },
     pickerScope(el) {
-      modal.scope = modal.scope === el.dataset.value ? "" : el.dataset.value;
+      modal.scope = el.dataset.value;
       modal.category = "全部";
-      renderModal();
+      $("#picker-category").value = "全部";
+      for (const button of el.parentElement.children)
+        button.setAttribute("aria-pressed", String(button === el));
+      refreshPicker();
     },
     category(el) {
-      libraryScope = "";
       category = el.dataset.value;
-      limit = 45;
-      render();
+      refreshLibrary();
+    },
+    gearMenu() {
+      openModal("gearMenu");
     },
     equipment(el) {
       equipment = el.dataset.value;
-      limit = 45;
-      render();
+      category = categoryForGear(category, equipment);
+      closeModal();
+      const button = $(".gear-button");
+      button.innerHTML =
+        icon("sliders") + (equipment === "全部" ? "器械筛选" : equipment);
+      button.classList.toggle("filtered", equipment !== "全部");
+      button.setAttribute("aria-label", "筛选器械，当前" + equipment);
+      refreshLibrary();
     },
-    favorites() {
+    clearSearch(el) {
+      const input = el.closest(".search, .fp-search").querySelector("input");
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus({ preventScroll: true });
+    },
+    resetSearch() {
+      if (modal?.type === "picker") {
+        Object.assign(modal, {
+          scope: "",
+          category: "全部",
+          gear: "全部",
+          query: "",
+          limit: 60,
+          scrollTop: 0,
+        });
+        return renderModal();
+      }
       libraryScope = "";
-      category = "全部";
-      favoritesOnly = !favoritesOnly;
+      search = "";
+      category = equipment = "全部";
       limit = 45;
       render();
+      window.scrollTo(0, 0);
     },
     loadMore() {
       limit += 60;
@@ -1449,8 +1761,18 @@
       if (modal.target === "swap") selected.splice(0, selected.length, id);
       else if (idx < 0) selected.push(id);
       else selected.splice(idx, 1);
-      $("#picker-results").innerHTML = pickerResults();
-      $("#confirm-picker").textContent = `添加已选（${selected.length}）`;
+      updatePickerSelection(idx < 0);
+    },
+    unpick(el) {
+      const at = Number(el.dataset.index);
+      const keyboard = el.matches(":focus-visible");
+      modal.selected.splice(at, 1);
+      updatePickerSelection(false);
+      const items = $(".picked-list").children;
+      if (keyboard)
+        (items[at] || items[at - 1] || $("#picker-search")).focus({
+          preventScroll: true,
+        });
     },
     pickerMore() {
       modal.limit = (modal.limit || 60) + 60;
@@ -1468,12 +1790,14 @@
         return;
       }
       let next = data;
+      const offset = data.active.exercises.length;
       const previous = C.previousByExercise(data.sessions, data.active.date);
       for (const id of selected)
         next = C.addExercise(next, id, catalog(), previous);
       persist(next);
       closeModal();
       render();
+      if (offset) training.jump(data.active.exercises[offset].id);
     },
     addSet(el) {
       mutate((s) => {
@@ -1550,6 +1874,13 @@
         restSeconds: data.settings.restSeconds,
       };
       refreshPlan(planDraft.exerciseIds.indexOf(el.dataset.id));
+    },
+    togglePlanWeight(el) {
+      const id = el.dataset.id;
+      const t = planDraft.targets[id];
+      t.perSide = !t.perSide;
+      refreshPlan(planDraft.exerciseIds.indexOf(id));
+      $(".plan-options .weight-mode").focus({ preventScroll: true });
     },
     clearPlanTarget(el) {
       delete planDraft.targets[el.dataset.id];
@@ -1628,6 +1959,7 @@
       openModal("customExercise");
     },
     customFromPicker() {
+      modal.scrollTop = $("#picker-results").scrollTop;
       openModal("customExercise", { returnTo: C.clone(modal) });
     },
     editCustom(el) {
@@ -1654,16 +1986,21 @@
       modal = null;
       closeModal();
       if (returnTo) {
-        returnTo.selected = [...new Set([...(returnTo.selected || []), id])];
+        returnTo.selected =
+          returnTo.target === "swap"
+            ? [id]
+            : [...new Set([...(returnTo.selected || []), id])];
         returnTo.category = "自定义";
         returnTo.query = "";
+        returnTo.scope = "";
+        returnTo.gear = "全部";
+        returnTo.scrollTop = 0;
         openModal("picker", returnTo);
       } else {
         libraryScope = "";
         category = "自定义";
         search = "";
         equipment = "全部";
-        favoritesOnly = false;
         visit("movements");
         render();
       }
@@ -1690,7 +2027,7 @@
       category = "自定义";
       search = "";
       equipment = "全部";
-      favoritesOnly = false;
+      libraryScope = "";
       renderModal();
       if (tab === "movements") render();
       toast("动作已恢复");
@@ -1702,18 +2039,29 @@
           ? s.favorites.filter((x) => x !== id)
           : [...s.favorites, id];
       });
-      renderModal();
-      if (tab === "movements")
+      const saved = data.favorites.includes(id);
+      el.setAttribute("aria-pressed", String(saved));
+      el.innerHTML = icon("star") + (saved ? "已收藏" : "收藏");
+      if (tab === "movements") {
         $("#movement-results").innerHTML = movementResults();
+        returnFocus =
+          [
+            ...document.querySelectorAll(
+              '#movement-results [data-action="detail"]',
+            ),
+          ].find((button) => button.dataset.id === id) ||
+          $('.scopes [aria-pressed="true"]');
+      }
     },
     showFavorites() {
-      libraryScope = "";
+      libraryScope = "收藏";
       visit("movements");
-      favoritesOnly = true;
       category = "全部";
       search = "";
       equipment = "全部";
+      limit = 45;
       render();
+      window.scrollTo(0, 0);
     },
     allPlans() {
       if (data.active) return openModal("managePlans");
@@ -1723,6 +2071,32 @@
     },
     session(el) {
       openModal("session", { id: el.dataset.id });
+    },
+    historyPicker() {
+      openModal("historyPicker");
+    },
+    historyRecent() {
+      updateHistoryScope(false);
+    },
+    historyWeek() {
+      updateHistoryScope(true);
+    },
+    moreHistory() {
+      modal.limit = (modal.limit || 24) + 24;
+      $("#repeat-list").innerHTML = RijiFootprint.repeatList(data, modal);
+    },
+    historyCalendar() {
+      closeModal();
+      RijiFootprint.showCalendar();
+      visit("history");
+      render();
+      window.scrollTo(0, 0);
+    },
+    copyHistory: requestCopy,
+    repeatSession: requestCopy,
+    appendHistory() {
+      if (modal?.type === "copyPrompt")
+        startCopy({ ...modal.source, append: true });
     },
     deleteSession(el) {
       openModal("confirm", {
@@ -1740,35 +2114,6 @@
       closeModal();
       render();
       toast("记录已删除");
-    },
-    repeatSession(el) {
-      if (data.active) throw Error("已有进行中的训练，请先完成或放弃");
-      const w = data.sessions.find((x) => x.id === el.dataset.id);
-      let s = C.startWorkout(
-        data,
-        { title: w.title, date: el.dataset.day || C.dateKey() },
-        catalog(),
-      );
-      if (w.planId) s.active.planId = w.planId;
-      const map = new Map(w.exercises.map((e) => [e.id, C.uid()]));
-      s.active.exercises = C.clone(w.exercises).map((e) => ({
-        ...e,
-        id: map.get(e.id),
-        pair: map.get(e.pair),
-        sets: e.sets.map(({ type, reps, weight, seconds }) => ({
-          type,
-          reps,
-          weight,
-          seconds,
-          id: C.uid(),
-          done: false,
-        })),
-      }));
-      persist(s);
-      selectedDay = s.active.date;
-      visit("training");
-      closeModal();
-      render();
     },
     stats() {
       openModal("stats");
@@ -1986,24 +2331,21 @@
     if (el.id === "rest-seconds") return syncRestChoice();
     if (el.id === "movement-search") {
       search = el.value;
-      limit = 45;
-      if (search && category !== "全部") {
-        category = "全部";
-        document
-          .querySelectorAll(".cat")
-          .forEach((x) =>
-            x.classList.toggle("active", x.dataset.value === "全部"),
-          );
-      }
-      $("#movement-results").innerHTML = movementResults();
+      el.nextElementSibling.hidden = !search;
+      if (search) category = "全部";
+      refreshLibrary();
     } else if (el.id === "picker-search") {
       modal.query = el.value;
+      el.nextElementSibling.hidden = !modal.query;
       if (el.value) {
         modal.category = "全部";
         $("#picker-category").value = "全部";
       }
-      modal.limit = 60;
-      $("#picker-results").innerHTML = pickerResults();
+      refreshPicker();
+    } else if (el.id === "history-search") {
+      el.nextElementSibling.hidden = !el.value;
+      modal.query = el.value;
+      updateHistoryScope(modal.lastWeek);
     } else if (el.id === "plan-name") {
       planDraft.name = el.value;
     } else if (el.dataset.target) {
@@ -2011,6 +2353,8 @@
         goal = planDraft.targets[planId];
       if (el.value === "" && ["weight", "high"].includes(target))
         delete goal[target];
+      else if (target === "weight")
+        goal.weight = C.totalWeight(goal, el.valueAsNumber);
       else goal[target] = Number(el.value);
       el.closest(".plan-exercise").querySelector("small").textContent =
         targetSummary(goal, movement(planId));
@@ -2030,11 +2374,12 @@
       safe(() => training.updateNumber(el));
     } else if (el.id === "pick-gear") {
       modal.gear = el.value;
-      $("#picker-results").innerHTML = pickerResults();
+      modal.category = categoryForGear(modal.category || "胸", modal.gear);
+      $("#picker-category").value = modal.category;
+      refreshPicker();
     } else if (el.id === "picker-category") {
       modal.category = el.value;
-      modal.limit = 60;
-      $("#picker-results").innerHTML = pickerResults();
+      refreshPicker();
     } else if (el.id === "import-file") {
       const file = el.files[0];
       if (file) {
@@ -2112,7 +2457,7 @@
         if (
           event.touches.length !== 1 ||
           event.target.closest(
-            "input,textarea,select,canvas,.exercise-head .thumb,.fp-dial,.fp-long,.journey-viewport,.chips,.jump-list,.rp-styles,.rp-sizes",
+            "input,textarea,select,canvas,.exercise-head .thumb,.fp-dial,.fp-long,.journey-viewport,.chips,.jump-list,.picked-list,.rp-styles,.rp-sizes",
           )
         )
           return;

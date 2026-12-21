@@ -1,0 +1,930 @@
+[
+  {
+    "id": "benchpress",
+    "sourceId": "EIeI8Vf",
+    "name": "Barbell Bench Press",
+    "version": "b131180363",
+    "sha256": "0d743efd1b73560fb01a3b88224c6036392f57ee89133ec874807cf48684e924",
+    "thumbFrame": 5
+  },
+  {
+    "id": "dumbellpress",
+    "sourceId": "SpYC0Kp",
+    "name": "Dumbbell Bench Press",
+    "version": "f62deebca0",
+    "sha256": "d4fca921bad795176d411df66e99caa861959b8d60136957b03375ec0cb42b24",
+    "thumbFrame": 5
+  },
+  {
+    "id": "upperdumbellpress",
+    "sourceId": "ns0SIbU",
+    "name": "Dumbbell Incline Bench Press",
+    "version": "ab43ec75b7",
+    "sha256": "61481ae7ca04bb82d716b8944543f7ff43fd0f9974379978980b9991707e4344",
+    "thumbFrame": 5
+  },
+  {
+    "id": "incline-benchpress",
+    "sourceId": "3TZduzM",
+    "name": "Barbell Incline Bench Press",
+    "version": "67d2cfe2bb",
+    "sha256": "c245273acdc0b30a8f12dec6b413d86d8cf8f1b919f35a67d576fe8035578cf5",
+    "thumbFrame": 5
+  },
+  {
+    "id": "machinepress",
+    "sourceId": "WbNq5Xu",
+    "name": "Machine Chest Press",
+    "version": "af9861e105",
+    "sha256": "0e17b618d65d859987864c98ba42b49d00ebc2ba688a51c353848c9a1d4b001e",
+    "thumbFrame": 5
+  },
+  {
+    "id": "smithpress",
+    "sourceId": "trqKQv2",
+    "name": "Smith Bench Press",
+    "version": "6fbb882e18",
+    "sha256": "40094fcc3c18b29b6b00fa6ad28c6db4eda5c0c471ac0d744df9d5a927be7b3a",
+    "thumbFrame": 5
+  },
+  {
+    "id": "fly",
+    "sourceId": "yz9nUhF",
+    "name": "Dumbbell Fly",
+    "version": "e0ab79dd83",
+    "sha256": "6366501c124e0f86163dfbfb0c4977e5f423da8a8c3dc9906a785ac14e055a09",
+    "thumbFrame": 5
+  },
+  {
+    "id": "machinefly",
+    "sourceId": "pec-deck",
+    "name": "Pec Deck",
+    "version": "201be55760",
+    "sha256": "399efb3e275e92197d27fb703d62b6a4172f036ecbbdca397e533dd841b86e0a",
+    "thumbFrame": 4
+  },
+  {
+    "id": "cablefly",
+    "sourceId": "0CXGHya",
+    "name": "Cable Crossover",
+    "version": "f5ffea3d05",
+    "sha256": "952a44c5baff0ddeb358b97dfacc08d62de40e893460837d130b7c5b83a89267",
+    "thumbFrame": 5
+  },
+  {
+    "id": "bardips",
+    "sourceId": "9WTm7dq",
+    "name": "Chest Dip",
+    "version": "20f2df05aa",
+    "sha256": "3edf244ce6d1f08a897c3466049bce3212605aae61fe7c7f014557cf4aaf1b96",
+    "thumbFrame": 5
+  },
+  {
+    "id": "pushup-xunji",
+    "sourceId": "I4hDWkc",
+    "name": "Push-up",
+    "version": "c24774bec2",
+    "sha256": "71f050e331194bc2062ffa03ce3074644e60304569129e9a92ca1c9a58544ad0",
+    "thumbFrame": 5
+  },
+  {
+    "id": "knee-push-up-fz",
+    "sourceId": "knee-push-up",
+    "name": "Knee Push-up",
+    "version": "c605139f71",
+    "sha256": "ed3973e3b9e653b298cd3035f116ae297fb93a9bef6378f1beb2b8c98b317e3b",
+    "thumbFrame": 5
+  },
+  {
+    "id": "pulldown",
+    "sourceId": "wide-grip-lat-pulldown",
+    "name": "Wide-Grip Lat Pulldown",
+    "version": "3c7f8e7797",
+    "sha256": "6f686eab3012d9891c3aa72218d88d6064e2a92ad428f272fe25af87caa9f8ee",
+    "thumbFrame": 4
+  },
+  {
+    "id": "closepulldown",
+    "sourceId": "close-grip-lat-pulldown",
+    "name": "Close-Grip Lat Pulldown",
+    "version": "834206a6e8",
+    "sha256": "818404c0f8775cb854a71c6787f8e89fcb5eddbde4ab59aa3797f480f822182c",
+    "thumbFrame": 5
+  },
+  {
+    "id": "barbellrow",
+    "sourceId": "eZyBC3j",
+    "name": "Barbell Bent Over Row",
+    "version": "919aae3e9b",
+    "sha256": "0e6de18b11dfc22fde554baf885a2a955a4a6a3c4944fc1626acfdfc01ec3db6",
+    "thumbFrame": 5
+  },
+  {
+    "id": "dumbellrowbench",
+    "sourceId": "one-arm-dumbbell-row",
+    "name": "One-Arm Dumbbell Row",
+    "version": "640dc04ee8",
+    "sha256": "55d58fe41056a14732d6d16aa6f064c69be3d985d09f43e68174d51287bbac02",
+    "thumbFrame": 5
+  },
+  {
+    "id": "sit_cable_row",
+    "sourceId": "fUBheHs",
+    "name": "Cable Seated Row",
+    "version": "21405a6e14",
+    "sha256": "4839a7e30d9dcf278565c09826e9de96870cde1f3bc780db1cd6dac981e1d823",
+    "thumbFrame": 5
+  },
+  {
+    "id": "machinerowling",
+    "sourceId": "7I6LNUG",
+    "name": "Machine Seated Row",
+    "version": "ab7e242bad",
+    "sha256": "1ff82f99d1faa3e853be49ea28972490d2348aba7bc80688d9ef856d2b34818b",
+    "thumbFrame": 5
+  },
+  {
+    "id": "tbar_row",
+    "sourceId": "aaXr7ld",
+    "name": "T-Bar Row",
+    "version": "1493b90e00",
+    "sha256": "b7308244242974075929c1020a5d3f5f26e09e9ae3579a6eda4e2bc511ab2547",
+    "thumbFrame": 5
+  },
+  {
+    "id": "weight_pullup",
+    "sourceId": "lBDjFxJ",
+    "name": "Pull-up",
+    "version": "8bb60626c6",
+    "sha256": "6dde094e00f9b35482e9f1aea1e67382ef34af382f2c78f89d9b20364833bfaa",
+    "thumbFrame": 5
+  },
+  {
+    "id": "weight_reverse_pullup",
+    "sourceId": "T2mxWqc",
+    "name": "Chin-up",
+    "version": "7c692332eb",
+    "sha256": "b03245912697298f800106d8fadee409287cfd0ebda40f298de497eb2f05f0d7",
+    "thumbFrame": 4
+  },
+  {
+    "id": "weight_reverse_pullup_heping",
+    "sourceId": "kiJ4Z2K",
+    "name": "Assisted Pull-up",
+    "version": "57729ea24b",
+    "sha256": "232d379505bcbc4fd0b522cfe5cdaab30831728a384258731ade6174116c9ca1",
+    "thumbFrame": 4
+  },
+  {
+    "id": "rollpulldown",
+    "sourceId": "straight-arm-pulldown",
+    "name": "Straight-Arm Pulldown",
+    "version": "5cbf972383",
+    "sha256": "86884068256d4671a3bde870a40d23e07caa267f75f809bf4a29aa512d85e1a0",
+    "thumbFrame": 4
+  },
+  {
+    "id": "squat",
+    "sourceId": "qXTaZnJ",
+    "name": "Barbell Full Squat",
+    "version": "53cf292151",
+    "sha256": "ebdf9b995b0bf6ed4ef7096c5dad768684918e7e7a9c11d0cc576ad5041d49b0",
+    "thumbFrame": 4
+  },
+  {
+    "id": "deadlift",
+    "sourceId": "ila4NZS",
+    "name": "Barbell Deadlift",
+    "version": "e992ac31f2",
+    "sha256": "44d87c9dc148ee4237fbf5aba9b22ae439d90232d5b6bfc1e4d8fd458a9b98ed",
+    "thumbFrame": 5
+  },
+  {
+    "id": "Sumo-Deadlift",
+    "sourceId": "KgI0tqW",
+    "name": "Barbell Sumo Deadlift",
+    "version": "c42a60b588",
+    "sha256": "8f443698e482107a2c9330c95f5613d815dfa3c1363e812f2d57cae3eb2ba37f",
+    "thumbFrame": 5
+  },
+  {
+    "id": "romaniadeadlift",
+    "sourceId": "wQ2c4XD",
+    "name": "Barbell Romanian Deadlift",
+    "version": "ffb5721ac2",
+    "sha256": "4ce9904369195cdc59fd58c6b0937dece7113e7c538e68458bdf6418a59d0133",
+    "thumbFrame": 6
+  },
+  {
+    "id": "hackssssquat",
+    "sourceId": "hack-squat-machine",
+    "name": "Hack Squat",
+    "version": "0c9fcbb081",
+    "sha256": "58e142548a33c4179c5bdd84ba77bdddfaa98e0daf0149027ad3dfb783a533ac",
+    "thumbFrame": 5
+  },
+  {
+    "id": "smithsquat",
+    "sourceId": "NNoHCEA",
+    "name": "Smith Full Squat",
+    "version": "f3712f1e5d",
+    "sha256": "bd98a4b2b88a0cb9b5c1820fe674a8009eb864a3f02e52d4c19843409a6830fe",
+    "thumbFrame": 5
+  },
+  {
+    "id": "Barbell-Front-Squat",
+    "sourceId": "zG0zs85",
+    "name": "Barbell Front Squat",
+    "version": "da261bd1e5",
+    "sha256": "68ee5116dc031ca47a9b164659a42e90b8d24dfaca0547c0a5e00150dc05ccb6",
+    "thumbFrame": 6
+  },
+  {
+    "id": "17601201-Dumbbell-Goblet-Squat_Thighs",
+    "sourceId": "yn8yg1r",
+    "name": "Dumbbell Goblet Squat",
+    "version": "5f3e682e33",
+    "sha256": "3b77f155f6127a02165d934b8a19b853b7795aca700d380ad40693a666447f7b",
+    "thumbFrame": 5
+  },
+  {
+    "id": "leg_curl_linedown",
+    "sourceId": "C5jncD2",
+    "name": "Lying Leg Curl",
+    "version": "36eb60c324",
+    "sha256": "e11b3ce4cee7c826bf043824ac3245268a5152e5294c78596f5fafb96dc36868",
+    "thumbFrame": 5
+  },
+  {
+    "id": "Lever-Seated-Leg",
+    "sourceId": "seated-leg-curl",
+    "name": "Seated Leg Curl",
+    "version": "82ef56d575",
+    "sha256": "fff25ec334f0c5bb68847f6be4780e5c9a988a9351a3e41a14ac2f35e343e918",
+    "thumbFrame": 5
+  },
+  {
+    "id": "legextendtion",
+    "sourceId": "leg-extension",
+    "name": "Leg Extension",
+    "version": "57baf3103b",
+    "sha256": "c5253117140b83b47237fa57da6b5eccb8de94449020c4fbc49fa4f7ea506f47",
+    "thumbFrame": 5
+  },
+  {
+    "id": "legpress_machine",
+    "sourceId": "7zdxRTl",
+    "name": "Leg Press",
+    "version": "a36bdea677",
+    "sha256": "f4da5a78a73c26b13480b79f736a4bf7dc77f32aa38a0946d145d46f40afdca3",
+    "thumbFrame": 5
+  },
+  {
+    "id": "langes",
+    "sourceId": "barbell-lunge",
+    "name": "Barbell Lunge",
+    "version": "abbe0b3c26",
+    "sha256": "034734d00204c7484180918ee847385e84a2ca5a1d966121cc11b1a9fea27596",
+    "thumbFrame": 3
+  },
+  {
+    "id": "11971201-Squat-m_Thighs_small.mp4",
+    "sourceId": "6YUfHPL",
+    "name": "Bodyweight Squat",
+    "version": "a3531cf8dc",
+    "sha256": "0a6659b7fd7b4b0f7ac17afe0865c90898320a943ce0b2785b09698a2bdfe692",
+    "thumbFrame": 5
+  },
+  {
+    "id": "hiptrust",
+    "sourceId": "hip-thrust",
+    "name": "Hip Thrust",
+    "version": "4602a4a92c",
+    "sha256": "f16d73cf284162e084e30bbbd90c5c124cc52a15797130e606024fea596c3881",
+    "thumbFrame": 5
+  },
+  {
+    "id": "smith_hiptrust",
+    "sourceId": "CqhoytW",
+    "name": "Smith Hip Thrust",
+    "version": "a3a93379c2",
+    "sha256": "4d13761a8425d41233f48ffb80cba1362e78bd6d151c306d7aad1d76770ec373",
+    "thumbFrame": 5
+  },
+  {
+    "id": "leg_spred",
+    "sourceId": "hip-abduction-machine",
+    "name": "Hip Abduction Machine",
+    "version": "48a636df52",
+    "sha256": "7a845c07664a4251cd0ad659dbed9f2ed5e6dfb1c53a431627e99cb70a07ec5b",
+    "thumbFrame": 5
+  },
+  {
+    "id": "leg_press_in",
+    "sourceId": "hip-adduction-machine",
+    "name": "Hip Adduction Machine",
+    "version": "a857cbb4ac",
+    "sha256": "56e469ab0bca287420f8973e853d06e0f85877c2d365ac6b71024b61110bd0f8",
+    "thumbFrame": 5
+  },
+  {
+    "id": "f_s_f294",
+    "sourceId": "glute-bridge",
+    "name": "Glute Bridge",
+    "version": "f7775db441",
+    "sha256": "ea946fc87066cae0970198543cda0ee3ee97d5f47cd9783a7cb989ae6ce97228",
+    "thumbFrame": 4
+  },
+  {
+    "id": "shoulderpress",
+    "sourceId": "3d7wHyd",
+    "name": "Seated Dumbbell Shoulder Press",
+    "version": "793c156833",
+    "sha256": "6989d3ab1ea365630b1953973bd37bf89fbeb35f58314d6c5326d7445758c2dd",
+    "thumbFrame": 4
+  },
+  {
+    "id": "laderrow",
+    "sourceId": "DsgkuIt",
+    "name": "Dumbbell Lateral Raise",
+    "version": "41de9ca730",
+    "sha256": "dcd0201730f805931b0fc69e1e326e1cf46ef566cc90bb43e5f248edee992018",
+    "thumbFrame": 5
+  },
+  {
+    "id": "frontraise",
+    "sourceId": "3eGE2JC",
+    "name": "Dumbbell Front Raise",
+    "version": "5c17e01c0f",
+    "sha256": "f5a0c7934c5654223da5acac2f21b7a1403e2ee4c8da793ecb7d9e011935f677",
+    "thumbFrame": 5
+  },
+  {
+    "id": "sideladerrow",
+    "sourceId": "v1qBec9",
+    "name": "Dumbbell Rear Lateral Raise",
+    "version": "0e10dd6058",
+    "sha256": "5db48669bbc29afbacb041cca0b019380acbae926faa723fbd4062878c0a52c9",
+    "thumbFrame": 5
+  },
+  {
+    "id": "barbell_showlderpress",
+    "sourceId": "Kyd9Rz5",
+    "name": "Barbell Standing Wide Military Press",
+    "version": "6d9e6669c4",
+    "sha256": "c9aac3c3a7c256e50a56924264573d8544b9c061ae21414e01e1b4d4079eab45",
+    "thumbFrame": 5
+  },
+  {
+    "id": "machineshoulderpress",
+    "sourceId": "67n3r98",
+    "name": "Lever Shoulder Press",
+    "version": "ecb7d348c9",
+    "sha256": "604114bb35833173a82ccd1c79612710a8d3cc6e16e5a11277a6246384a05ea7",
+    "thumbFrame": 4
+  },
+  {
+    "id": "Lever-Seated-Reverse-Fly",
+    "sourceId": "myfUsKf",
+    "name": "Machine Reverse Fly",
+    "version": "ba335c2245",
+    "sha256": "3d6c29f0c7d960e92afbd820d92b8e34d354b57613f8d9ebed83beed202851d5",
+    "thumbFrame": 5
+  },
+  {
+    "id": "arnold_shoulderpress",
+    "sourceId": "Xy4jlWA",
+    "name": "Dumbbell Arnold Press",
+    "version": "af261599a1",
+    "sha256": "633fecbf803c139428d74d8048c13ae73691f81283814c1d3000448779679479",
+    "thumbFrame": 5
+  },
+  {
+    "id": "face-pullingg",
+    "sourceId": "face-pull",
+    "name": "Face Pull",
+    "version": "e9872cd973",
+    "sha256": "deaef3f3b72c268ccc076b4edee7d878bfa18b5e3b60feb5e5e35752a6038295",
+    "thumbFrame": 5
+  },
+  {
+    "id": "dumbbellcurl",
+    "sourceId": "NbVPDMW",
+    "name": "Dumbbell Biceps Curl",
+    "version": "f0003334e2",
+    "sha256": "acd32880d0e53f908423b90073d106421f720e227d83f732cdb8fb2077730e6f",
+    "thumbFrame": 5
+  },
+  {
+    "id": "barbellcrul",
+    "sourceId": "25GPyDY",
+    "name": "Barbell Curl",
+    "version": "3ad9390d86",
+    "sha256": "24010808bae5f615741c6a58b13d713ca35712e4843df8c13c443ad6f4e79dea",
+    "thumbFrame": 5
+  },
+  {
+    "id": "hammercurl",
+    "sourceId": "slDvUAU",
+    "name": "Dumbbell Hammer Curl",
+    "version": "1403cdc615",
+    "sha256": "a49f3026d25901d57238a3eaf7db5f240d1b45035354f3e0bdfd8ad5abf77a65",
+    "thumbFrame": 5
+  },
+  {
+    "id": "prechercurl",
+    "sourceId": "qOgPVf6",
+    "name": "Barbell Preacher Curl",
+    "version": "6c6529cdcc",
+    "sha256": "c85f561c03eb520d6f573574eb9f930cb8462cd5c772c4aa9f1d17fca8f24483",
+    "thumbFrame": 5
+  },
+  {
+    "id": "cablecurl",
+    "sourceId": "G08RZcQ",
+    "name": "Cable Curl",
+    "version": "31799ccbad",
+    "sha256": "1764d5f5c2370a3d3ce8ede10d67320e57f29ca70602a22817dd9865bdeb70ed",
+    "thumbFrame": 5
+  },
+  {
+    "id": "incline_dumbell_curl",
+    "sourceId": "incline-dumbbell-curl",
+    "name": "Incline Dumbbell Curl",
+    "version": "d2ab701ee0",
+    "sha256": "c54836ae4b7cf4caa452cb8268eddda4f753ea92ce7f44b4b02f2ae8399d2023",
+    "thumbFrame": 5
+  },
+  {
+    "id": "cablepulldowntrp",
+    "sourceId": "rope-tricep-pushdown",
+    "name": "Rope Tricep Pushdown",
+    "version": "6c8390c6be",
+    "sha256": "2a7dbefad4703b4cb9ac1b8a6a7b36ba05c560a0cdc13b09a4ed9ae457611a49",
+    "thumbFrame": 5
+  },
+  {
+    "id": "calble_overhead_pullup",
+    "sourceId": "2IxROQ1",
+    "name": "Cable Overhead Triceps Extension (Rope Attachment)",
+    "version": "2e9b53fa16",
+    "sha256": "0c926d9cf95cc539c9cb7fc9d3cd60342feb08725481c695a5c055c513af9ab1",
+    "thumbFrame": 5
+  },
+  {
+    "id": "vbar_pulldown",
+    "sourceId": "v-bar-pushdown",
+    "name": "V-Bar Triceps Pushdown",
+    "version": "959a43d2bf",
+    "sha256": "7f407e5e23f6d7484834efe5adc27aa6f08d56f56eadf6063800a81d3ee16b3e",
+    "thumbFrame": 4
+  },
+  {
+    "id": "bar_scullcrash",
+    "sourceId": "iZop9xO",
+    "name": "Barbell Lying Triceps Extension",
+    "version": "44c37d906d",
+    "sha256": "75e62e83a689954eb32b375ac96d540a3e30e421a29be557855848342f07fa8d",
+    "thumbFrame": 4
+  },
+  {
+    "id": "closegrip_barbell_press",
+    "sourceId": "J6Dx1Mu",
+    "name": "Barbell Close-grip Bench Press",
+    "version": "c7402d5e67",
+    "sha256": "e397ab1295ba075fcc070fa73ca932488a683e55d0728a8e2d4f804c4c49655c",
+    "thumbFrame": 5
+  },
+  {
+    "id": "f_s_f212",
+    "sourceId": "bJYHBIN",
+    "name": "Bodyweight Standing Calf Raise",
+    "version": "de83e137ad",
+    "sha256": "11b67189d0b26682cf4e12bce22e691d0afc7dfb1c67b62ceeb44afb04ca6329",
+    "thumbFrame": 5
+  },
+  {
+    "id": "abs-curl",
+    "sourceId": "TFqbd8t",
+    "name": "Crunch Floor",
+    "version": "81c5729e57",
+    "sha256": "77bd4b79f8e4127e520a6571adf17095b3c4cfece4dabc0259aa7f44d7aeda8c",
+    "thumbFrame": 5
+  },
+  {
+    "id": "leg-rise",
+    "sourceId": "lying-leg-raise",
+    "name": "Lying Leg Raise",
+    "version": "de0374de1e",
+    "sha256": "480ce7412aa83375dfd45912e499a8786a0b394352e7c690c50fa77109e22a3f",
+    "thumbFrame": 5
+  },
+  {
+    "id": "plank_recorder",
+    "sourceId": "plank-hold",
+    "name": "Plank",
+    "version": "2a15d22b16",
+    "sha256": "01e8e5de463f9b7632b650fd8274b16af1591e93ab016e8f912227eeb2498c8e",
+    "thumbFrame": 5
+  },
+  {
+    "id": "Cable-Kneeling-Crunch_Waist_small",
+    "sourceId": "WW95auq",
+    "name": "Cable Kneeling Crunch",
+    "version": "e5311bf1e5",
+    "sha256": "538de6affc0dfd9c4d9aad2ea7610d96532ac8f6f79eb0da93da3c9eef439eb2",
+    "thumbFrame": 5
+  },
+  {
+    "id": "04741201-Hanging-Straight-Leg-Hip-Raise_Waist",
+    "sourceId": "QOA0FD0",
+    "name": "Hanging Leg Raise",
+    "version": "014444e4e7",
+    "sha256": "818af339cc86ff4b66c16d4a304a20e1380e20ef97a60bbd1ce65f27aa3b9606",
+    "thumbFrame": 4
+  },
+  {
+    "id": "02761201-Dead-Bug_Waist",
+    "sourceId": "dead-bug",
+    "name": "Dead Bug",
+    "version": "b0c7cb1df7",
+    "sha256": "92b4f5006202cec263a242238d742f24f5911761057b1b1f3c0dfe440c789b53",
+    "thumbFrame": 3
+  },
+  {
+    "id": "48111201",
+    "sourceId": "side-plank-hold",
+    "name": "Side Plank",
+    "version": "980042e1a7",
+    "sha256": "5bf0706d66943039a4887a3d494b640bab131255cc7937e9c633fdca02a159aa",
+    "thumbFrame": 5
+  },
+  {
+    "id": "running",
+    "sourceId": "running",
+    "name": "Treadmill Run",
+    "version": "e8a0862554",
+    "sha256": "76608eb96bba1f90eab106abfc9b4ff3836c336b6343a1dd479d7da7d3fa4f21",
+    "thumbFrame": 6
+  },
+  {
+    "id": "bike",
+    "sourceId": "cycling",
+    "name": "Stationary Bike",
+    "version": "ecd23f66d4",
+    "sha256": "00e0c886a2d6d739e27439457a63f3823e8ec0584be5883d2fb99849e0ca2014",
+    "thumbFrame": 4
+  },
+  {
+    "id": "22621301-Rowing-machine",
+    "sourceId": "rowing",
+    "name": "Rowing Machine",
+    "version": "ae3440ca04",
+    "sha256": "c5503b09dcafcd592493de114ec1a559f3557ce5039c2855bc51a52acd2a378e",
+    "thumbFrame": 5
+  },
+  {
+    "id": "21411301-Walk-Elliptical-Cross-Trainer_Cardio_180",
+    "sourceId": "elliptical",
+    "name": "Elliptical Trainer",
+    "version": "04be4f6073",
+    "sha256": "9f7f526297e35217cefe38ecc08851c93b5b72f2007f944541e7e2a35651f770",
+    "thumbFrame": 5
+  },
+  {
+    "id": "23111201-Walking-on-Stepmill_Cardio_time",
+    "sourceId": "stair-climber",
+    "name": "Stair Climber",
+    "version": "b37fd5f0ab",
+    "sha256": "c482732723ee5256eddb0d9e547cf4d950aca8eb45f4fb5364249c5bc5c0c9b6",
+    "thumbFrame": 6
+  },
+  {
+    "id": "36661201221",
+    "sourceId": "treadmill-incline-walk",
+    "name": "Treadmill Incline Walk",
+    "version": "6c408e75b8",
+    "sha256": "060dbdd83b6846f82a0dfb55dc2974a7c6e716bd4eaf2ab3a322db68254ef054",
+    "thumbFrame": 5
+  },
+  {
+    "id": "decline-bar-benchpress",
+    "sourceId": "GrO65fd",
+    "name": "Barbell Decline Bench Press",
+    "version": "4b31acfa05",
+    "sha256": "fc55b085b401faddf894c715ae7b43b286e371eef56b8df9e53ec9acc0da8b6e",
+    "thumbFrame": 4
+  },
+  {
+    "id": "03191201-Dumbbell-Incline-Fly_Chest_small",
+    "sourceId": "incline-dumbbell-fly",
+    "name": "Incline Dumbbell Fly",
+    "version": "191067d1a9",
+    "sha256": "9dc64d9c37a6196f383d6922e5d473792df33fb842601551f01f2907bdc8e8dd",
+    "thumbFrame": 5
+  },
+  {
+    "id": "07571201-Smith-Incline-Bench-Press_Chest_small",
+    "sourceId": "smith-incline-bench-press",
+    "name": "Smith Incline Bench Press",
+    "version": "2e783111f4",
+    "sha256": "ad0291985929f770290656bf450bb9dacddb5760ff92145ee40cb728f25b7baa",
+    "thumbFrame": 5
+  },
+  {
+    "id": "bench_pullover",
+    "sourceId": "9XjtHvS",
+    "name": "Dumbbell Pullover",
+    "version": "c60d712ee0",
+    "sha256": "21adab53ea3ec8ccf1d2cd13f6c6df8264c6ada748c36ec74a59d1b57be57ea9",
+    "thumbFrame": 5
+  },
+  {
+    "id": "Cable-Bench-Press_Chest_small",
+    "sourceId": "flat-bench-cable-fly",
+    "name": "Flat Bench Cable Fly",
+    "version": "6f86002b98",
+    "sha256": "250ad73e727dac06eb136bf1a863645a8e04f360227854249070ab71afcd6129",
+    "thumbFrame": 4
+  },
+  {
+    "id": "02141201-Cable-Seated-One-Arm-Alternate-Row_Back_small.mp4",
+    "sourceId": "single-arm-cable-row",
+    "name": "Single-Arm Cable Row",
+    "version": "cfb2fb9443",
+    "sha256": "4e9620e1dda007f1b174ab0f8641610ee7a345117077504a78af6dbd35de01ab",
+    "thumbFrame": 4
+  },
+  {
+    "id": "incline-dumbbell-row",
+    "sourceId": "7vG5o25",
+    "name": "Dumbbell Incline Row",
+    "version": "45c1a59f6e",
+    "sha256": "146836a228d533dab2dc28fdb54352d7b6daeb36f64514d7fc5c27478c7c6284",
+    "thumbFrame": 4
+  },
+  {
+    "id": "30171201-Barbell-Pendlay-Row_Back",
+    "sourceId": "r0z6xzQ",
+    "name": "Barbell Pendlay Row",
+    "version": "b7eafee250",
+    "sha256": "0ab8fbe772a8495d7beb20be748da1cddcaeb8eb68066e07f45c4d72c17d8794",
+    "thumbFrame": 4
+  },
+  {
+    "id": "18651201",
+    "sourceId": "neutral-grip-pull-up",
+    "name": "Neutral-Grip Pull-up",
+    "version": "dd595990a7",
+    "sha256": "5be250c9660dc4e65e4a66da4fdb394f338665186a9f985bee22f6d87d89906a",
+    "thumbFrame": 5
+  },
+  {
+    "id": "08771201-45-degree-hyperextension-arms-in-front-of-chest_Back_small.mp4",
+    "sourceId": "8urJS9b",
+    "name": "Back Extension",
+    "version": "60f1b053fa",
+    "sha256": "790d96a6ed2adf9975d3f7ad3d3dddb1ed1deaeb6ecc0e49b94c15b480837008",
+    "thumbFrame": 5
+  },
+  {
+    "id": "07681301-Smith-Single-Leg-Split-Squat_thighs_180.gif",
+    "sourceId": "smith-machine-bulgarian-split-squat",
+    "name": "Smith Machine Bulgarian Split Squat",
+    "version": "26ec747de5",
+    "sha256": "4338dc1f46a69b8d3e7deed39a697d1f65caba13b7b4def5c2bc9b9d7db7c3d5",
+    "thumbFrame": 5
+  },
+  {
+    "id": "barbell-reverse-lunge",
+    "sourceId": "barbell-reverse-lunge",
+    "name": "Barbell Reverse Lunge",
+    "version": "7c68d92969",
+    "sha256": "da5ea447600c2a47e1a698ab630b3ec406daf584f94c3fc4829efbc02a7fe7b1",
+    "thumbFrame": 3
+  },
+  {
+    "id": "dumbelllanges",
+    "sourceId": "RRWFUcw",
+    "name": "Dumbbell Lunge",
+    "version": "67f6852899",
+    "sha256": "2a75912f1e57d639910e733df1b984c0184443a0fc88db099986a64cd3ea8f80",
+    "thumbFrame": 5
+  },
+  {
+    "id": "landmine-squat",
+    "sourceId": "landmine-squat",
+    "name": "Landmine Squat",
+    "version": "c62bdddb72",
+    "sha256": "ffea99384d72ab926e331d7c87f3fc63728773b19f9476caacd6bda003e330bf",
+    "thumbFrame": 4
+  },
+  {
+    "id": "dumbbell-romanian-deadlift",
+    "sourceId": "nUwVh7b",
+    "name": "Dumbbell Romanian Deadlift",
+    "version": "8e551b63b3",
+    "sha256": "210f717985dc2a5b47d9dc12ae281c993ba8322957ac3e08cc56f54c49293145",
+    "thumbFrame": 4
+  },
+  {
+    "id": "26351201-Dumbbell-Single-Leg-Deadlift-female_Hips",
+    "sourceId": "single-leg-romanian-deadlift",
+    "name": "Single-Leg Romanian Deadlift",
+    "version": "c8fb94f14e",
+    "sha256": "89220d997f4ec08f78fd4588c551c1ef214ed4e7d3500645cf700f55ce533675",
+    "thumbFrame": 4
+  },
+  {
+    "id": "Sled-45-Calf-Press_Calves",
+    "sourceId": "IeDEXTe",
+    "name": "Leg Press Calf Raise",
+    "version": "088747086f",
+    "sha256": "5799c301efdb17d3d8528cabe1302b2373ba1f23d256dcf0ef357d6427522260",
+    "thumbFrame": 4
+  },
+  {
+    "id": "Lever-Standing-Rear-Kick_Hips_small",
+    "sourceId": "machine-glute-kickback",
+    "name": "Machine Glute Kickback",
+    "version": "a5c3d1381f",
+    "sha256": "644adef0df1f7614d289f058a9052261cca10dfac51b6c1e02fcc42dba4135fc",
+    "thumbFrame": 5
+  },
+  {
+    "id": "08791201",
+    "sourceId": "cable-standing-hip-abduction",
+    "name": "Cable Standing Hip Abduction",
+    "version": "beddc99bc8",
+    "sha256": "e66032c906e3850d6fea4fdfa8b0919be0f20ece9ef384d19e5b663251d89120",
+    "thumbFrame": 4
+  },
+  {
+    "id": "12061201-Cable-pull-through_hips_small",
+    "sourceId": "OM46QHm",
+    "name": "Cable Pull Through (With Rope)",
+    "version": "1b9dea7a85",
+    "sha256": "02a43850cf659d8fce46874cdac102a2bdd381365a603d8a15ee03bd313fccfe",
+    "thumbFrame": 5
+  },
+  {
+    "id": "36801201.mp4",
+    "sourceId": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "version": "d91f52dad7",
+    "sha256": "edf76e7c4ad593715d1af9dd977a97934c0d7704bcba3697ac73006bdaa73256",
+    "thumbFrame": 2
+  },
+  {
+    "id": "cable_lader_row",
+    "sourceId": "goJ6ezq",
+    "name": "Cable Lateral Raise",
+    "version": "0c81889545",
+    "sha256": "00fa9461121a3203e07fa790b8465d9d4184e369e03c617edd643310fff3f739",
+    "thumbFrame": 4
+  },
+  {
+    "id": "05841201-Lever-Lateral-Raise_shoulder_small",
+    "sourceId": "machine-lateral-raise",
+    "name": "Machine Lateral Raise",
+    "version": "130b57085e",
+    "sha256": "94b02e6ce7e878398a61230f99c6d798e6b1e7566096c0125aa4b10bc2d2b183",
+    "thumbFrame": 4
+  },
+  {
+    "id": "f_s_f318",
+    "sourceId": "aqvSOQE",
+    "name": "Cable Reverse Fly",
+    "version": "0f3a09d165",
+    "sha256": "e8ffd32e8f04a9aa3e64863e6ac76020681cc4d328d6b752b69ff46bee2fe9ea",
+    "thumbFrame": 4
+  },
+  {
+    "id": "04061301-Dumbbell-Shrug_Back-FIX_180.gif",
+    "sourceId": "NJzBsGJ",
+    "name": "Dumbbell Shrug",
+    "version": "e3c730ca9e",
+    "sha256": "81ffd7812722753685cf23790c463c5c4dbf03da0dd06ae89fd1614794846707",
+    "thumbFrame": 5
+  },
+  {
+    "id": "dumbbell-sumo-squat",
+    "sourceId": "dumbbell-sumo-squat",
+    "name": "Dumbbell Sumo Squat",
+    "version": "152105521d",
+    "sha256": "71455c563488e9954d5165fcd7df88fdeed2d25f07928c56b333db2889e108ce",
+    "thumbFrame": 5
+  },
+  {
+    "id": "dumbbell-preacher-curl",
+    "sourceId": "dumbbell-preacher-curl",
+    "name": "Dumbbell Preacher Curl",
+    "version": "72f6c5e8d3",
+    "sha256": "146fb83efd3f9958ab47e3262b8cc105de5f856da020fae7b2e1ec45cd311358",
+    "thumbFrame": 4
+  },
+  {
+    "id": "consontrade_curl",
+    "sourceId": "gvsWLQw",
+    "name": "Dumbbell Concentration Curl",
+    "version": "58d19166cd",
+    "sha256": "5fd3fc9fdf5c5cb9b3c04c0d24745b404787e1b689a384c137a36578c0e43ae2",
+    "thumbFrame": 5
+  },
+  {
+    "id": "zottman-curl",
+    "sourceId": "zottman-curl",
+    "name": "Zottman Curl",
+    "version": "7da8fae6e1",
+    "sha256": "1b5fcd433c0ea86b7937aead5d977ff9f9943c1a21e079dabe97594d947e2e4e",
+    "thumbFrame": 5
+  },
+  {
+    "id": "machine_tricep_extendsion",
+    "sourceId": "Ser9eQp",
+    "name": "Machine Triceps Extension",
+    "version": "f0bb2131d4",
+    "sha256": "8f83a647f04603ca67f6d9d2d8d4b7a08b831c7bfd2fa0c8475ca3654dfd9741",
+    "thumbFrame": 5
+  },
+  {
+    "id": "kickback",
+    "sourceId": "HEJ6DIX",
+    "name": "Dumbbell Triceps Kickback",
+    "version": "bda7c44a60",
+    "sha256": "f0cef14cd46beb5d40d4db33b9c2e3d22cb931d24e92642f210e00945f4dcc7b",
+    "thumbFrame": 4
+  },
+  {
+    "id": "one_arm_pull",
+    "sourceId": "single-arm-cable-pushdown",
+    "name": "Single-Arm Cable Pushdown",
+    "version": "ba28be8ddb",
+    "sha256": "890b952bf0f773b5a1929f7f51c924f165287e2f1d6afaba5152313a7facf26e",
+    "thumbFrame": 5
+  },
+  {
+    "id": "cable-hammer-curl",
+    "sourceId": "HPlPoQA",
+    "name": "Cable Hammer Curl (With Rope)",
+    "version": "085dcc7de5",
+    "sha256": "f216def69ab43e37485a51b9e5f0e5be6e382a06f78133db15c73d0835cce304",
+    "thumbFrame": 5
+  },
+  {
+    "id": "landmine-press",
+    "sourceId": "landmine-press",
+    "name": "Landmine Press",
+    "version": "87a2b3b7c6",
+    "sha256": "5084daf0a000a38f898aa79b6e71a1b66604a0209feebc147677ab65834a26de",
+    "thumbFrame": 5
+  },
+  {
+    "id": "seatd_barbell_showlderpress",
+    "sourceId": "kTbSH9h",
+    "name": "Barbell Seated Overhead Press",
+    "version": "eac5b8e4ae",
+    "sha256": "5af5195ef77b3481b8c955025a23b7e606abc3f64fee807c17fb559ad0db6fce",
+    "thumbFrame": 2
+  },
+  {
+    "id": "weighted-crunch",
+    "sourceId": "s8nrDXF",
+    "name": "Weighted Crunch",
+    "version": "79d90b1fb3",
+    "sha256": "a1f455eab154faaedd042333ba4ffdeb5c1eb4e219f4f3d236e9ddc13ebdacf5",
+    "thumbFrame": 4
+  },
+  {
+    "id": "12021201.mp4",
+    "sourceId": "pallof-press",
+    "name": "Pallof Press",
+    "version": "893a2a7ebb",
+    "sha256": "25806436d72c4cb82177de15e6ecd8392666745545bab9251bd028ab27246917",
+    "thumbFrame": 4
+  },
+  {
+    "id": "machine_curl",
+    "sourceId": "machine-biceps-curl",
+    "name": "Machine Biceps Curl",
+    "version": "a3b4617cd3",
+    "sha256": "1537f401312a8b45d148a41300e66966b71f681b2187eba80984cfbbfed4e902",
+    "thumbFrame": 4
+  },
+  {
+    "id": "Smith-Calf-Raise-v2_Calves",
+    "sourceId": "ywaNfuh",
+    "name": "Smith Calf Raise",
+    "version": "6888a99d17",
+    "sha256": "fe074a9b6e54a26e90c6c8561c748b9836a0e0246d38b59d9ba0fb52fd32ec0c",
+    "thumbFrame": 4
+  },
+  {
+    "id": "Cable-twist-up-downWaist_small",
+    "sourceId": "MvQPqVW",
+    "name": "Cable Woodchop",
+    "version": "c2ecf3d9df",
+    "sha256": "ed503fb5b741c569e5c59c98d2347bf0bae8a0de1fd4adad71590477ff0c41df",
+    "thumbFrame": 5
+  }
+]

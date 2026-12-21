@@ -140,7 +140,7 @@ final class TrainingViewController: UIViewController, WKUIDelegate, WKNavigation
         case "previous": return (try? store.get().previous()) ?? ""
         case "motionData":
             guard let path = value as? String,
-                  path.range(of: #"^animations/[0-9]{2}-[a-z0-9_-]+/animation\.webp$"#,
+                  path.range(of: #"^animations/[0-9]{2,3}-[a-z0-9_-]+/animation\.webp$"#,
                              options: .regularExpression) != nil,
                   let data = try? Data(contentsOf: assetRoot.appendingPathComponent(path)),
                   data.count <= 2 * 1024 * 1024 else { return "" }
@@ -256,8 +256,8 @@ final class TrainingViewController: UIViewController, WKUIDelegate, WKNavigation
     private func applyTheme(_ isLight: Bool) {
         light = isLight
         // Keep inherited system traits separate from the user's page palette.
-        view.backgroundColor = isLight ? UIColor(red: 246/255, green: 246/255, blue: 248/255, alpha: 1)
-            : UIColor(red: 40/255, green: 39/255, blue: 44/255, alpha: 1)
+        view.backgroundColor = isLight ? UIColor(red: 246/255, green: 247/255, blue: 246/255, alpha: 1)
+            : UIColor(red: 20/255, green: 23/255, blue: 22/255, alpha: 1)
         webView?.backgroundColor = view.backgroundColor
         setNeedsStatusBarAppearanceUpdate()
     }
