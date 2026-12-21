@@ -1,3 +1,5 @@
+7c620cb7bb26fcce93bdfefc6598c9687753ed5fb814b629f59b2832f60a230e  Riji-2.1.0.apk
+cc9c51756fafed78cc24ce6dbeffe0943c48ca81f02d6850ef20c510c458f09c  Riji-2.1.0-ios-unsigned.ipa
 4d9ae32dc0255effed207c43c02718b06fba04feeef0fa332fe1d5767c1dafae  Riji-2.0.1.apk
 0ac7401387679ae5f906b57f3d1bfbc46032beb97f2a50207a27eea9d81735ff  Riji-2.0.1-ios-unsigned.ipa
 5978efe58b05c58db65d2a1f50f9aa7b36cceccfffe5503c61156e3e30ef7cee  Riji-2.0.0.apk
