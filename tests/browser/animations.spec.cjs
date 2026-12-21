@@ -80,10 +80,14 @@ test("减少动态效果时显示封面，仍可手动播放；120 项均可打�
     await page.locator("#movement-search").fill(entry.name);
     await page.locator(`[data-action="detail"][data-id="${entry.id}"]`).click();
     const image = page.locator(".motion-image");
-    const tags = await page.locator(".detail-tags .tag").allTextContents();
+    // The first detail waits for its local guide script. allTextContents() takes
+    // an immediate snapshot, so first identify this exercise's rendered dialog.
+    await expect(image, entry.name).toHaveAttribute("src", entry.poster);
+    const labels = page.locator(".detail-tags .tag");
+    await expect(labels.first(), entry.name).toBeVisible();
+    const tags = await labels.allTextContents();
     expect(tags.length).toBeGreaterThan(0);
     expect(tags).toEqual([...new Set(tags)]);
-    await expect(image).toHaveAttribute("src", entry.poster);
     await expect(image).toHaveJSProperty("naturalWidth", entry.width);
     await expect(image).toHaveJSProperty("naturalHeight", entry.height);
     await page.getByRole("button", { name: "播放动画", exact: true }).click();
