@@ -65,7 +65,8 @@ for (const [i, entry] of entries.entries()) {
   const media = {
     index,
     source: match ? "OwnGym" : "Riji / MakeHuman CC0",
-    review: "pending",
+    review: match?.warning ? "flagged" : "pending",
+    ...(match?.warning ? { warning: match.warning } : {}),
     ...(match
       ? sizes[match.sourceId]
       : { width: 768, height: 896, frames: 72, durationMs: 3000 }),

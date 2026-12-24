@@ -42,6 +42,7 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.locator('[data-action="close"]').click();
   await page.locator('[data-action="customExercise"]').click();
   await page.locator("#custom-name").fill("自定义无图动作");
+  await page.locator("#custom-name").blur();
   await page.locator('[data-action="saveCustom"]').click();
   const missing = page.locator('[data-action="detail"][data-id^="custom-"]');
   await expect(missing.locator(".thumb-placeholder")).toHaveCount(1);
@@ -52,6 +53,7 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.getByRole("dialog").locator('[data-action="quickAdd"]').click();
   await expect(page.locator(".exercise-card")).toContainText("自定义无图动作");
   await page.locator('[data-field="weight"]').first().fill("20");
+  await page.locator('[data-field="weight"]').first().blur();
   await page.locator('[data-action="toggleSet"]').first().click();
   await page.locator('[data-action="finish"]').click();
   await page.locator('[data-action="confirmFinish"]').click();
@@ -62,7 +64,7 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.locator('[data-tab="me"]').click();
   await page.locator('[data-action="about"]').click();
   await expect(page.getByRole("dialog")).toContainText(
-    "120 个动作已配备离线动画",
+    "503 个动作已配备离线动画",
   );
   await expect(page.getByRole("dialog")).not.toContainText(
     /RepDB|MakeHuman|OwnGym/i,

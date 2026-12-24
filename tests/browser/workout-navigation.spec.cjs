@@ -55,14 +55,16 @@ test("收起不中断训练或休息，返回首页仍可查看计划，恢复�
   page: p,
 }) => {
   await begin(p);
+  await tap(p, "exerciseMenu");
+  await p.locator("#ex-note").fill("座椅 4 档");
+  await p.locator("#ex-note").blur();
+  await tap(p, "saveExercise");
   await p.locator("[data-field=weight]").first().fill("47.5");
+  await p.locator("[data-field=weight]").first().blur();
   await tap(p, "toggleSet");
   await tap(p, "timerPause");
   const before = await stored(p);
   const scrollY = await p.evaluate(() => {
-    const notes = document.querySelector("#workout-notes");
-    notes.value = "保留训练备注";
-    notes.dispatchEvent(new Event("input", { bubbles: true }));
     window.scrollTo(0, 230);
     const y = window.scrollY;
     if (!window.handleBack()) throw Error("训练中不应退出");
@@ -86,7 +88,7 @@ test("收起不中断训练或休息，返回首页仍可查看计划，恢复�
   await back(p);
   await tap(p, "resumeWorkout");
   expect(await p.evaluate(() => window.scrollY)).toBe(scrollY);
-  await expect(p.locator("#workout-notes")).toHaveValue("保留训练备注");
+  await expect(p.locator(".exercise-card").first()).toContainText("座椅 4 档");
   await expect(p.locator(".set-row.done")).toHaveCount(1);
   expect((await stored(p)).active.id).toBe(before.active.id);
   expect((await stored(p)).timer).toEqual(before.timer);
@@ -96,7 +98,7 @@ test("收起不中断训练或休息，返回首页仍可查看计划，恢复�
   await p.reload();
   await expect(p.locator(".running")).toBeVisible();
   await expect(p.locator("[data-field=weight]").first()).toHaveValue("47.5");
-  await expect(p.locator("#workout-notes")).toHaveValue("保留训练备注");
+  await expect(p.locator(".exercise-card").first()).toContainText("座椅 4 档");
   await tap(p, "discard");
   await tap(p, "confirmDiscard");
   await expect(action(p, "resumeWorkout")).toHaveCount(0);
@@ -131,6 +133,7 @@ test("关闭组间休息会取消已有定时及计划覆盖，时长留空后�
   await begin(p);
   await tap(p, "exerciseMenu");
   await p.locator("#ex-rest").fill("120");
+  await p.locator("#ex-rest").blur();
   await tap(p, "saveExercise");
   await tap(p, "toggleSet");
   expect((await stored(p)).timer.duration).toBe(120);
@@ -153,6 +156,7 @@ test("关闭组间休息会取消已有定时及计划覆盖，时长留空后�
   await tap(p, "saveRest");
   await tap(p, "exerciseMenu");
   await p.locator("#ex-rest").fill("");
+  await p.locator("#ex-rest").blur();
   await tap(p, "saveExercise");
   await p.locator(".check").nth(2).click();
   expect((await stored(p)).timer).toBeNull();
@@ -160,6 +164,7 @@ test("关闭组间休息会取消已有定时及计划覆盖，时长留空后�
   expect((await stored(p)).timer.duration).toBe(60);
   await tap(p, "timerSettings");
   await p.locator("#rest-seconds").fill("");
+  await p.locator("#rest-seconds").blur();
   await tap(p, "saveRest");
   expect((await stored(p)).timer).toBeNull();
 });
@@ -170,6 +175,7 @@ test("系统返回分层恢复计划草稿、动作设置和上一页，只在�
   await p.goto("/");
   await tap(p, "newPlan");
   await p.locator("#plan-name").fill("腿部");
+  await p.locator("#plan-name").blur();
   await tap(p, "planPicker");
   expect(await back(p)).toBe(true);
   await expect(p.locator("#plan-name")).toHaveValue("腿部");
@@ -183,6 +189,9 @@ test("系统返回分层恢复计划草稿、动作设置和上一页，只在�
   await begin(p);
   await tap(p, "exerciseMenu");
   await p.locator("#ex-note").fill("器械 3 档");
+  await tap(p, "swap");
+  await expect(p.locator("#ex-note")).not.toBeFocused();
+  await expect(p.locator("#ex-note")).toHaveValue("器械 3 档");
   await tap(p, "swap");
   await back(p);
   await expect(p.locator("#ex-note")).toHaveValue("器械 3 档");

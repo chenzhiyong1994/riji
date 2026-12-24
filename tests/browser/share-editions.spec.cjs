@@ -140,6 +140,7 @@ test("拾级按训练日比较上月，可换重点、恢复文案，切换训�
   await expect(caption).toHaveValue(/连续四周/);
   await caption.fill("自定义句子");
   await expect(canvas(page)).toHaveAttribute("aria-label", /自定义句子/);
+  await caption.blur();
   await focus(page).selectOption("");
   await expect(caption).toHaveValue("比 1 月多练了 3 天");
   await focus(page).selectOption("weeks");

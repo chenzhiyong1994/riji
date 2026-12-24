@@ -8,8 +8,10 @@ const begin = async (p, ids = ["benchpress"]) => {
   await p.goto("/");
   await click(p, "freeStart");
   for (const id of ids) {
-    if (id === "plank_recorder")
+    if (id === "plank_recorder") {
       await p.locator("#picker-search").fill("pingbanzhicheng");
+      await p.locator("#picker-search").blur();
+    }
     await p.locator('[data-action=pick][data-id="' + id + '"]').click();
   }
   await expect(act(p, "confirmPicker")).toBeInViewport({ ratio: 1 });
@@ -84,6 +86,7 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
   expect((await state(p)).active.exercises[0].sets).toHaveLength(2);
   await p.locator("[data-field=weight]").first().fill("60");
   await reps.fill("8");
+  await reps.blur();
   await click(p, "toggleSet");
   await click(p, "finish");
   await expect(p.getByRole("dialog")).toContainText("480 kg");
@@ -91,8 +94,9 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
   await click(p, "feeling");
   await expect(p.locator(".finish-page")).toContainText("480");
   await click(p, "editSession");
+  await expect(p.locator("#session-notes")).toHaveCount(0);
   await p.locator("#edit-0-0-reps").fill("9");
-  await p.locator("#session-notes").fill("记录 <&>");
+  await p.locator("#edit-0-0-reps").blur();
   await p
     .locator("#session-photo")
     .setInputFiles("app/src/main/assets/journey/mountain-dawn.png");
@@ -101,6 +105,7 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
   await expect(p.locator(".finish-page")).toContainText("540");
   const w = (await state(p)).sessions[0];
   expect(w.photo.startsWith("data:image/jpeg;base64,")).toBe(true);
+  expect(w.notes).toBe("");
   expect(w.feeling).toBe("轻松");
   expect(C.importBackup(C.exportBackup(await state(p))).sessions[0]).toEqual(w);
   await click(p, "sharePeriod");
@@ -123,6 +128,7 @@ test("动作替换、排序、交替组、RPE 和动作备注随重启保留", a
   await click(p, "moveDown");
   await click(p, "exerciseMenu");
   await p.locator("#ex-note").fill("2 档");
+  await p.locator("#ex-note").blur();
   await p.locator("#ex-pair").selectOption({ index: 1 });
   await click(p, "saveExercise");
   await click(p, "removeSet");
@@ -187,6 +193,7 @@ test("自动计时确认后以秒数结算，历史修正及备份替换前可�
   await click(p, "holdSet");
   await click(p, "endHold");
   await p.locator("#hold-value").fill("45");
+  await p.locator("#hold-value").blur();
   await click(p, "saveHold");
   await click(p, "finish");
   await expect(p.getByRole("dialog")).toContainText("45 秒");

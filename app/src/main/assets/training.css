@@ -376,10 +376,87 @@ body:has(.sheet) {
   background: var(--soft);
   color: var(--accent-ink);
 }
-.history-append {
+.workout-add {
+  margin: 4px 0 10px;
+}
+.workout-add button:only-child {
+  grid-column: 1 / -1;
+}
+.workout-add .icon {
+  color: var(--accent-ink);
+}
+.workout-add .secondary {
+  gap: 5px;
+  font-size: clamp(13px, 3.7vw, 15px);
+}
+.quick-swap {
+  flex: none;
+  min-width: 44px;
   min-height: 44px;
+  margin-right: -10px;
   justify-content: center;
-  margin-top: 6px;
+  font-weight: 600;
+}
+.substitute-label {
+  color: var(--accent-ink);
+}
+.substitute-settings {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 46px;
+  color: var(--text);
+  background: var(--panel);
+  border-radius: 12px;
+  font-size: 14px;
+  margin: 4px 0 8px;
+}
+.substitute-settings .icon {
+  color: var(--accent-ink);
+  width: 18px;
+  height: 18px;
+}
+.substitute-settings .grow {
+  text-align: right;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.substitute-info {
+  color: var(--muted);
+  margin: -4px 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.move-meta:has(.substitute-label) {
+  flex-wrap: wrap;
+}
+.swap-choice {
+  flex: 1;
+  align-self: center;
+  padding: 8px 0;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--accent-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remember-swap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  min-height: 44px;
+}
+.remember-swap input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
 }
 .live-options,
 .plan-tools,
@@ -578,10 +655,9 @@ body:has(.sheet) {
 }
 .set-row {
   display: grid;
-  grid-template-columns: 44px minmax(58px, 1.08fr) minmax(60px, 1.12fr) minmax(
-      48px,
-      1fr
-    ) 44px;
+  grid-template-columns:
+    44px minmax(58px, 1.08fr) minmax(60px, 1.12fr) minmax(48px, 1fr)
+    44px;
   gap: 8px;
   align-items: center;
   text-align: center;
@@ -1217,9 +1293,17 @@ body:has(.sheet) {
     border-radius: 0;
   }
   .picker-sheet:before,
+  .picker-sheet .substitute-info,
   .picker-sheet .scopes,
   .picker-sheet .picked-list:not([hidden]) {
     display: none;
+  }
+  .sheet.picker-sheet:has(.remember-swap) {
+    grid-template-rows: auto auto minmax(70px, 1fr) auto auto;
+  }
+  .picker-sheet .picked-list:has(.remember-swap) {
+    display: flex;
+    padding: 0;
   }
   .picker-sheet .sheet-header {
     position: absolute;
@@ -1252,7 +1336,8 @@ body:has(.sheet) {
   }
 }
 @media (max-height: 520px) and (min-width: 560px) {
-  .sheet.picker-sheet {
+  .sheet.picker-sheet,
+  .sheet.picker-sheet:has(.remember-swap) {
     position: relative;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto minmax(70px, 1fr) auto;
@@ -1275,6 +1360,32 @@ body:has(.sheet) {
     padding: 0;
     border: 0;
   }
+}
+/* A fixed input bar keeps the next set under the fingertip after dismissal.
+   Keep its scroll allowance even on blur, so the last row doesn't jump. */
+.running {
+  padding-bottom: 48px;
+}
+.set-controls {
+  position: fixed;
+  z-index: 31;
+  margin-inline: auto;
+  max-width: 690px;
+  padding: 4px 6px;
+  left: 12px;
+  right: 12px;
+  bottom: var(--bottom-gap);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 6px 28px #0003;
+}
+input:is([type="number"], [type="text"], [type="search"]),
+textarea {
+  transition:
+    border-color 140ms ease-out,
+    background-color 140ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

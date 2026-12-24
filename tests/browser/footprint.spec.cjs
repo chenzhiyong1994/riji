@@ -93,6 +93,7 @@ test("足迹按日月切换、跨月检索、趋势与日月分享使用真实�
   await search.fill("杠铃卧推");
   await expect(page.locator(".history-item")).toHaveCount(5);
   await search.fill("");
+  await search.blur();
   await page.locator('[data-fp="clear"]').click();
   await shot(page, "calendar-live");
   await page.getByRole("button", { name: "趋势", exact: true }).click();

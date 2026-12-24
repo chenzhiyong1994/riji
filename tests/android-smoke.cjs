@@ -50,6 +50,7 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
     page.locator(`[data-action="${action}"]`).first().click();
   await click("newWorkout");
   await page.locator("#new-title").fill("NATIVE-QA");
+  await page.locator("#new-title").blur();
   await click("startWorkout");
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click("confirmPicker");
@@ -60,6 +61,9 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await click("syncField");
   await expect(weights.last()).toHaveValue("35");
   await reps.first().fill("10");
+  await click("toggleSet");
+  await expect(reps.first()).not.toBeFocused();
+  await expect(page.locator(".check.done, .set-controls")).toHaveCount(0);
   await click("toggleSet");
   let saved = JSON.parse(await page.evaluate(() => NativeStore.load()));
   assert.equal(C.workoutStats(saved.active).volume, 350);
@@ -130,7 +134,36 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   assert.equal(repeated.active.exercises[0].sets[0].weight, 40);
   assert.equal(C.workoutStats(repeated.active).volume, 0);
   assert.deepEqual(repeated.sessions, saved.sessions);
+  await expect(page.locator("#workout-notes")).toHaveCount(0);
+  const additions = await page
+    .locator(".workout-add button")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().top),
+    );
+  assert.equal(additions.length, 2);
+  assert.equal(additions[0], additions[1]);
   await page.screenshot({ path: "qa/android-after-copy.png" });
+  await click("quickSwap");
+  await page.locator('[data-action="pick"][data-id="dumbellpress"]').click();
+  await click("confirmPicker");
+  await expect(page.locator(".exercise-card")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator(".exercise-head h3")).toHaveText("哑铃卧推");
+  const swapped = C.restore(await page.evaluate(() => NativeStore.load()));
+  const row = swapped.active.exercises[0];
+  assert.equal(row.originalExerciseId, "benchpress");
+  assert.equal(row.id, repeated.active.exercises[0].id);
+  assert.equal(row.sets.length, 1);
+  assert.deepEqual(C.substitutesFor(swapped, "dumbellpress"), ["benchpress"]);
+  assert.deepEqual(C.importBackup(C.exportBackup(swapped)), swapped);
+  await click("quickSwap");
+  await page.locator('[data-action="pick"][data-id="benchpress"]').click();
+  await click("confirmPicker");
+  await expect(page.locator(".exercise-head h3")).toHaveText("杠铃卧推");
+  assert.deepEqual(
+    C.restore(await page.evaluate(() => NativeStore.load())).active,
+    repeated.active,
+  );
   await click("discard");
   await click("confirmDiscard");
   await page.locator('[data-tab="history"]').click();
@@ -176,11 +209,13 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await page.locator("#body-weight").fill("72");
   await page.locator("#body-bodyFat").fill("20");
   await page.locator("#body-waist").fill("80");
+  await page.locator("#body-waist").blur();
   await click("saveBody");
   await click("newBody");
   await page.locator("#body-date").fill("2025-02-01");
   await page.locator("#body-weight").fill("70");
   await page.locator("#body-bodyFat").fill("18.3");
+  await page.locator("#body-bodyFat").blur();
   await click("saveBody");
   await device.shell("am force-stop local.jilian.app");
   await device.shell("am start -n local.jilian.app/.MainActivity");
@@ -243,6 +278,7 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
         checks: [
           "native_save",
           "weight_without_shortcuts",
+          "first_tap_dismisses_editing",
           "sync_completed_weight_and_reps",
           "per_side_preserves_total_and_backup",
           "rest_next_group_updates",
@@ -250,6 +286,8 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
           "back_minimize_resume",
           "finish_and_statistics",
           "repeat_history_today",
+          "inline_add_actions",
+          "substitute_and_restore_with_native_storage",
           "poster_export_and_share_cancel",
           "journey_history_details_export_and_back",
           "offline_animation",

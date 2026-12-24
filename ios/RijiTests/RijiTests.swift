@@ -306,7 +306,7 @@ final class RijiTests: XCTestCase {
 
     func testMotionDataIsRestrictedToPackagedAnimations() async throws {
         let valid = try await js("""
-            [1, 18, 120].every(index => {
+            [1, 18, 120, 121, 503].every(index => {
               const item = Object.values(EXERCISE_ANIMATIONS).find(m => m.index === index);
               return item && NativeStore.motionData(item.animation).startsWith('UklGR');
             })

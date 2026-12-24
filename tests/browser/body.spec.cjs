@@ -10,6 +10,7 @@ async function addBody(page, date, values) {
   await page.locator("#body-date").fill(date);
   for (const [key, value] of Object.entries(values))
     await page.locator(`#body-${key}`).fill(value);
+  await page.locator("input:focus").blur();
   await click(page, "saveBody");
 }
 
@@ -38,6 +39,7 @@ test("身体数据可独立测量、补录、编辑并在重启和备份后保�
   await expect(page.locator("#body-change")).toContainText("-1.5 个百分点");
   await click(page, "editBody");
   await page.locator("#body-bodyFat").fill("18.5");
+  await page.locator("#body-bodyFat").blur();
   await click(page, "saveBody");
   await expect(page.locator("#body-change")).toContainText("-2 个百分点");
   await page.reload();
@@ -97,10 +99,12 @@ test("旧身体记录可继续编辑，窄屏表单校验和失败保存不会�
   await expect(page.locator(".body-log")).toContainText("70 kg");
   await click(page, "editBody");
   await page.locator("#body-bodyFat").fill("105");
+  await page.locator("#body-bodyFat").blur();
   await click(page, "saveBody");
   await expect(page.locator("#toast")).toContainText("体脂率");
   await expect(page.locator("#body-weight")).toHaveValue("70");
   await page.locator("#body-bodyFat").fill("18");
+  await page.locator("#body-bodyFat").blur();
   await page.evaluate(() => {
     window.NativeStore = { save: () => false };
   });

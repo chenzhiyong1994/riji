@@ -88,6 +88,7 @@ test("训练日签合并当日记录，隐私选项和高清图片按预览输�
   );
   await choose(page, "tab", "text");
   await page.getByLabel("海报文案").fill("<i>自己的文字</i>");
+  await page.getByLabel("海报文案").blur();
   await page.getByLabel("主数字").selectOption("完成组数");
   await page.getByLabel("最常练动作名称").check();
   await expect(art(page)).toHaveAttribute("aria-label", /自己的文字.*私人动作/);

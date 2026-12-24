@@ -10,8 +10,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await click(page, "freeStart");
   await page.locator("#picker-search").fill("DB Bench Press");
+  await page.locator("#picker-search").blur();
   await page.locator("[data-action=pick][data-id=dumbellpress]").click();
   await page.locator("#picker-search").fill("倒蹬");
+  await page.locator("#picker-search").blur();
   await page.locator("[data-action=pick][data-id=legpress_machine]").click();
   await click(page, "confirmPicker");
 });
@@ -25,6 +27,8 @@ test("单边录入与总重显示可逆，重启、休息引导、修正历史�
     .locator("[data-field=weight]");
   await weights.first().fill("20");
   await click(page, "syncField");
+  await expect(weights.first()).toBeFocused();
+  await weights.first().blur();
   await click(page, "toggleSet");
   await expect(page.locator("#running-summary")).toContainText("200 kg");
   await click(page, "toggleWeightMode");
@@ -45,6 +49,10 @@ test("单边录入与总重显示可逆，重启、休息引导、修正历史�
   await expect(weights.first()).toHaveValue("25");
   await weights.nth(1).fill("37.5");
   await click(page, "toggleWeightMode");
+  await expect(weights.nth(1)).not.toBeFocused();
+  await expect(weights.nth(1)).toHaveValue("37.5");
+  await expect(page.locator(".weight-mode").first()).toHaveText("总重 kg");
+  await click(page, "toggleWeightMode");
   await expect(weights.nth(1)).toHaveValue("18.75");
   await expect(page.locator("#running-summary")).toContainText("250 kg");
   await expect(page.locator(".rest-next")).toContainText("单边 18.75 kg");
@@ -55,6 +63,7 @@ test("单边录入与总重显示可逆，重启、休息引导、修正历史�
   await expect(kg).toHaveValue("12.5");
   await kg.fill("11.25");
   await page.locator("#edit-0-0-reps").fill("8");
+  await page.locator("#edit-0-0-reps").blur();
   await click(page, "toggleEditWeight");
   await expect(kg).toHaveValue("22.5");
   await click(page, "toggleEditWeight");
@@ -82,6 +91,7 @@ test("单边目标随计划保存，超出总重上限的输入不会污染备�
   await weight.blur();
   await expect(weight).toHaveValue("0");
   await weight.fill("12.5");
+  await weight.blur();
   await click(page, "saveAsPlan");
   await expect(page.locator(".plan-exercise").first()).toContainText(
     "单边 12.5 kg",
@@ -93,6 +103,7 @@ test("单边目标随计划保存，超出总重上限的输入不会污染备�
   await expect(goal).toHaveValue("25");
   await click(page, "togglePlanWeight");
   await goal.fill("15");
+  await goal.blur();
   await click(page, "savePlan");
   const plan = (await read(page)).plans[0];
   expect(plan.targets.dumbellpress).toMatchObject({

@@ -60,7 +60,8 @@ test("计划目标优先于上次组数次数，重量仍可复用，计时和�
   assert.equal(next.active.exercises[0].sets[0].done, false);
   assert.equal(next.active.exercises[1].sets[0].seconds, 20);
   assert.equal(next.active.exercises[1].restSeconds, 60);
-  assert.match(next.active.notes, /每周两天/);
+  assert.match(next.plans[0].notes, /每周两天/);
+  assert.equal(next.active.notes, "");
   assert.deepEqual(C.restore(JSON.stringify(next)), next);
   const legacy = C.startPlan(
     s,

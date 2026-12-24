@@ -1002,7 +1002,7 @@
             "</label>",
         )
         .join("") +
-      "</div><p>作品默认隐藏动作名。训练备注、身体数据和具体时刻不会写入海报。</p></div>" +
+      "</div><p>作品默认隐藏动作名。身体数据和具体时刻不会写入海报。</p></div>" +
       '<div class="rp-sizes" data-rp-panel="size" hidden>' +
       Object.keys(formats)
         .map((r) =>

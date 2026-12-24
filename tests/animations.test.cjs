@@ -9,7 +9,7 @@ const source = path.resolve(__dirname, "../art/exercise-library");
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 
-test("120 个动作绑定男版动画或指定原片，安装包只含登记媒体", () => {
+test("503 个动作覆盖完整的男版目录与 4 份自制示范，安装包只含登记媒体", () => {
   const context = { window: {} };
   for (const file of ["catalog.js", "animation-catalog.js"])
     vm.runInNewContext(
@@ -19,9 +19,9 @@ test("120 个动作绑定男版动画或指定原片，安装包只含登记媒�
   const catalog = context.window.EXERCISE_ANIMATIONS;
   const manifest = read(path.join(assets, "animation-manifest.json"));
   const specs = read(path.join(source, "specs.json"));
-  assert.equal(Object.keys(catalog).length, 120);
-  assert.equal(manifest.count, 120);
-  assert.equal(manifest.files.length, 360);
+  assert.equal(Object.keys(catalog).length, 503);
+  assert.equal(manifest.count, 503);
+  assert.equal(manifest.files.length, 1509);
   const { owngym, riji } = manifest.sources;
   assert.equal(owngym.license, "CC-BY-4.0");
   assert.equal(owngym.baseUrl, "https://assets.owngym.app/gifs/male/");
@@ -33,9 +33,17 @@ test("120 个动作绑定男版动画或指定原片，安装包只含登记媒�
     "Lever-Seated-Calf-Raise",
   ]);
   const upstream = new Map(owngym.originals.map((e) => [e.id, e]));
-  assert.equal(upstream.size, 116);
-  assert.equal(new Set(owngym.originals.map((e) => e.sourceId)).size, 116);
-  assert.equal(new Set(owngym.originals.map((e) => e.sha256)).size, 116);
+  assert.equal(upstream.size, 499);
+  assert.equal(new Set(owngym.originals.map((e) => e.sourceId)).size, 499);
+  assert.equal(new Set(owngym.originals.map((e) => e.sha256)).size, 499);
+  // Snapshot of exercises.json, independent of our local ordering and translations.
+  const inventory = owngym.originals
+    .map((e) => [e.sourceId, e.name, e.version])
+    .sort();
+  assert.equal(
+    hash(JSON.stringify(inventory)),
+    "acbd5e74870e52e6ac8251b4dbfa6f1b6a5e8a376e89f9ff991e392da9c575b3",
+  );
   for (const source of Object.values(manifest.sources)) {
     assert.equal(
       hash(fs.readFileSync(path.join(assets, source.licensePath))),
@@ -56,7 +64,7 @@ test("120 个动作绑定男版动画或指定原片，安装包只含登记媒�
     JSON.stringify(context.window.MOVEMENTS.map((e) => e.id).sort()),
   );
   const registered = new Map(manifest.files.map((f) => [f.path, f]));
-  assert.equal(registered.size, 360);
+  assert.equal(registered.size, 1509);
   const animations = new Set();
   for (const [i, movement] of context.window.MOVEMENTS.entries()) {
     const spec = specs[i];
@@ -122,7 +130,7 @@ test("120 个动作绑定男版动画或指定原片，安装包只含登记媒�
       }
     }
   }
-  assert.equal(animations.size, 120);
+  assert.equal(animations.size, 503);
   const expected = [...registered.keys()];
   // Generated journey artwork has its own registry.
   const journeyArt = read(path.join(assets, "journey/manifest.json"));

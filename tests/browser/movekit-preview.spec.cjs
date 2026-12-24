@@ -22,12 +22,14 @@ test("开发页只在查看匹配动作时请求视频，失败后可用本地�
     await page.goto(origin);
     await expect(page.locator(".mk-notice")).toContainText("75");
     await page.locator("#movement-search").fill("器械下拉");
+    await page.locator("#movement-search").blur();
     await page
       .locator("[data-action=detail][data-id=machine_pulldown]")
       .click();
     await expect(page.locator(".mk-status")).toContainText("暂无对应");
     await page.locator("[data-action=close]").click();
     await page.locator("#movement-search").fill("BB Bench Press");
+    await page.locator("#movement-search").blur();
     expect(requests).toEqual([]);
     await page.locator("[data-action=detail][data-id=benchpress]").click();
     await expect(page.locator(".mk-status")).toContainText("已切换到日跻动画");

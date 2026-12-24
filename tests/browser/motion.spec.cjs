@@ -145,6 +145,7 @@ test("无对应新素材的器械下拉保留 72 帧，兼容未标尺寸的旧�
       delete original[key];
   });
   await page.locator("#movement-search").fill("器械下拉");
+  await page.locator("#movement-search").blur();
   await page
     .locator('[data-action="detail"][data-id="machine_pulldown"]')
     .click();

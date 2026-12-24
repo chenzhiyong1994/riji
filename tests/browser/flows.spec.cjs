@@ -19,18 +19,23 @@ test("训练记录、重启恢复、统计及备份可完整往返", async ({ pa
   await page.screenshot({ path: "qa/01-training.png", fullPage: true });
   await click(page, "newWorkout");
   await page.locator("#new-title").fill("测试推训练");
+  await page.locator("#new-title").blur();
   await click(page, "startWorkout");
   await page.locator("#picker-search").fill("杠铃卧推");
+  await page.locator("#picker-search").blur();
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click(page, "confirmPicker");
   await page.locator('[data-field="weight"]').nth(0).fill("60");
   await page.locator('[data-field="reps"]').nth(0).fill("10");
+  await page.locator('[data-field="reps"]').nth(0).blur();
   await page.locator('[data-action="toggleSet"]').nth(0).click();
   await page.locator('[data-field="weight"]').nth(1).fill("70");
   await page.locator('[data-field="reps"]').nth(1).fill("8");
+  await page.locator('[data-field="reps"]').nth(1).blur();
   await page.locator('[data-action="toggleSet"]').nth(1).click();
   await page.locator('[data-field="weight"]').nth(2).fill("999");
   await page.locator('[data-field="reps"]').nth(2).click();
+  await page.locator('[data-field="reps"]').nth(2).blur();
   await click(page, "addSet");
   await expect(page.locator('[data-field="weight"]')).toHaveCount(4);
   await expect(page.locator('[data-field="weight"]').nth(3)).toHaveValue("999");
@@ -89,6 +94,7 @@ test("动作搜索、离线演示、收藏、自定义动作与模版编辑", as
   await page.locator('[data-tab="movements"]').click();
   await page.locator("#movement-search").fill("卧推");
   await page.screenshot({ path: "qa/05-movements.png", fullPage: true });
+  await page.locator("#movement-search").blur();
   await page.locator('[data-action="detail"][data-id="benchpress"]').click();
   await expect(page.locator(".detail-image")).toHaveCount(1);
   await expect(page.locator(".detail-image").first()).toBeVisible();
@@ -105,6 +111,7 @@ test("动作搜索、离线演示、收藏、自定义动作与模版编辑", as
   await click(page, "close");
   await click(page, "customExercise");
   await page.locator("#custom-name").fill("测试自定义动作");
+  await page.locator("#custom-name").blur();
   await click(page, "saveCustom");
   await expect(page.locator("#movement-results")).toContainText(
     "测试自定义动作",
@@ -118,6 +125,7 @@ test("动作搜索、离线演示、收藏、自定义动作与模版编辑", as
   await page.locator('[data-tab="training"]').click();
   await click(page, "newPlan");
   await page.locator("#plan-name").fill("我的推训练");
+  await page.locator("#plan-name").blur();
   await click(page, "planPicker");
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await page
@@ -157,6 +165,7 @@ test("小屏布局无横向溢出，身体数据可保存和删除", async ({ pa
   await click(page, "newBody");
   await page.locator("#body-weight").fill("70.5");
   await page.locator("#body-waist").fill("82");
+  await page.locator("#body-waist").blur();
   await click(page, "saveBody");
   await expect(page.getByRole("dialog")).toContainText("70.5 kg");
   await click(page, "deleteBody");

@@ -354,20 +354,27 @@ window.RijiTraining = function (api) {
   const foldSummary = (e) =>
     `<div class="cap">✓ 完成 ${e.sets.length} 组 · ${amountLabel({ exercises: [e], startedAt: Date.now() })}</div>`;
   function exerciseCard(e) {
-    const target = currentPlan()?.targets?.[e.exerciseId],
+    const target = currentPlan()?.targets?.[C.slotId(e)],
       done = e.sets.filter((t) => t.done && C.validSet(e, t)).length,
       finished = e.sets.length && done === e.sets.length,
       collapsed = finished && folded.has(e.id),
       rest = restFor(e);
-    const plan = target
-      ? ` · ${target.sets} 组 × ${e.mode === "time" ? target.seconds + " 秒" : target.reps + (target.high ? "–" + target.high : "") + " 次"}`
-      : "";
+    const plan =
+      target && (e.mode === "time" ? target.seconds : target.reps)
+        ? ` · ${target.sets} 组 × ${e.mode === "time" ? target.seconds + " 秒" : target.reps + (target.high ? "–" + target.high : "") + " 次"}`
+        : "";
     return `<article class="exercise-card ${collapsed ? "folded" : ""}" data-card="${esc(e.id)}">
       <div class="row exercise-head">${thumb(movement(e.exerciseId))}
-        <button class="grow" data-action="detail" ${idAttr(e.exerciseId)}><h3>${esc(e.name)}</h3><small>${e.pair ? "超级组 · " : ""}${esc(e.category)}${plan} · ${rest ? rest + " 秒休息" : "不计时"}</small></button>
+        <button class="grow" data-action="detail" ${idAttr(e.exerciseId)}><h3>${esc(e.name)}</h3>${substituteLabel(e)}<small>${e.pair ? "超级组 · " : ""}${esc(e.category)}${plan} · ${rest ? rest + " 秒休息" : "不计时"}</small></button>
+        ${btn("quickSwap", "替补", "text-btn quick-swap", idAttr(e.id) + ` aria-label="替补动作，${esc(e.name)}"${e.sets.some((s) => s.done) ? " hidden" : ""}`)}
         ${finished ? foldButton(e.id, collapsed) : ""}${ib("exerciseMenu", "more", "动作选项", idAttr(e.id))}</div>
       ${collapsed ? foldSummary(e) : ""}
       <div class="exercise-body" ${collapsed ? "hidden" : ""}>${exerciseBody(e)}</div></article>`;
+  }
+  function substituteLabel(e) {
+    if (!e.originalExerciseId) return "";
+    const original = movement(e.originalExerciseId);
+    return `<small class="substitute-label">替代「${esc(original?.name || e.originalExerciseId)}」</small>`;
   }
   function exerciseBody(e) {
     const priorEx = prior(e);
@@ -416,9 +423,10 @@ window.RijiTraining = function (api) {
       </header>
       ${C.workoutStats(w).duration > 4 * 3600 ? btn("editActive", "已超过 4 小时，点此检查训练时长", "text-btn wide") : ""}
       ${w.exercises.map(exerciseCard).join("") || api.empty("添加第一个动作", "从常用动作或收藏里选择")}
-      ${btn("addMovements", icon("plus") + " 添加动作", "secondary wide")}
-      ${api.data.sessions.length && w.date === C.dateKey() ? btn("historyPicker", "从历史追加动作", "text-btn wide history-append") : ""}
-      <label class="sheet-field workout-note"><span>训练备注</span><textarea id="workout-notes" maxlength="5000" placeholder="记录状态、感受和进步…">${esc(w.notes)}</textarea></label>
+      <div class="quick-grid workout-add">
+        ${btn("addMovements", icon("plus") + " 添加动作", "secondary")}
+        ${api.data.sessions.length && w.date === C.dateKey() ? btn("historyPicker", icon("history") + " 从历史追加动作", "secondary") : ""}
+      </div>
       <div class="live-options">${btn("saveAsPlan", "存为计划", "text-btn")}${btn("templates", "浏览模板", "text-btn")}${btn("discard", "放弃训练", "danger-btn")}</div>${
         recentPlans?.workout === w.id
           ? `<h3>刚刚加入我的计划</h3>${api.data.plans
@@ -471,8 +479,8 @@ window.RijiTraining = function (api) {
       ${changes.length ? `<div class="change-list"><h3>这次的变化</h3>${changes.map((s) => "<p>" + esc(s) + "</p>").join("")}</div>` : ""}
       ${compareLast(w)}
       <div class="between"><strong>${w.date === C.dateKey() ? "本周" : "训练所在周"}进度</strong><span>${week(w.date)} / ${api.data.settings.weekGoal} 天</span></div>
-      ${plan ? `<p class="hint">完成计划中的 ${new Set(plan.exerciseIds.filter((id) => w.exercises.some((e) => e.exerciseId === id))).size} / ${plan.exerciseIds.length} 个动作</p>` : ""}
-      <div class="section between"><h3>今天感觉怎么样？</h3>${btn("editSession", "写感受 / 照片", "text-btn", idAttr(w.id))}</div>
+      ${plan ? `<p class="hint">完成计划中的 ${C.completedPlanExercises(plan, w)} / ${plan.exerciseIds.length} 个动作</p>` : ""}
+      <div class="section between"><h3>今天感觉怎么样？</h3>${btn("editSession", "编辑记录 / 照片", "text-btn", idAttr(w.id))}</div>
       <div class="feelings">${["轻松", "适中", "吃力", "很累"].map((f) => btn("feeling", f, "chip " + (w.feeling === f ? "active" : ""), 'data-value="' + f + '" aria-pressed="' + (w.feeling === f) + '"')).join("")}</div>
       ${btn("sharePeriod", icon("arrow") + " 分享训练日签", "primary wide", idAttr(w.date))}
       <div class="quick-grid">${btn("saveAsPlan", plan ? "同步到计划" : "保存为计划", "secondary", idAttr(w.id))}${btn("dismissSummary", "完成", "secondary")}</div></section>`;
@@ -578,22 +586,31 @@ window.RijiTraining = function (api) {
     for (const other of w.exercises) if (other.pair === e.id) delete other.pair;
     delete e.pair;
   }
-  function replace(oldId, newId) {
-    const next = C.workoutDraft(api.data),
-      w = next.active,
-      e = exercise(w, oldId);
-    const i = w.exercises.indexOf(e);
-    if (e.sets.some((s) => s.done))
-      throw Error("请先保留已完成组，另加一个新动作");
-    pairOff(w, e);
-    w.exercises.splice(i, 1);
-    const replaced = C.addExercise(next, newId, api.catalog());
-    replaced.active.exercises.splice(i, 0, replaced.active.exercises.pop());
-    persist(replaced);
+  function openSwap(rowId) {
+    const e = exercise(current(), rowId);
+    openModal("picker", {
+      target: "swap",
+      swapId: rowId,
+      baseId: C.slotId(e),
+      currentId: e.exerciseId,
+      category: e.category,
+      selected: [],
+    });
+  }
+  function replace(rowId, newId, remember) {
+    const original = C.slotId(exercise(current(), rowId));
+    let next = C.substituteExercise(api.data, rowId, movement(newId));
+    if (remember)
+      next = C.setSubstitutes(next, original, [
+        ...C.substitutesFor(next, original),
+        newId,
+      ]);
+    persist(next);
     closeModal();
     render();
+    jump(rowId);
   }
-  function bringIntoView(el, force = false) {
+  function bringIntoView(el, force = false, tools = null) {
     if (!el) return;
     const viewport = window.visualViewport,
       offset = viewport?.offsetTop || 0,
@@ -603,15 +620,28 @@ window.RijiTraining = function (api) {
         head && getComputedStyle(head).position === "sticky"
           ? Math.max(offset, head.getBoundingClientRect().bottom)
           : offset,
-      floor = Math.min(
+      limit = Math.min(
         offset + (viewport?.height || innerHeight),
         $(".rest-bar")?.getBoundingClientRect().top ||
           $(".bottom-nav")?.getBoundingClientRect().top ||
           innerHeight,
       );
+    let floor = limit,
+      end = r.bottom;
+    if (tools) {
+      // Reserve the space above the keyboard, timer or navigation. Keep the
+      // next set visible, and the bottom actions too when they fit.
+      tools.style.bottom = innerHeight - limit + 6 + "px";
+      floor = tools.getBoundingClientRect().top;
+      const actions = $(".live-options").getBoundingClientRect();
+      end =
+        actions.bottom - r.top + 20 <= floor - top
+          ? actions.bottom
+          : (el.nextElementSibling?.getBoundingClientRect().bottom ?? r.bottom);
+    }
     if (force || r.top < top) window.scrollBy(0, r.top - top - 10);
-    else if (r.bottom > floor)
-      window.scrollBy(0, Math.min(r.bottom - floor + 10, r.top - top - 10));
+    else if (end > floor)
+      window.scrollBy(0, Math.min(end - floor + 10, r.top - top - 10));
   }
   function toggleFold(button) {
     const { id } = button.dataset;
@@ -659,6 +689,7 @@ window.RijiTraining = function (api) {
     if ($("#running-summary")) $("#running-summary").innerHTML = progress();
   }
   function syncCompletion(card, ex) {
+    card.querySelector(".quick-swap").hidden = ex.sets.some((s) => s.done);
     const completed = ex.sets.every((t) => t.done && C.validSet(ex, t));
     const button = card.querySelector("[data-action=expandExercise]");
     if (completed !== !!button) {
@@ -903,8 +934,7 @@ window.RijiTraining = function (api) {
       ) +
       (live
         ? ""
-        : `<label class="sheet-field"><span>训练感受</span><textarea id="session-notes" maxlength="5000">${esc(w.notes)}</textarea></label>
-       <label class="sheet-field"><span>纪念照片 · 本地压缩保存，包含在备份中</span><input type="file" id="session-photo" accept="image/png,image/jpeg"></label>
+        : `<label class="sheet-field"><span>纪念照片 · 本地压缩保存，包含在备份中</span><input type="file" id="session-photo" accept="image/png,image/jpeg"></label>
        <div id="memory-photo">${w.photo ? '<img alt="纪念照片" src="' + w.photo + '">' + btn("clearMemory", "移除照片", "text-btn") : ""}</div>
        ${w.exercises.map(editExercise).join("")}`)
     );
@@ -975,7 +1005,6 @@ window.RijiTraining = function (api) {
     w.date = $("#session-day").value;
     if (!w.title || !C.validDate(w.date)) throw Error("请检查训练名称和日期");
     if (!live) {
-      w.notes = $("#session-notes").value;
       if (api.modal.photo) w.photo = api.modal.photo;
       else delete w.photo;
       for (const section of document.querySelectorAll("[data-edit-exercise]"))
@@ -996,15 +1025,25 @@ window.RijiTraining = function (api) {
   }
   function planFrom(w) {
     const existing = w.endedAt && api.data.plans.find((p) => p.id === w.planId);
+    const planIdFor = (e) =>
+      existing && existing.exerciseIds.includes(C.slotId(e))
+        ? C.slotId(e)
+        : e.exerciseId;
     const plan = {
       ...(existing ? C.clone(existing) : {}),
       id: existing?.id || C.uid(),
       isNew: !existing,
       name: w.title.slice(0, 100),
-      exerciseIds: [...new Set(w.exercises.map((e) => e.exerciseId))],
+      exerciseIds: [...new Set(w.exercises.map(planIdFor))],
       targets: {},
     };
     for (const e of w.exercises) {
+      const id = planIdFor(e);
+      if (id !== e.exerciseId) {
+        if (existing.targets?.[id])
+          plan.targets[id] = C.clone(existing.targets[id]);
+        continue;
+      }
       const sets = e.sets.filter(
           (t) => t.type !== "warmup" && C.validSet(e, t),
         ),
@@ -1056,6 +1095,7 @@ window.RijiTraining = function (api) {
         ];
       case "exerciseMenu": {
         const i = w.exercises.indexOf(e);
+        const locked = e.sets.some((t) => t.done);
         return [
           e.name,
           `<div class="quick-grid">${btn("moveUp", "上移", "secondary", i ? "" : "disabled")}${btn("moveDown", "下移", "secondary", i === w.exercises.length - 1 ? "disabled" : "")}</div>
@@ -1065,7 +1105,7 @@ window.RijiTraining = function (api) {
         ${api.data.settings.restSeconds ? "" : '<p class="hint">已关闭自动计时，可在训练页顶部的时钟中开启。</p>'}
         <p class="hint">点组号可设置组别、用力程度或删除。点「上次」栏的数值可填入这一组。${e.mode === "weight" ? "点重量表头可切换总重和单边。" : ""}拖动缩略图可排序。</p>`,
           save("saveExercise", "保存设置") +
-            `<div class="quick-grid">${btn("swap", "替换动作", "secondary", e.sets.some((t) => t.done) ? "disabled" : "")}${btn("removeExercise", "移除动作", "danger-btn", idAttr(e.id))}</div>`,
+            `<div class="quick-grid">${btn("swap", "替补动作", "secondary", locked ? "disabled" : "")}${btn("removeExercise", "移除动作", "danger-btn", idAttr(e.id))}</div>${locked ? '<p class="hint">已有完成组，不能更换动作。</p>' : ""}`,
         ];
       }
       case "setMenu": {
@@ -1365,12 +1405,10 @@ window.RijiTraining = function (api) {
       );
     },
     swap() {
-      openModal("picker", {
-        target: "swap",
-        swapId: api.modal.id,
-        category: exercise(current(), api.modal.id).category,
-        selected: [],
-      });
+      openSwap(api.modal.id);
+    },
+    quickSwap(el) {
+      openSwap(el.dataset.id);
     },
     saveExercise() {
       mutate((s) => {
@@ -1484,34 +1522,61 @@ window.RijiTraining = function (api) {
       input.value &&
       input.validity.valid
         ? "总重 " + C.totalWeight(e, input.valueAsNumber) + " kg"
-        : "";
+        : note.dataset.source;
   }
   // Replace on the first digit without creating a native selection toolbar.
   // A second tap or deliberate caret movement switches to ordinary editing.
-  let replaceOnType;
-  document.addEventListener("pointerdown", (e) => {
-    // Removing the inline bar on pointerdown would move the next row away
-    // before the click lands. Keep focus until the button has been activated.
-    if (
-      document.activeElement?.dataset.field &&
-      e.target.closest(".running button")
-    )
+  let replaceOnType, dismissInput;
+  const editor =
+    'input[type="number"],input[type="text"],input[type="search"],textarea';
+  // Keep the tap target still until click. A scroll cancels the pointer and
+  // a new press starts fresh, even if the keyboard is still sliding away.
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      dismissInput = null;
+      if (e.target === replaceOnType) replaceOnType = null;
+      const input = document.activeElement;
+      if (
+        !input?.matches(editor) ||
+        e.target.matches(editor) ||
+        e.target.closest("label")?.control?.matches(editor)
+      )
+        return;
       e.preventDefault();
-    if (e.target === replaceOnType) replaceOnType = null;
-  });
-  document.addEventListener("click", (e) => {
-    const input = document.activeElement;
-    if (
-      input?.dataset.field &&
-      e.target.closest(".running button") &&
-      !e.target.closest(".set-controls")
-    )
-      input.blur();
-  });
+      const tool = e.target
+        .closest("button")
+        ?.closest(".set-controls,[data-action=clearSearch]");
+      if (tool?.parentElement.contains(input)) return;
+      e.stopPropagation();
+      dismissInput = input;
+    },
+    true,
+  );
+  document.addEventListener(
+    "pointercancel",
+    () => {
+      dismissInput = null;
+    },
+    true,
+  );
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!dismissInput) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      dismissInput.blur();
+      dismissInput = null;
+    },
+    true,
+  );
   document.addEventListener("contextmenu", (e) => {
     if (e.target.matches(".set-row input")) e.preventDefault();
   });
   document.addEventListener("keydown", (e) => {
+    dismissInput = null;
     if (e.target === replaceOnType && /^(Arrow|Home|End)/.test(e.key))
       replaceOnType = null;
   });
@@ -1530,8 +1595,9 @@ window.RijiTraining = function (api) {
     const input = document.activeElement;
     if (!input?.dataset.field) return;
     requestAnimationFrame(() => {
-      if (document.activeElement === input)
-        bringIntoView(input.closest(".set-row"));
+      if (document.activeElement !== input) return;
+      const row = input.closest(".set-row");
+      bringIntoView(row, false, row.querySelector(".set-controls"));
     });
   }
   // Soft keyboards can finish resizing the viewport well after focus.
@@ -1540,6 +1606,7 @@ window.RijiTraining = function (api) {
     const input = e.target;
     const { field, e: id, s } = input.dataset;
     if (!field) return;
+    $(".set-controls[inert]")?.remove();
     replaceOnType = input;
     revealInputRow();
     const row = input.closest(".set-row");
@@ -1573,17 +1640,30 @@ window.RijiTraining = function (api) {
           `aria-label="${syncLabel(field)}"`,
         )
       : btn("nextInput", "下一项", "text-btn");
+    const index = sets.findIndex((t) => t.id === s) + 1;
     row.insertAdjacentHTML(
       "beforeend",
-      `<div class="set-controls" data-key="${field}"><span class="sync-note" role="status"></span>${directions}${action}</div>`,
+      `<div class="set-controls" data-key="${field}"><span class="sync-note" role="status" data-source="第 ${index} 组 · ${fieldNames[field]}"></span>${directions}${action}</div>`,
     );
     syncNote(input);
   });
   document.addEventListener("focusout", (e) => {
     if (e.target === replaceOnType) replaceOnType = null;
     const row = e.target.closest(".set-row");
-    if (row && !row.contains(e.relatedTarget))
-      row.querySelector(".set-controls")?.remove();
+    if (!row || row.contains(e.relatedTarget)) return;
+    const bar = row.querySelector(".set-controls");
+    if (!bar) return;
+    if (
+      !bar.animate ||
+      e.target !== dismissInput ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return bar.remove();
+    bar.inert = true;
+    bar.animate(
+      { opacity: [1, 0] },
+      { duration: 140, easing: "ease-out", fill: "forwards" },
+    ).onfinish = () => bar.remove();
   });
   function bind() {
     clearPrevious();
@@ -1645,6 +1725,7 @@ window.RijiTraining = function (api) {
     resetView: () => folded.clear(),
     jump,
     replace,
+    substituteLabel,
     updateNumber,
     planButtons,
     weightSwitch,

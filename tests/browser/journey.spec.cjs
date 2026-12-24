@@ -19,14 +19,14 @@ test("训练长卷使用真实完成记录，详情、删除与系统返回保�
   await page.locator('[data-tab="training"]').click();
   await click(page, "newWorkout");
   await page.locator("#new-title").fill("真实卧推");
+  await page.locator("#new-title").blur();
   await click(page, "startWorkout");
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click(page, "confirmPicker");
   await page.locator('[data-field="weight"]').first().fill("40");
   await page.locator('[data-field="reps"]').first().fill("8");
-  await page
-    .locator("#workout-notes")
-    .fill("今天练得很稳 <script>不是代码</script>");
+  await page.locator('[data-field="reps"]').first().blur();
+  await expect(page.locator("#workout-notes")).toHaveCount(0);
   await click(page, "toggleSet");
   await click(page, "finish");
   await click(page, "confirmFinish");
@@ -36,19 +36,40 @@ test("训练长卷使用真实完成记录，详情、删除与系统返回保�
   await expect(page.locator(".journey-node")).toHaveCount(1);
   await expect(page.locator(".journey-detail")).toContainText("真实卧推");
   await expect(page.locator(".journey-detail")).toContainText("320");
-  await expect(page.locator(".journey-detail")).toContainText(
-    "<script>不是代码</script>",
-  );
-  await expect(page.locator(".journey-detail script")).toHaveCount(0);
+  await expect(page.locator(".journey-detail blockquote")).toHaveCount(0);
   await page.getByRole("button", { name: "查看完整训练" }).click();
   await expect(page.getByRole("dialog")).toContainText("真实卧推");
   await page.evaluate(() => window.handleBack());
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".journey-detail")).toBeVisible();
+  // 模拟旧版本保存的备注，确认仍可只读回看，编辑训练不会清空它。
+  const legacyNote = "今天练得很稳 <script>不是代码</script>";
+  await page.evaluate((note) => {
+    const state = JSON.parse(localStorage.getItem("jilian-state"));
+    state.sessions[0].notes = note;
+    localStorage.setItem("jilian-state", JSON.stringify(state));
+  }, legacyNote);
   await page.reload();
   await page.locator('[data-tab="history"]').click();
   await click(page, "journey");
   await expect(page.locator(".journey-node")).toHaveCount(1);
+  await expect(page.locator(".journey-detail")).toContainText(legacyNote);
+  await expect(page.locator(".journey-detail script")).toHaveCount(0);
+  await page.getByRole("button", { name: "查看完整训练" }).click();
+  await expect(page.getByRole("dialog")).toContainText(legacyNote);
+  await expect(page.getByRole("dialog").locator("script")).toHaveCount(0);
+  await click(page, "editSession");
+  await expect(page.locator("#session-notes")).toHaveCount(0);
+  await page.locator("#session-name").fill("卧推修订");
+  await page.locator("#session-name").blur();
+  await click(page, "applySession");
+  const saved = C.restore(
+    await page.evaluate(() => localStorage.getItem("jilian-state")),
+  );
+  expect(C.importBackup(C.exportBackup(saved)).sessions[0]).toMatchObject({
+    title: "卧推修订",
+    notes: legacyNote,
+  });
   await page.getByRole("button", { name: "查看完整训练" }).click();
   await click(page, "deleteSession");
   await click(page, "confirmDeleteSession");

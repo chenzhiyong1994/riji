@@ -12,6 +12,9 @@
     "绳索",
     "史密斯机",
     "壶铃",
+    "弹力带",
+    "吊环",
+    "负重",
     "自重",
     "其他",
   ];
@@ -60,6 +63,7 @@
     sliders:
       "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
     history: "M3 4v6h6M3.5 10a9 9 0 1 1 1.2 7M12 7v5l3 2",
+    swap: "M3 8h17l-4-4M21 16H4l4 4",
     arrow: "M4 12h16m-6-6 6 6-6 6",
     scale: "M3 5h18v16H3zM7 9a6 6 0 0 1 10 0M12 7v4",
     note: "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
@@ -97,7 +101,6 @@
   let review = "",
     minimized = false,
     workoutScroll = 0,
-    noteTimer,
     returnFocus,
     previousTheme;
   const scheme = matchMedia("(prefers-color-scheme: light)");
@@ -152,7 +155,6 @@
     $,
     empty,
     safe,
-    catalog: () => catalog(),
   });
   function showShare(period) {
     window.RijiPosters.open({
@@ -167,20 +169,6 @@
         ),
       onClose: () => {},
     });
-  }
-  function flushNotes() {
-    if (!noteTimer) return;
-    clearTimeout(noteTimer);
-    noteTimer = null;
-    const notes = $("#workout-notes")?.value;
-    if (notes !== undefined && data.active && notes !== data.active.notes) {
-      try {
-        persist({ ...data, active: { ...data.active, notes } });
-      } catch (error) {
-        noteTimer = setTimeout(() => {}, 0);
-        throw error;
-      }
-    }
   }
   function updateTheme() {
     const light =
@@ -233,9 +221,16 @@
     );
     return (
       state.favorites.some((id) => !known.has(id)) ||
+      state.substituteGroups.some((group) =>
+        group.some((id) => !known.has(id)),
+      ) ||
       state.plans.some((p) => p.exerciseIds.some((id) => !known.has(id))) ||
       [state.active, ...state.sessions].some((w) =>
-        w?.exercises.some((e) => !known.has(e.exerciseId)),
+        w?.exercises.some(
+          (e) =>
+            !known.has(e.exerciseId) ||
+            (e.originalExerciseId && !known.has(e.originalExerciseId)),
+        ),
       )
     );
   }
@@ -248,9 +243,13 @@
   function catalogView() {
     if (
       !catalogData ||
-      ["sessions", "customExercises", "plans", "favorites"].some(
-        (key) => catalogData[key] !== data[key],
-      ) ||
+      [
+        "sessions",
+        "customExercises",
+        "plans",
+        "favorites",
+        "substituteGroups",
+      ].some((key) => catalogData[key] !== data[key]) ||
       catalogData.active?.exercises.length !== data.active?.exercises.length
     ) {
       catalogData = data;
@@ -517,6 +516,26 @@
         "",
       )}</div>${e?.mode === "weight" ? training.weightSwitch(t, "togglePlanWeight", `data-id="${esc(id)}"`) : ""}${btn("clearPlanTarget", "沿用上次记录", "text-btn", `data-id="${esc(id)}"`)}`;
   }
+  function groupState() {
+    const editingPlan =
+      modal?.type === "planEdit" || modal?.parent?.type === "planEdit";
+    return editingPlan && planDraft.substituteGroups ? planDraft : data;
+  }
+  function substituteSettings(e) {
+    if (!e || e.archived) return "";
+    const names = C.substitutesFor(groupState(), e.id)
+      .map((id) => movement(id)?.name)
+      .filter(Boolean);
+    return btn(
+      "manageSubstitutes",
+      icon("swap") +
+        "替补动作" +
+        `<span class="grow">${names.length ? esc(names.join("、")) : "设置"}</span>` +
+        icon("chevron"),
+      "substitute-settings",
+      `data-id="${esc(e.id)}"`,
+    );
+  }
   function planExercises() {
     const ids = planDraft.exerciseIds;
     if (!ids.length) return empty("还没有动作", "选择动作后即可保存计划");
@@ -536,6 +555,7 @@
         ${
           open
             ? `<div class="plan-options">
+          ${substituteSettings(e)}
           ${planTargetEditor(id)}
           ${index ? btn("planUp", "上移", "text-btn", `data-index="${index}" aria-label="上移${name}"`) : ""}
           ${btn("planRemove", "移除动作", "text-btn", `data-index="${index}" aria-label="移除${name}"`)}
@@ -581,7 +601,7 @@
     return (
       top(
         "动作",
-        `<span class="library-summary">${builtin.length} 个常用动作${custom ? " · 自定义 " + custom : ""}</span>`,
+        `<span class="library-summary">${builtin.length} 个内置动作${custom ? " · 自定义 " + custom : ""}</span>`,
         btn(
           "customExercise",
           icon("plus") + " 自定义动作",
@@ -632,11 +652,12 @@
     return (
       gear === "全部" ||
       e.equipment === gear ||
+      (gear === "负重" && e.name.includes("负重")) ||
       (gear === "史密斯机" && e.name.includes("史密斯"))
     );
   }
   function categoryForGear(cat, gear) {
-    // Keep compatible body-part filters. The initial chest tab has no kettlebells.
+    // Keep the current body part only when the selected gear is available there.
     if (gear === "全部" || !builtin.some((e) => e.category === cat)) return cat;
     return catalogView().library.some(
       (e) => e.category === cat && matchesEquipment(e, gear),
@@ -670,11 +691,12 @@
       ),
       data,
       scope,
+      q,
     );
   }
-  function moveLabel(e) {
+  function moveLabel(e, tag = "") {
     const saved = data.favorites.includes(e.id);
-    return `<div class="grow"><div class="move-name">${esc(e.name)}</div><div class="move-meta">${saved ? '<span class="saved-star" aria-label="已收藏">' + icon("star") + "</span>" : ""}${esc(e.equipment)} · ${esc(e.category)}</div></div>`;
+    return `<div class="grow"><div class="move-name">${esc(e.name)}</div><div class="move-meta">${saved ? '<span class="saved-star" aria-label="已收藏">' + icon("star") + "</span>" : ""}${esc(e.equipment)} · ${esc(e.category)}${tag ? `<span class="substitute-label">${tag}</span>` : ""}</div></div>`;
   }
   function noMatches(scope, picker = false) {
     const hasFilter = picker
@@ -742,6 +764,7 @@
     });
     return `<section class="saved-exercise">
       <div class="row">${thumb(movement(e.exerciseId))}<h3 class="grow">${esc(e.name)}</h3><small>${e.sets.length} 组</small></div>
+      ${training.substituteLabel(e)}
       ${e.note ? `<p class="memo">${esc(e.note)}</p>` : ""}
       <div class="saved-set">${rows.join("")}</div></section>`;
   }
@@ -799,7 +822,7 @@
           ? "上次备份 · " + esc(data.settings.lastBackup)
           : "记录仅保存在本机",
       ) +
-      `<div class="record-grid"><div class="record"><strong>${days}<small> 天</small></strong><span>累计训练</span></div><div class="record"><strong>${volume ? num(volume) : num(sets)}<small> ${volume ? "kg" : "组"}</small></strong><span>${volume ? "累计训练容量" : "累计完成"}</span></div></div><div class="settings-group">${setting("stats", "chart", "训练统计", "容量 / 部位 / PR")}${setting("body", "scale", "身体数据", "记录 / 变化趋势")}${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}</div><div class="settings-group">${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}${setting("preferences", "shield", "偏好与备份", "跟随系统 / 快速启动")}${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}${setting("weekGoal", "target", "每周训练目标", data.settings.weekGoal + " 天")}</div><div class="settings-group">${setting("export", "download", "导出备份", "JSON 文件")}${setting("import", "upload", "导入备份", "从本机文件恢复")}${setting("about", "shield", "关于与数据", "离线使用")}</div><div class="version">2.1.0 · ${builtin.length} 个内置动作</div>`
+      `<div class="record-grid"><div class="record"><strong>${days}<small> 天</small></strong><span>累计训练</span></div><div class="record"><strong>${volume ? num(volume) : num(sets)}<small> ${volume ? "kg" : "组"}</small></strong><span>${volume ? "累计训练容量" : "累计完成"}</span></div></div><div class="settings-group">${setting("stats", "chart", "训练统计", "容量 / 部位 / PR")}${setting("body", "scale", "身体数据", "记录 / 变化趋势")}${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}</div><div class="settings-group">${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}${setting("preferences", "shield", "偏好与备份", "跟随系统 / 快速启动")}${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}${setting("weekGoal", "target", "每周训练目标", data.settings.weekGoal + " 天")}</div><div class="settings-group">${setting("export", "download", "导出备份", "JSON 文件")}${setting("import", "upload", "导入备份", "从本机文件恢复")}${setting("about", "shield", "关于与数据", "离线使用")}</div><div class="version">2.2.0 · ${builtin.length} 个内置动作</div>`
     );
   }
   const renderTimer = training.renderTimer;
@@ -813,7 +836,8 @@
     programAdded: ["planEdit"],
     exerciseMenu: ["picker"],
     workoutIndex: ["picker"],
-    detail: ["customExercise", "confirm"],
+    detail: ["customExercise", "confirm", "picker"],
+    picker: ["picker"],
     customExercise: ["confirm"],
     historyPicker: ["session", "copyPrompt"],
     session: ["editSession", "confirm", "copyPrompt"],
@@ -824,7 +848,9 @@
     const parent = subpages[modal?.type]?.includes(type) ? modal : null;
     if (parent) {
       parent.scroll =
-        $(".body-scroll")?.scrollTop || $(".sheet")?.scrollTop || 0;
+        $(".body-scroll, .detail-scroll, #picker-results")?.scrollTop ||
+        $(".sheet")?.scrollTop ||
+        0;
       if (parent.type === "exerciseMenu") {
         parent.draft = {
           note: $("#ex-note").value,
@@ -840,7 +866,8 @@
     if (!modal?.parent) return closeModal();
     modal = modal.parent;
     renderModal();
-    const sheet = $(".body-scroll") || $(".sheet");
+    const sheet =
+      $(".body-scroll, .detail-scroll, #picker-results") || $(".sheet");
     if (sheet && modal?.scroll) sheet.scrollTop = modal.scroll;
   }
   function closeModal() {
@@ -1053,20 +1080,45 @@
         )
         .join("")}</div>`;
     } else if (m.type === "picker") {
-      title =
-        m.target === "plan"
-          ? "选择计划动作"
-          : m.target === "swap"
-            ? "替换动作"
+      const swapping = m.target === "swap";
+      const managing = m.target === "substitutes";
+      title = swapping
+        ? "替补动作"
+        : managing
+          ? "设置替补动作"
+          : m.target === "plan"
+            ? "选择计划动作"
             : "添加动作";
       const all = (options, name) => [["全部", name], ...options.slice(1)];
+      const base = movement(m.baseId);
+      const intro = swapping
+        ? `替补「${esc(base?.name)}」，组数和计划进度不变。`
+        : managing
+          ? `与「${esc(base?.name)}」互为替补，可多选。所有计划和训练共用。`
+          : "";
       content =
+        (intro ? `<p class="substitute-info">${intro}</p>` : "") +
         searchField("picker-search", m.query || "", "筛选动作") +
         `<div class="pick-filters">${selectField("训练部位", "picker-category", all(categoryOptions(), "全部部位"), m.category || "胸")}${selectField("器械", "pick-gear", all(gearOptions, "全部器械"), m.gear || "全部")}</div>
         ${scopes(m.scope || "", "pickerScope")}
         <div class="picker" id="picker-results">${pickerResults()}</div>`;
+      const secondary = swapping
+        ? base && !base.archived
+          ? btn(
+              "manageSubstitutes",
+              "管理替补",
+              "secondary",
+              `data-id="${esc(m.baseId)}"`,
+            )
+          : ""
+        : btn(
+            "customFromPicker",
+            icon("plus") + "自定义",
+            "secondary",
+            'aria-label="新建自定义动作"',
+          );
       footer = `<div class="picked-list" role="group" aria-label="已选动作，按加入顺序排列"></div>
-        <div class="sheet-actions">${btn("customFromPicker", icon("plus") + "自定义", "secondary", 'aria-label="新建自定义动作"')}${btn("confirmPicker", "", "primary", 'id="confirm-picker"')}</div>`;
+        <div class="sheet-actions">${secondary}${btn("confirmPicker", "", "primary", 'id="confirm-picker"')}</div>`;
     } else if (m.type === "detail") {
       const e = movement(m.id);
       if (!e) return closeModal();
@@ -1105,14 +1157,15 @@
               `<span class="tag${i === 0 ? " green" : ""}">${esc(p)}</span>`,
           )
           .join("")}</div>` +
-        thumb(e, true) +
         (animationFor(e)?.review === "flagged"
-          ? '<p class="motion-warning">动作姿势或器械位置待复核，已暂停自动播放。请先查看文字要点。</p>'
+          ? `<p class="motion-warning">${esc(animationFor(e).warning || "动作姿势或器械位置待复核，请先查看文字要点。")}已暂停自动播放。</p>`
           : "") +
+        thumb(e, true) +
         (animationFor(e)
           ? '<p class="hint media-credit"><strong>动画仅作示意，可能存在变形。</strong>请对照动作要点，不要模仿异常关节角度或器械位置。</p>'
           : `<p class="hint">${customMovement(e.id) ? "这是你的自定义动作。" : builtin.some((x) => x.id === e.id) ? "轻量版仅为部分常用动作配图。" : "此动作用于保留你的旧训练和计划。"}</p>`) +
         `</div>` +
+        substituteSettings(e) +
         exerciseGuide(e) +
         (e.notes
           ? `<div class="exercise-notes"><h3>动作说明</h3><p>${esc(e.notes)}</p></div>`
@@ -1304,7 +1357,7 @@
       footer = `<div class="sheet-actions">${rawStored ? btn("exportRaw", "导出原始数据", "secondary") : btn("retryLoad", "重试", "secondary")}${btn("import", "导入备份", "primary")}</div>`;
     } else if (m.type === "about") {
       title = "关于日跻";
-      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.1.0</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><p>参照训记的核心训练流程独立实现，无需账号即可记录和查看训练。</p><hr class="divider"><h3>你的数据</h3><p class="hint">训练、计划、收藏和身体记录均保存在本机。APP 不申请联网、通讯录、定位、相机或手机号权限。卸载会删除本地记录，请提前导出 JSON 备份。</p><h3>动作图片</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个动作已配备离线动画，部分动画由 AI 生成，高亮区域仅示意参与肌群。请结合文字要点查看。自定义动作使用缺省图。</p><h3>当前范围</h3><p class="hint">支持训练记录、普通/热身/递减组、休息计时、我的计划、动作收藏与自定义动作新建/编辑/删除、历史、容量统计、身体数据和备份。未接入原版账号、AI、云端、社区、饮食服务及手表联动。</p>`;
+      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.2.0</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><p>参照训记的核心训练流程独立实现，无需账号即可记录和查看训练。</p><hr class="divider"><h3>你的数据</h3><p class="hint">训练、计划、收藏和身体记录均保存在本机。APP 不申请联网、通讯录、定位、相机或手机号权限。卸载会删除本地记录，请提前导出 JSON 备份。</p><h3>动作图片</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个动作已配备离线动画，部分动画由 AI 生成，高亮区域仅示意参与肌群。请结合文字要点查看。自定义动作使用缺省图。</p><h3>当前范围</h3><p class="hint">支持训练记录、普通/热身/递减组、休息计时、我的计划、动作收藏与自定义动作新建/编辑/删除、历史、容量统计、身体数据和备份。未接入原版账号、AI、云端、社区、饮食服务及手表联动。</p>`;
     }
     window.RijiMotion?.dispose();
     $("#overlay").innerHTML = modalFrame(title, content, footer, m.type);
@@ -1343,20 +1396,44 @@
       })
       .join("");
     tray.hidden = !selected.length;
+    if (target === "swap" && selected.length) {
+      const [id] = selected;
+      tray.innerHTML = `<span class="swap-choice">${esc(movement(id)?.name)}</span>`;
+      if (
+        id !== modal.baseId &&
+        !C.substitutesFor(data, id).length &&
+        movement(modal.baseId) &&
+        !movement(modal.baseId).archived
+      )
+        tray.insertAdjacentHTML(
+          "beforeend",
+          '<label class="remember-swap"><input type="checkbox" id="remember-swap" checked>记为互相替补</label>',
+        );
+    }
     tray.scrollLeft = scrollEnd ? tray.scrollWidth : offset;
     const confirm = $("#confirm-picker");
-    confirm.disabled = !selected.length;
+    const canClear =
+      target === "substitutes" &&
+      C.substitutesFor(groupState(), modal.baseId).length;
+    confirm.disabled = !selected.length && !canClear;
     confirm.textContent =
-      target === "swap"
-        ? "确认替换"
-        : (target === "plan" ? "确认选择" : "添加已选") +
-          `（${selected.length}）`;
+      target === "substitutes"
+        ? canClear && !selected.length
+          ? "清空替补组"
+          : `确认选择（${selected.length}）`
+        : target === "swap"
+          ? selected[0] === modal.baseId
+            ? "换回原动作"
+            : "确认替补"
+          : (target === "plan" ? "确认选择" : "添加已选") +
+            `（${selected.length}）`;
     for (const row of document.querySelectorAll(
       "#picker-results [data-action=pick]",
     )) {
       const at = selected.indexOf(row.dataset.id);
       row.setAttribute("aria-pressed", String(at >= 0));
-      row.querySelector(".check-circle").textContent = at < 0 ? "" : at + 1;
+      row.querySelector(".check-circle").textContent =
+        at < 0 ? "" : target === "swap" ? "✓" : at + 1;
     }
   }
   function refreshPicker() {
@@ -1366,19 +1443,48 @@
     list.scrollTop = 0;
   }
   function pickerResults() {
-    const m = modal,
-      entries = filteredCatalog(
-        m.category || "胸",
-        m.query || "",
-        m.gear || "全部",
-        m.scope || "",
-      );
+    const m = modal;
+    let entries = filteredCatalog(
+      m.category || "胸",
+      m.query || "",
+      m.gear || "全部",
+      m.scope || "",
+    );
+    const tags = new Map();
+    if (m.baseId) {
+      const swapping = m.target === "swap";
+      const state = groupState();
+      const group = C.substitutesFor(state, m.baseId);
+      const skip = swapping ? m.currentId : m.baseId;
+      const pinned =
+        swapping && m.baseId !== m.currentId ? [m.baseId, ...group] : group;
+      const initial =
+        !m.query &&
+        !m.scope &&
+        (!m.gear || m.gear === "全部") &&
+        m.category === movement(skip)?.category;
+      entries = entries.filter((e) => e.id !== skip && !e.archived);
+      if (initial) {
+        const first = pinned
+          .map(movement)
+          .filter(
+            (e) => e && e.id !== skip && (!e.archived || e.id === m.baseId),
+          );
+        entries = [...first, ...entries.filter((e) => !pinned.includes(e.id))];
+      }
+      for (const id of group) tags.set(id, "同组替补");
+      if (swapping) tags.set(m.baseId, "原动作");
+      else
+        for (const other of state.substituteGroups)
+          if (!other.includes(m.baseId))
+            for (const id of other) tags.set(id, "选中将移入本组");
+    }
     return (
       entries
         .slice(0, m.limit || 60)
         .map((e) => {
           const at = (m.selected || []).indexOf(e.id);
-          return `<button class="move-row" data-action="pick" data-id="${esc(e.id)}" aria-pressed="${at >= 0}">${thumb(e)}${moveLabel(e)}<span class="check-circle" aria-hidden="true">${at < 0 ? "" : at + 1}</span></button>`;
+          return `<button class="move-row" data-action="pick" data-id="${esc(e.id)}" aria-pressed="${at >= 0}">${thumb(e)}${moveLabel(e, tags.get(e.id))}<span class="check-circle" aria-hidden="true">${at < 0 ? "" : m.target === "swap" ? "✓" : at + 1}</span></button>`;
         })
         .join("") +
       (entries.length > (m.limit || 60)
@@ -1499,7 +1605,6 @@
   }
   function minimizeWorkout() {
     if (!data.active || minimized || tab !== "training") return;
-    flushNotes();
     workoutScroll = window.scrollY;
     minimized = true;
     render();
@@ -1661,6 +1766,15 @@
         target: "workout",
       });
     },
+    manageSubstitutes(el) {
+      const baseId = el.dataset.id;
+      openModal("picker", {
+        target: "substitutes",
+        baseId,
+        category: movement(baseId)?.category || "全部",
+        selected: C.substitutesFor(groupState(), baseId),
+      });
+    },
     close() {
       if (
         ["picker", "copyPrompt"].includes(modal?.type) ||
@@ -1780,9 +1894,25 @@
     },
     confirmPicker() {
       const selected = modal.selected || [];
+      if (modal.target === "substitutes") {
+        const next = C.setSubstitutes(groupState(), modal.baseId, selected);
+        if (modal.parent?.type === "planEdit")
+          planDraft.substituteGroups = next.substituteGroups;
+        else persist(next);
+        if (modal.parent?.target === "swap") {
+          modal.parent.selected = [];
+          modal.parent.scroll = 0;
+        }
+        backModal();
+        return;
+      }
       if (!selected.length) throw Error("请至少选择一个动作");
       if (modal.target === "swap")
-        return training.replace(modal.swapId, selected.at(-1));
+        return training.replace(
+          modal.swapId,
+          selected[0],
+          $("#remember-swap")?.checked,
+        );
       if (modal.target === "plan") {
         planDraft.exerciseIds = [...selected];
         if (modal.parent?.type === "planEdit") backModal();
@@ -1924,16 +2054,19 @@
       const name = validateName($("#plan-name").value);
       if (!planDraft.exerciseIds.length) throw Error("请至少添加一个动作");
       persist(
-        C.savePlan(data, {
-          ...planDraft,
-          name,
-          exerciseIds: planDraft.exerciseIds,
-          targets: Object.fromEntries(
-            Object.entries(planDraft.targets || {}).filter(([id]) =>
-              planDraft.exerciseIds.includes(id),
+        C.savePlan(
+          { ...data, substituteGroups: groupState().substituteGroups },
+          {
+            ...planDraft,
+            name,
+            exerciseIds: planDraft.exerciseIds,
+            targets: Object.fromEntries(
+              Object.entries(planDraft.targets || {}).filter(([id]) =>
+                planDraft.exerciseIds.includes(id),
+              ),
             ),
-          ),
-        }),
+          },
+        ),
       );
       closeModal();
       render();
@@ -2290,7 +2423,6 @@
     },
   };
   Object.assign(handlers, training.actions);
-  window.addEventListener("pagehide", () => safe(flushNotes));
   document.addEventListener("keydown", (ev) => {
     const el = ev.target;
     if (ev.key === "Tab" && modal && !$(".rp-studio")) {
@@ -2320,11 +2452,7 @@
     const el = event.target.closest("[data-action]");
     if (!el || el.disabled) return;
     const action = handlers[el.dataset.action];
-    if (action)
-      safe(() => {
-        flushNotes();
-        action(el, event);
-      });
+    if (action) safe(() => action(el, event));
   });
   document.addEventListener("input", (event) => {
     const el = event.target;
@@ -2358,9 +2486,6 @@
       else goal[target] = Number(el.value);
       el.closest(".plan-exercise").querySelector("small").textContent =
         targetSummary(goal, movement(planId));
-    } else if (el.id === "workout-notes") {
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(() => safe(flushNotes), 300);
     }
   });
   document.addEventListener("change", (event) => {
@@ -2424,7 +2549,6 @@
       backModal();
       return true;
     }
-    flushNotes();
     if (document.activeElement?.dataset.field) document.activeElement.blur();
     if (review) {
       handlers.dismissSummary();
@@ -2511,7 +2635,6 @@
   }, 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      safe(flushNotes);
       setMotionPlaying(false);
       dismissWelcome();
     }

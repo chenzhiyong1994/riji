@@ -52,6 +52,28 @@ test("iOS 备份内容中的中文、引号和脚本样式文本原样传递", (
   ]);
 });
 
+test("iOS 桥透传替补组、当天实际动作和换回原动作所需的输入", () => {
+  const C = require("../app/src/main/assets/core.js");
+  let saved;
+  const { store, calls } = bridge(({ method, value }) => {
+    if (method === "save") saved = value;
+    return JSON.stringify({ ok: true, value: method === "load" ? saved : true });
+  });
+  const a = { id: "a", name: "杠铃卧推", category: "胸", mode: "weight" };
+  const b = { id: "b", name: "俯卧撑", category: "胸", mode: "reps" };
+  const group = C.setSubstitutes(C.initialState(), a.id, [b.id]);
+  const s = C.addExercise(C.startWorkout(group), a.id, [a, b]);
+  const row = s.active.exercises[0];
+  row.sets[0].weight = 42.5;
+  const changed = C.substituteExercise(s, row.id, b);
+  assert.equal(store.save(C.serialize(changed)), true);
+  const restored = C.restore(store.load());
+  assert.deepEqual(restored, changed);
+  store.exportBackup(C.exportBackup(restored));
+  const imported = C.importBackup(calls.at(-1).value);
+  assert.deepEqual(C.substituteExercise(imported, row.id, a), s);
+});
+
 test("iOS 长卷通过独立图片导出方法传递，不与 JSON 备份混用", () => {
   const { store, calls } = bridge(() =>
     JSON.stringify({ ok: true, value: null }),

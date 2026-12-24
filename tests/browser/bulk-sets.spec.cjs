@@ -51,17 +51,19 @@ test("重量输入不显示加减快捷项，首位键入覆盖，重量和次�
   const card = await start(page);
   const before = await read(page);
   const weight = card.locator("[data-field=weight]").nth(2);
+  const allowMenu = (el) =>
+    el.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+    );
+  await card.locator("[data-action=exerciseMenu]").click();
+  expect(await page.locator("#ex-note").evaluate(allowMenu)).toBe(true);
+  await page.locator("[data-action=close]").first().click();
   await weight.click();
   await expect(
     card.locator("[data-delta], [data-action=adjustWeight]"),
   ).toHaveCount(0);
   expect(await page.evaluate(() => window.selections)).toBe(0);
-  const allowMenu = (el) =>
-    el.dispatchEvent(
-      new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
-    );
   expect(await weight.evaluate(allowMenu)).toBe(false);
-  expect(await page.locator("#workout-notes").evaluate(allowMenu)).toBe(true);
   await weight.blur();
   await weight.click();
   await page.keyboard.type("37.5");
@@ -188,7 +190,7 @@ test.describe("触屏录入", () => {
       })
       .toBe(true);
   });
-  test("触摸录入和同步不丢焦点，下一组一次点按即可完成", async ({ page }) => {
+  test("触摸同步保留焦点，点下一组先收起输入，再点才勾选", async ({ page }) => {
     const card = await start(page);
     const input = card.locator("[data-field=weight]").nth(1);
     await input.tap();
@@ -199,8 +201,11 @@ test.describe("触屏录入", () => {
     await expect(card.locator("[data-field=weight]").last()).toHaveValue("8.5");
     const check = card.locator("[data-action=toggleSet]").nth(2);
     await check.tap();
-    await expect(check).toHaveAttribute("aria-pressed", "true");
+    await expect(check).toHaveAttribute("aria-pressed", "false");
+    await expect(input).not.toBeFocused();
     await expect(sync(page)).toHaveCount(0);
+    await check.tap();
+    await expect(check).toHaveAttribute("aria-pressed", "true");
   });
 });
 

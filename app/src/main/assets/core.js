@@ -87,6 +87,7 @@
       customExercises: [],
       bodyLogs: [],
       favorites: [],
+      substituteGroups: [],
       active: null,
       settings: { theme: "dark", restSeconds: 90, weekGoal: 3 },
       timer: null,
@@ -105,10 +106,13 @@
   function exerciseCatalog(state, common, retired = []) {
     const referenced = new Set([
       ...state.favorites,
+      ...(state.substituteGroups || []).flat(),
       ...state.plans.flatMap((p) => p.exerciseIds),
       ...[...state.sessions, state.active]
         .filter(Boolean)
-        .flatMap((w) => w.exercises.map((e) => e.exerciseId)),
+        .flatMap((w) =>
+          w.exercises.flatMap((e) => [e.exerciseId, e.originalExerciseId]),
+        ),
     ]);
     return {
       library: [...common, ...state.customExercises.filter((e) => !e.archived)],
@@ -119,7 +123,11 @@
   function customExerciseInUse(state, id) {
     return [...state.sessions, state.active]
       .filter(Boolean)
-      .some((w) => w.exercises.some((e) => e.exerciseId === id));
+      .some((w) =>
+        w.exercises.some(
+          (e) => e.exerciseId === id || e.originalExerciseId === id,
+        ),
+      );
   }
   function saveCustomExercise(state, input, common = []) {
     const s = draft(state),
@@ -192,7 +200,12 @@
     )
       throw Error("已有同名动作，请先编辑名称再恢复");
     e.archived = archived;
-    if (archived) s.favorites = s.favorites.filter((x) => x !== id);
+    if (archived) {
+      s.favorites = s.favorites.filter((x) => x !== id);
+      s.substituteGroups = s.substituteGroups
+        .map((group) => group.filter((x) => x !== id))
+        .filter((group) => group.length > 1);
+    }
     return s;
   }
   function startWorkout(
@@ -247,6 +260,8 @@
       // Exercise IDs need only be unique within one source session.
       const ids = new Map(exercises.map((e) => [e.id, uid()]));
       for (const { pair, sets, ...e } of exercises) {
+        // An appended row cannot claim a slot from an unrelated plan.
+        if (source.planId !== w.planId) delete e.originalExerciseId;
         w.exercises.push({
           ...e,
           id: ids.get(e.id),
@@ -295,6 +310,103 @@
       sets,
     });
     return s;
+  }
+  function substitutesFor(state, id) {
+    const group = state.substituteGroups.find((g) => g.includes(id));
+    return group ? group.filter((x) => x !== id) : [];
+  }
+  // One group describes all directions. Explicitly moving a member leaves
+  // the other members of its previous group together.
+  function setSubstitutes(state, id, ids) {
+    if ([id, ...ids].some((x) => typeof x !== "string" || !x || x.length > 200))
+      throw Error("替补动作编号无效");
+    const members = new Set([id, ...ids]);
+    if (members.size !== ids.length + 1 || members.size > 200)
+      throw Error("替补组最多 200 个动作，不能重复选择");
+    const groups = state.substituteGroups
+      .filter((group) => !group.includes(id))
+      .map((group) => group.filter((x) => !members.has(x)))
+      .filter((group) => group.length > 1);
+    if (ids.length) groups.push([...members]);
+    return { ...state, substituteGroups: groups };
+  }
+  const slotId = (e) => e.originalExerciseId ?? e.exerciseId;
+  function completedPlanExercises(plan, workout) {
+    const remaining = new Map();
+    for (const id of plan.exerciseIds)
+      remaining.set(id, (remaining.get(id) || 0) + 1);
+    let count = 0;
+    for (const e of workout.exercises) {
+      const id = slotId(e);
+      if (remaining.get(id) && e.sets.some((t) => t.done && validSet(e, t))) {
+        remaining.set(id, remaining.get(id) - 1);
+        count++;
+      }
+    }
+    return count;
+  }
+  function substituteExercise(state, rowId, replacement) {
+    const next = workoutDraft(state);
+    const w = next.active;
+    const e = w?.exercises.find((row) => row.id === rowId);
+    if (!e || !replacement) throw Error("找不到要替补的动作");
+    if (e.sets.some((s) => s.done)) throw Error("已有完成组，不能更换动作");
+    const { id, name, category, mode = "weight" } = replacement;
+    const original = slotId(e);
+    if (id === e.exerciseId) throw Error("请选择其他动作");
+    if (replacement.archived && id !== original)
+      throw Error("请先恢复已删除的动作");
+    // Keep the row, pairing, set IDs and structure. Only the actual movement
+    // owns its load, display convention and performance history.
+    if (!e.originalExerciseId) {
+      e.originalExerciseId = e.exerciseId;
+      e.originalInputs = {
+        mode: e.mode,
+        ...(e.perSide !== undefined ? { perSide: e.perSide } : {}),
+        sets: e.sets.map(({ id, weight, reps, seconds }) => ({
+          id,
+          weight,
+          reps,
+          seconds,
+        })),
+      };
+    }
+    const prior = previousByExercise(state.sessions, w.date).get(
+      id + "/" + mode,
+    );
+    const target = state.plans.find((p) => p.id === w.planId)?.targets?.[
+      original
+    ];
+    const returning = id === original;
+    const inputs =
+      returning && e.originalInputs?.mode === mode ? e.originalInputs : null;
+    const saved = new Map(inputs?.sets.map((s) => [s.id, s]));
+    const perSide = inputs
+      ? inputs.perSide
+      : ((returning ? target?.perSide : undefined) ?? prior?.perSide);
+    Object.assign(e, { exerciseId: id, name, category, mode });
+    delete e.perSide;
+    if (mode === "weight" && perSide !== undefined) e.perSide = perSide;
+    for (const [i, t] of e.sets.entries()) {
+      const values = saved.get(t.id);
+      if (values) {
+        Object.assign(t, values);
+        continue;
+      }
+      const last = prior?.sets[i] || prior?.sets.at(-1);
+      t.weight =
+        mode === "weight"
+          ? ((returning ? target?.weight : undefined) ?? last?.weight ?? 0)
+          : 0;
+      t.reps =
+        mode === "time" ? last?.reps || 0 : target?.reps || last?.reps || 10;
+      t.seconds = mode === "time" ? target?.seconds || last?.seconds || 60 : 0;
+    }
+    if (returning) {
+      delete e.originalExerciseId;
+      delete e.originalInputs;
+    }
+    return next;
   }
   function updateSet(state, exerciseId, setId, patch) {
     const s = workoutDraft(state),
@@ -350,6 +462,7 @@
     const s = workoutDraft(state),
       w = s.active;
     w.endedAt = Math.max(w.startedAt, Date.now());
+    for (const e of w.exercises) delete e.originalInputs;
     w.exercises = w.exercises
       .map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) }))
       .filter((e) => e.sets.length);
@@ -464,7 +577,6 @@
   }
   function startPlan(state, plan, catalog, date = dateKey()) {
     let s = startWorkout(state, { title: plan.name, date }, catalog);
-    s.active.notes = plan.notes || "";
     if (plan.id) s.active.planId = plan.id;
     const previous = previousByExercise(state.sessions, date);
     for (const id of plan.exerciseIds) {
@@ -639,6 +751,35 @@
       if (!validDate(x)) bad();
       return x;
     };
+    function substitution(e, active) {
+      if (e.originalExerciseId === undefined) {
+        if (e.originalInputs !== undefined) bad();
+        return {};
+      }
+      const originalExerciseId = str(e.originalExerciseId);
+      if (!originalExerciseId || originalExerciseId === e.exerciseId) bad();
+      const input = e.originalInputs;
+      if (input === undefined) return { originalExerciseId };
+      if (!active || !input) bad();
+      const sets = arr(input.sets, 200).map((t) => {
+        if (!Number.isInteger(t.reps) || !Number.isInteger(t.seconds)) bad();
+        return {
+          id: str(t.id),
+          weight: num(t.weight),
+          reps: num(t.reps),
+          seconds: num(t.seconds),
+        };
+      });
+      if (new Set(sets.map((s) => s.id)).size !== sets.length) bad();
+      return {
+        originalExerciseId,
+        originalInputs: {
+          mode: mode(input.mode),
+          ...weightMode(input, bad),
+          sets,
+        },
+      };
+    }
     function workout(w) {
       if (!w || typeof w !== "object") bad();
       const startedAt = num(w.startedAt, Number.MAX_SAFE_INTEGER),
@@ -670,6 +811,7 @@
           category: str(e.category),
           mode: mode(e.mode),
           ...weightMode(e, bad),
+          ...substitution(e, endedAt === null),
           ...(e.note !== undefined ? { note: str(e.note, 500) } : {}),
           ...(e.pair !== undefined ? { pair: str(e.pair) } : {}),
           ...(e.restSeconds !== undefined
@@ -723,6 +865,17 @@
       };
     });
     s.favorites = arr(v.favorites, 5000).map((x) => str(x));
+    if (v.substituteGroups !== undefined) {
+      const seen = new Set();
+      s.substituteGroups = arr(v.substituteGroups).map((group) => {
+        if (arr(group, 200).length < 2) bad();
+        return group.map((id) => {
+          if (!str(id) || seen.has(id)) bad();
+          seen.add(id);
+          return id;
+        });
+      });
+    }
     s.bodyLogs = arr(v.bodyLogs).map((e) => ({
       id: str(e.id),
       date: day(e.date),
@@ -789,7 +942,7 @@
     const text = JSON.stringify({
       format: "jilian-backup",
       version: 1,
-      createdWith: "2.1.0",
+      createdWith: "2.2.0",
       exportedAt: new Date().toISOString(),
       data: state,
     });
@@ -832,6 +985,11 @@
     savePlan,
     addProgram,
     addExercise,
+    substitutesFor,
+    setSubstitutes,
+    substituteExercise,
+    slotId,
+    completedPlanExercises,
     updateSet,
     workoutStats,
     finishWorkout,

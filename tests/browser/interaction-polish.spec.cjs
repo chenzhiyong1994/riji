@@ -57,6 +57,7 @@ test("首页各列对齐，预览健身房模板不创建计划，跨筛选选�
   await tap(p, "clearSearch");
   await expect(query).toHaveValue("");
   await expect(query).toBeFocused();
+  await query.blur();
   await p.locator("#picker-category").selectOption("腿");
   await pick(p, "legpress_machine");
   await expect(p.locator(".picked-item span")).toHaveText([
@@ -105,6 +106,11 @@ test("小屏键盘与横屏时搜索、动作列表和确认键保持可见", as
     expect(row.y).toBeGreaterThanOrEqual(input.y + input.height);
     await inBounds(p);
   }
+  await expect(p.locator("#picker-search")).toBeFocused();
+  await tap(p, "confirmPicker");
+  await expect(p.locator("#picker-search")).not.toBeFocused();
+  await expect(p.getByRole("dialog")).toBeVisible();
+  expect((await stored(p)).active.exercises).toHaveLength(0);
   await tap(p, "confirmPicker");
   await expect(p.locator(".exercise-card")).toHaveCount(1);
 });
@@ -212,6 +218,7 @@ test("收藏不重载演示，保留说明位置，取消最后一项收藏不�
   await search.fill("卧推");
   await tap(p, "clearSearch");
   await expect(search).toBeFocused();
+  await search.blur();
   await p.locator('[data-action=detail][data-id="benchpress"]').click();
   const nav = p.locator(".ex-nav");
   const current = nav.locator('[aria-current="location"]');

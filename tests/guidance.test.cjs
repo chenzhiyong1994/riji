@@ -9,8 +9,8 @@ const entries = JSON.parse(
     .replace(/;\s*$/, ""),
 );
 
-test("120 个常用动作各有发力、要点和误区，说明不会错绑旧动作或遗漏变式", () => {
-  assert.equal(entries.length, 120);
+test("503 个内置动作各有发力、要点和误区，说明不会错绑旧动作或遗漏变式", () => {
+  assert.equal(entries.length, 503);
   assert.deepEqual(Object.keys(guides).sort(), entries.map((e) => e.id).sort());
   const distinct = new Set();
   for (const e of entries) {

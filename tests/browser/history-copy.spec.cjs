@@ -72,6 +72,7 @@ test("按上周今天复练，预览长记录与返回保留筛选，单边录�
   await dialog.locator("#history-search").fill("早间");
   await expect(dialog.locator(".fp-entry")).toHaveCount(1);
   await expect(dialog.locator(".copy-day")).toHaveCount(0);
+  await dialog.locator("#history-search").blur();
   await dialog.locator(".history-item").click();
   const start = act(dialog, "repeatSession");
   await expect(start).toBeInViewport({ ratio: 1 });
@@ -173,6 +174,7 @@ test("足迹能从跨年检索结果直接开始，勾选保存后旧记录完�
   await act(p, "clearSearch").click();
   await expect(input).toHaveValue("");
   await input.fill("更早");
+  await input.blur();
   await act(p, "copyHistory").click();
   await expect(p.locator("[data-field=weight]").first()).toHaveValue("10");
   await act(p, "toggleSet").first().click();

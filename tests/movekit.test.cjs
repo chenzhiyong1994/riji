@@ -5,6 +5,9 @@ const path = require("node:path");
 const vm = require("node:vm");
 const createServer = require("../scripts/serve.cjs");
 const matches = require("../scripts/movekit-matches.json");
+const ownNames = new Map(
+  require("../scripts/owngym.json").map((e) => [e.id, e.name]),
+);
 const readAsset = (name) =>
   fs.readFileSync(path.join(__dirname, "../app/src/main/assets", name), "utf8");
 
@@ -14,8 +17,12 @@ test("开发预览保留原 80 个动作的对照表，新增动作只使用离�
   vm.runInNewContext(readAsset("catalog.js"), context);
   for (const e of context.window.MOVEMENTS) {
     const aliases = e.aliases || [];
-    if (Object.hasOwn(matches, e.id))
-      assert.equal(aliases.length > 0, !!matches[e.id], e.id);
+    if (Object.hasOwn(matches, e.id) && !matches[e.id])
+      assert.deepEqual(
+        Array.from(aliases),
+        ownNames.has(e.id) ? [ownNames.get(e.id)] : [],
+        e.id,
+      );
     else assert.ok(aliases.length > 0, e.id);
     assert.equal(new Set(aliases).size, aliases.length, e.id);
     assert.ok(!aliases.includes(e.name));

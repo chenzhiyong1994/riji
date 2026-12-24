@@ -37,10 +37,12 @@ test("按经验目标筛选模板，添加多日计划并修改，重启与备�
     page.locator("#plan-group, .weekday-edit, #plan-notes"),
   ).toHaveCount(0);
   await page.getByLabel("计划名称").fill("我的入门 A");
+  await page.getByLabel("计划名称").blur();
   await target(page, "腿举").click();
   await page.getByLabel("腿举 组数").fill("3");
   await page.getByLabel("腿举 次数").fill("8");
   await page.getByLabel("腿举 休息秒数").fill("120");
+  await page.getByLabel("腿举 休息秒数").blur();
   await target(page, "器械推胸").click();
   await click(page, "planUp");
   await click(page, "savePlan");
@@ -61,7 +63,8 @@ test("按经验目标筛选模板，添加多日计划并修改，重启与备�
   await leg.locator('[data-action="toggleSet"]').first().click();
   await expect(page.locator(".rest-bar")).toContainText("02:00");
   await page.reload();
-  await expect(page.locator("#workout-notes")).toHaveValue(original.notes);
+  await expect(page.locator("#workout-notes")).toHaveCount(0);
+  expect((await saved(page)).active.notes).toBe("");
   await page.locator('[data-tab="me"]').click();
   const downloaded = page.waitForEvent("download");
   await click(page, "export");
@@ -70,6 +73,7 @@ test("按经验目标筛选模板，添加多日计划并修改，重启与备�
   await click(page, "applyImport");
   await page.reload();
   await expect(page.locator(".check.done")).toHaveCount(1);
+  expect((await saved(page)).plans[0].notes).toBe(original.notes);
   await click(page, "templates");
   await page
     .getByRole("dialog")
@@ -108,6 +112,7 @@ test("模板筛选空状态可重置，窄屏与浅色布局可用，取消编�
   await page.getByRole("button", { name: /编辑 基础活动/ }).click();
   await target(page, "平板支撑").click();
   await page.getByLabel("平板支撑 秒数").fill("25");
+  await page.getByLabel("平板支撑 秒数").blur();
   await click(page, "planPicker");
   await click(page, "confirmPicker");
   await expect(page.getByLabel("平板支撑 秒数")).toHaveValue("25");
@@ -159,6 +164,7 @@ test("精简计划兼容旧训练日与说明，休息留空后重开不启动�
   await click(page, "setPlanTarget");
   await page.locator('[data-target="weight"]').fill("12.5");
   await page.locator('[data-target="restSeconds"]').fill("");
+  await page.locator('[data-target="restSeconds"]').blur();
   await page.locator(".plan-toggle").last().click();
   await click(page, "planRemove");
   await expect(page.locator("#plan-count")).toHaveText("1");
