@@ -1,10 +1,12 @@
 # 动作素材来源记录
 
-## 2026-12-22 健身房版
+## 2.2.0 · 完整动作库
 
-120 个默认动作对应 360 个离线 WebP。每个动作有循环动画、首帧封面和列表缩略图。[清单](../app/src/main/assets/animation-manifest.json)记录源文件和成品的 SHA-256、动作 ID、许可文件及其校验值。
+503 个默认动作对应 1,509 个离线 WebP，共 63,968,404 字节。每个动作有循环动画、首帧封面和列表缩略图。[清单](../app/src/main/assets/animation-manifest.json)记录源文件和成品的 SHA-256、动作 ID、许可文件及其校验值。
 
-- [OwnGym exercise library](https://assets.owngym.app/) © 2026 OwnGym，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用 116 个男版 GIF。原始许可与改动说明随包保留在 [owngym.txt](../app/src/main/assets/licenses/owngym.txt)。[上游说明](https://assets.owngym.app/README.md)注明由 AI 图像工具生成并经人工检查。按原分辨率、帧与时间顺序转码，取首帧作封面、动作中间的代表帧作缩略图。不引入女版文件和在线请求。
+- [OwnGym exercise library](https://assets.owngym.app/) © 2026 OwnGym，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用全部 499 个男版 GIF 及对应目录信息。原始许可与改动说明随包保留在 [owngym.txt](../app/src/main/assets/licenses/owngym.txt)。[上游说明](https://assets.owngym.app/README.md)注明由 AI 图像工具生成。按原分辨率、帧与时间顺序转码，取首帧作封面、动作中间的代表帧作缩略图。不引入女版文件和在线请求。
+- 2.2.0 使用的 [exercises.json](https://assets.owngym.app/exercises.json) 原始 SHA-256 为 `8c9cfe95a097ac6b157db97c9fdee04c85cde6451b518b3acf74245262fb75d6`。测试以目录中的 ID、英文名、男版版本号组成三元组，按 JavaScript 默认顺序排序，核对 JSON 序列化后的哈希。更新目录时先对照变动项，核准动作、说明与来源，再更新测试基线。
+- 关键帧复核发现杠铃哈克深蹲（`5VCj6iH`）示范中杠铃与双腿错位。映射的 `warning` 字段随导入器写入动画目录，并将该项标为 `flagged`，详情默认暂停。
 - 器械下拉、双手哑铃过头臂屈伸、站姿哑铃提踵和坐姿器械提踵保留原自制素材。人体资产 CC0 许可及来源见下。原始 80 项的 Blender 成品、检查页与人工标记仍在 art/exercise-library。
 - 75 个原动作的名称与搜索别名使用 [MoveKit 开放数据](../app/src/main/assets/licenses/movekit-data.txt)。其预览视频和封面均不打包。仅开发对照页联网，见[动作库](exercise-library.md)。
 
@@ -26,7 +28,7 @@ App 保留 80 份离线 3D 动画、封面和缩略图，共 240 个 WebP。人�
 
 App、README 与项目主页不展示上游署名；来源记录用于维护与追溯。动画姿势仍待检查。
 
-2026-09-21 的本地 App 另包含训练长卷写实山景，由内置 `image_gen` 生成并按用户选择复用，属于界面背景。原图、离线封装和哈希清单见 [训练长卷素材说明](training-journey.md#数据与视觉约定)；独立登记于 `app/src/main/assets/journey/manifest.json`，与动作媒体清单分开维护。
+[训练长卷](training-journey.md)使用由 OpenAI ImageGen 生成的山景作为界面背景。[原图、离线封装和哈希清单](../app/src/main/assets/journey/manifest.json)与动作媒体清单分开维护。
 
 ## 移除的素材
 

@@ -4,7 +4,9 @@
 
 ## 数据和显示
 
-当前库 120 项。116 份男版示范的边长为 309–462 像素，每条 7–17 帧，时长 1.2–4.6 秒。保留的 4 份日跻自制动画为 768 × 896、72 帧、3 秒循环 WebP。播放器按 animation-catalog.js 中各自的宽高、帧数和总时长校验动画，按 WebP 每帧的时长播放。素材帧率不同，设备繁忙时也可能降低实际帧率。
+当前库 503 项，共 6,517 帧。499 份男版示范的边长为 294–556 像素，每条 6–26 帧，时长 1.06–9.1 秒。保留的 4 份日跻自制动画为 768 × 896、72 帧、3 秒循环 WebP。播放器按 animation-catalog.js 中各自的宽高、帧数和总时长校验动画，按 WebP 每帧的时长播放。素材帧率不同，设备繁忙时也可能降低实际帧率。
+
+杠铃哈克深蹲的动画有器械错位，进入详情时默认暂停并显示提示。壶铃土耳其起身的动画只演示到半跪，后续步骤见文字说明。
 
 Android 与 iOS 的 `NativeStore.motionData(path)` 只读取打包目录内形如 `animations/01-press-flat-barbell/animation.webp` 或 `animations/120-owngym/animation.webp` 的路径，编号可为两位或三位，限制为 2 MiB。浏览器使用 `node scripts/serve.cjs` 的同源预览接口按需封装同一文件，默认监听 127.0.0.1 的 8766 端口，可用环境变量 `RIJI_PORT` 单独指定端口。保持 `connect-src 'none'` 及本机访问边界。普通静态文件服务器缺少此预览接口时会回退到原动画。
 
@@ -14,5 +16,5 @@ Android 与 iOS 的 `NativeStore.motionData(path)` 只读取打包目录内形�
 
 - `node --test tests/animations.test.cjs tests/ios-bridge.test.cjs` 核对原媒体清单、哈希、循环时长与原生桥接调用。
 - `npx playwright test tests/browser/motion.spec.cjs tests/browser/animations.spec.cjs` 检查原动画播放、定格、逐帧、三处定位、慢放、窄屏键盘操作、减少动效和退出释放。
-- 2026-12-22 在 Edge 中逐一检查了 120 项的详情、画布、播放与说明。1,726 帧均可解码，像素抽样与浏览器原生解码对照。技术检查不代表动作姿势、握持和肌群位置已通过专业验收。
+- 2.1.0 于 2026-12-22 在 Edge 中逐一检查了当时 120 项的详情、画布、播放与说明。1,726 帧均可解码，像素抽样与浏览器原生解码对照。技术检查不代表动作姿势、握持和肌群位置已通过专业验收。
 - 原生设备仍需检查解码速度、系统后台恢复和真实触控。iOS 的 Swift 集成用例同时检查原生桥的媒体路径白名单，需在 Mac 运行。

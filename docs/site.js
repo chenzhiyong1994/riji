@@ -20,7 +20,19 @@
     image.src = tab.href;
     panel.setAttribute("aria-labelledby", tab.id);
   }
-  document.querySelector(".screen-choices").setAttribute("role", "tablist");
+
+  const tablist = document.querySelector(".screen-choices");
+  const compact = matchMedia("(max-width: 730px)");
+  function syncOrientation() {
+    tablist.setAttribute(
+      "aria-orientation",
+      compact.matches ? "horizontal" : "vertical",
+    );
+  }
+  tablist.setAttribute("role", "tablist");
+  syncOrientation();
+  if (compact.addEventListener)
+    compact.addEventListener("change", syncOrientation);
   panel.setAttribute("role", "tabpanel");
   tabs.forEach((tab, i) => {
     tab.removeAttribute("aria-current");
@@ -33,6 +45,11 @@
       select(tab);
     });
     tab.addEventListener("keydown", (event) => {
+      if (event.key === " ") {
+        event.preventDefault();
+        select(tab);
+        return;
+      }
       const end = tabs.length - 1;
       const next = {
         ArrowDown: (i + 1) % tabs.length,

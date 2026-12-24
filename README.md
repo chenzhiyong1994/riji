@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://chenzhiyong1994.github.io/riji/"><img src="docs/assets/cover.png" alt="日跻 2.1.0 · 离线训练记录。年鉴上的时间之环记录了 168 个训练日，身后是一轮朝阳和拾级而上的台阶。" width="100%"></a>
+  <a href="https://chenzhiyong1994.github.io/riji/"><img src="docs/assets/cover.png" alt="日跻 2.2.0 · 离线训练记录。年鉴上的时间之环记录了 168 个训练日，身后是一轮朝阳和拾级而上的台阶。" width="100%"></a>
 </p>
 
 <p align="center">
   <a href="https://chenzhiyong1994.github.io/riji/">项目主页</a>　·　
-  <a href="https://chenzhiyong1994.github.io/riji/downloads/Riji-2.1.0.apk">下载 Android APK</a>　·　
-  <a href="https://chenzhiyong1994.github.io/riji/downloads/Riji-2.1.0-ios-unsigned.ipa">下载 iOS IPA（需签名）</a>　·　
+  <a href="https://chenzhiyong1994.github.io/riji/downloads/Riji-2.2.0.apk">下载 Android APK</a>　·　
+  <a href="https://chenzhiyong1994.github.io/riji/downloads/Riji-2.2.0-ios-unsigned.ipa">下载 iOS IPA（需签名）</a>　·　
   <a href="CHANGELOG.md">更新记录</a>
 </p>
 
@@ -15,16 +15,16 @@
 
 **无需账号、没有广告。** 训练记录、计划、照片和身体数据都保存在本机。App 运行时无需联网，Android 与 iOS 可以通过 JSON 备份互相迁移。
 
-## 下载 2.1.0
+## 下载 2.2.0
 
 | 平台 | 安装包 | 安装方式 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [下载 APK](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.1.0.apk) | 沿用原签名，旧版日跻或迹练可覆盖更新 |
-| iOS / iPadOS 16.0 及以上 | [下载未签名 IPA](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.1.0-ios-unsigned.ipa) | **需要个人签名**，不能在 Safari 中直接安装。[查看步骤](docs/ios.md) |
+| Android 8.0 及以上 | [下载 APK](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.2.0.apk) | 沿用原签名，旧版日跻或迹练可覆盖更新 |
+| iOS / iPadOS 16.0 及以上 | [下载未签名 IPA](https://chenzhiyong1994.github.io/riji/downloads/Riji-2.2.0-ios-unsigned.ipa) | **需要个人签名**，不能在 Safari 中直接安装。[查看步骤](docs/ios.md) |
 
 **更新前请先导出 JSON 备份，不要卸载旧版本。** iOS 更新时沿用原签名身份和 Bundle Identifier。卸载会删除本机记录，应用没有云端副本。
 
-[安装与备份说明](downloads/README.md) · [SHA-256 校验](downloads/SHA256SUMS.txt) · [隐私说明](docs/privacy.md)
+[安装与备份说明](downloads/README.md) · [SHA-256 校验](downloads/SHA256SUMS.txt) · [双端验证记录](docs/validation-2.2.0.md) · [隐私说明](docs/privacy.md)
 
 ## 从今天这一组，到这一年的足迹
 
@@ -34,9 +34,10 @@
 
 - **[从历史开练](docs/assets/repeat.png)**　按日期、动作或部位找到记录，复制单场或一整天的训练。今天已经开始时，先确认再追加。[查看复练说明](docs/ui-refinement.md)
 - **安排训练**　从 [8 个训练模板、16 份计划](docs/training-templates.md)中选择，也可以自己选动作自由训练。新建计划只需取名、选动作，点开动作再调整目标。
+- **[器械被占用时换个动作](docs/ui-refinement.md#替补与完成度)**　比如把杠铃卧推、哑铃卧推和器械推胸设为互相替补。勾选第一组前，点「替补」就能换。原定的 4 组还是 4 组，完成度算在原计划里，重量和个人纪录跟着实际做的动作走。
 - **记录每组**　点重量表头在总重和单边之间切换，容量始终按总重计算。重量和次数可同步到同一动作的所有组，包括已勾选的组。秒数只同步到未完成组。
 - **接着练**　点左上角的向下箭头，收起训练去看计划或历史记录。训练时长照常累计，回到首页点「继续训练」即可回到刚才的位置。
-- **回看动作**　120 个常用动作带离线动画与[动作要点](docs/exercise-guidance.md)，支持[半速、定格与逐帧查看](docs/motion-v2.md)。还可以添加自定义动作。
+- **回看动作**　[503 个内置动作](docs/exercise-library.md)都带离线动画与[动作要点](docs/exercise-guidance.md)，支持[半速、定格与逐帧查看](docs/motion-v2.md)。按器械筛选，输入中文、英文或拼音首字母都能找。还可以添加自定义动作。
 - **追踪进步**　在[足迹](docs/footprint.md)里比较同一动作的成绩，转动时间之环回到训练当天，或展开[训练长卷](docs/training-journey.md)翻看每次训练。
 - **记录身体变化**　在[我的](docs/assets/profile.png)里单独记录身高、体重、体脂率或腰围。趋势只使用实际测量值。
 
@@ -48,7 +49,7 @@
 
 日签优先展示个人突破。月报默认用「拾级」，也可以选训练日历。年鉴把这一年练过的天数刻在纪念章上。
 
-[海报编辑器](docs/posters.md)根据本机记录推荐分享重点。可以手动换成绩、改文案、选画幅，再保存 PNG 或调起系统分享。动作名称默认隐藏，训练备注、身体数据和精确时间不会自动写入海报。以上界面和海报使用虚构训练记录，示例日签手动开启了动作名称。
+[海报编辑器](docs/posters.md)根据本机记录推荐分享重点。可以手动换成绩、改文案、选画幅，再保存 PNG 或调起系统分享。动作名称默认隐藏，旧版训练备注、身体数据和精确时间不会自动写入海报。以上界面和海报使用虚构训练记录，示例日签手动开启了动作名称。
 
 ## 本地开发
 
@@ -61,7 +62,7 @@ npm run dev
 
 访问 `http://127.0.0.1:8766`。训练界面与逻辑使用 HTML、CSS 和 JavaScript，Android Java 与 iOS Swift 宿主提供本地存储、文件选择、提醒与分享。测试和双端构建步骤见[开发与贡献](CONTRIBUTING.md)及[宿主说明](docs/native-v2.md)。
 
-[验证记录](docs/validation-2.1.0.md)区分模拟器与实机范围。动作演示仍在复核，部分关节、握持和器械接触可能有偏差，仅供参考。欢迎在 [Issues](https://github.com/chenzhiyong1994/riji/issues) 反馈具体问题，请勿上传个人训练备份。
+动作演示仍在复核，部分关节、握持和器械接触可能有偏差，仅供参考。欢迎在 [Issues](https://github.com/chenzhiyong1994/riji/issues) 反馈具体问题，请勿上传个人训练备份。
 
 ## 名称与许可
 

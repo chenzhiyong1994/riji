@@ -11,9 +11,9 @@ npm ci
 npm run dev
 ```
 
-打开 `http://127.0.0.1:8766`。120 份离线动画随源码附带，运行和构建无需额外下载动作图片。
+打开 `http://127.0.0.1:8766`。503 份离线动画随源码附带，运行和构建无需额外下载动作图片。
 
-共享界面位于 `app/src/main/assets/`。训练、动作、足迹、海报与动画播放分别见 `training.js`、`library.js`、`footprint.js`、`posters.js` 和 `motion.js`。跨端存储、导出和提醒行为见[宿主说明](docs/native-v2.md)。
+共享界面位于 `app/src/main/assets/`。训练、动作、足迹、海报与动画播放分别见 `training.js`、`library.js`、`footprint.js`、`posters.js` 和 `motion.js`。[替补分组与完成度](docs/ui-refinement.md#替补与完成度)的计算见 `core.js`。跨端存储、导出和提醒行为见[宿主说明](docs/native-v2.md)。
 
 ## 验证
 

@@ -4,7 +4,7 @@
 
 ## 健身房动作库
 
-- [OwnGym exercise library](https://assets.owngym.app/) © 2026 OwnGym，使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。日跻从男版 GIF 中选择了 116 份，转为逐帧 WebP，并截取封面和缩略图。详见[上游许可与改动](app/src/main/assets/licenses/owngym.txt)和[原文件与成品的哈希](app/src/main/assets/animation-manifest.json)。
+- [OwnGym exercise library](https://assets.owngym.app/) © 2026 OwnGym，使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。日跻将该版[目录](https://assets.owngym.app/exercises.json)中的全部 499 份男版 GIF 转为循环 WebP，并截取封面、制作缩略图。动作名称、部位、器械和说明经翻译、整理和改写。详见[上游许可与改动](app/src/main/assets/licenses/owngym.txt)和[原文件与成品的哈希](app/src/main/assets/animation-manifest.json)。
 - Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 75 个动作使用了筛选、去重后的中英文名称与别名。见[数据来源与改动](app/src/main/assets/licenses/movekit-data.txt)。安装包不包含 MoveKit 的视频、封面或教学文案。本地开发预览仅供评估。
 - 上述素材按其各自许可分发，不适用本仓库的 MIT 许可。制作和验证方法见[动作素材维护](docs/media-sources.md)。
 
