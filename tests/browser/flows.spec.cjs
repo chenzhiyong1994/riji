@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("node:fs");
+const enableRest = require("../enable-rest.cjs");
 const click = (p, a) => p.locator(`[data-action="${a}"]`).first().click();
 test("训练记录、重启恢复、统计及备份可完整往返", async ({ page }) => {
   const errors = [];
@@ -25,6 +26,7 @@ test("训练记录、重启恢复、统计及备份可完整往返", async ({ pa
   await page.locator("#picker-search").blur();
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click(page, "confirmPicker");
+  await enableRest(page);
   await page.locator('[data-field="weight"]').nth(0).fill("60");
   await page.locator('[data-field="reps"]').nth(0).fill("10");
   await page.locator('[data-field="reps"]').nth(0).blur();

@@ -45,6 +45,7 @@ async function launch(p, activeDate) {
   await p.setViewportSize({ width: 320, height: 680 });
   let s = C.initialState();
   s.settings.fastStart = true;
+  s.settings.restSeconds = 90;
   s.sessions = [
     session("最近一次", "2026-03-03", 9, 60),
     session("晚间训练", lastWeek, 19, 40),

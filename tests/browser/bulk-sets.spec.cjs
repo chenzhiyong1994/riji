@@ -15,6 +15,7 @@ async function start(page, mode = "weight", allDone = false) {
   };
   let state = C.startWorkout(C.initialState());
   state.settings.fastStart = true;
+  state.settings.restSeconds = 90;
   state = C.addExercise(state, exercise.id, [exercise]);
   const ex = state.active.exercises[0];
   ex.sets = Array.from({ length: 5 }, (_, i) => ({

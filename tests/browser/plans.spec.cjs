@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const C = require("../../app/src/main/assets/core.js");
+const enableRest = require("../enable-rest.cjs");
 const click = (page, action) =>
   page.locator(`[data-action="${action}"]`).first().click();
 const saved = (page) =>
@@ -60,6 +61,11 @@ test("按经验目标筛选模板，添加多日计划并修改，重启与备�
   const leg = page.locator(".exercise-card").filter({ hasText: "腿举" });
   await expect(leg.locator('[data-field="reps"]')).toHaveCount(3);
   await expect(leg.locator('[data-field="reps"]').first()).toHaveValue("8");
+  await leg.locator('[data-action="toggleSet"]').first().click();
+  await expect(page.locator(".rest-bar")).toHaveCount(0);
+  expect((await saved(page)).timer).toBeNull();
+  await leg.locator('[data-action="toggleSet"]').first().click();
+  await enableRest(page);
   await leg.locator('[data-action="toggleSet"]').first().click();
   await expect(page.locator(".rest-bar")).toContainText("02:00");
   await page.reload();
@@ -151,6 +157,7 @@ test("精简计划兼容旧训练日与说明，休息留空后重开不启动�
     notes: "原计划备注",
   };
   const state = C.savePlan(C.initialState(), plan);
+  state.settings.restSeconds = 90;
   await page.goto("/");
   await page.evaluate(
     (data) => localStorage.setItem("jilian-state", JSON.stringify(data)),

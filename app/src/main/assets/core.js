@@ -89,7 +89,7 @@
       favorites: [],
       substituteGroups: [],
       active: null,
-      settings: { theme: "dark", restSeconds: 90, weekGoal: 3 },
+      settings: { theme: "dark", restSeconds: 0, weekGoal: 3 },
       timer: null,
     };
   }
@@ -125,7 +125,10 @@
       .filter(Boolean)
       .some((w) =>
         w.exercises.some(
-          (e) => e.exerciseId === id || e.originalExerciseId === id,
+          (e) =>
+            e.exerciseId === id ||
+            e.originalExerciseId === id ||
+            e.swapInputs?.some((input) => input.exerciseId === id),
         ),
       );
   }
@@ -259,9 +262,16 @@
         throw Error("复制后会超过 200 个动作，请分次训练");
       // Exercise IDs need only be unique within one source session.
       const ids = new Map(exercises.map((e) => [e.id, uid()]));
+      const slots = new Map();
       for (const { pair, sets, ...e } of exercises) {
         // An appended row cannot claim a slot from an unrelated plan.
-        if (source.planId !== w.planId) delete e.originalExerciseId;
+        if (source.planId !== w.planId) {
+          delete e.originalExerciseId;
+          delete e.swapSlot;
+        } else if (e.swapSlot) {
+          if (!slots.has(e.swapSlot)) slots.set(e.swapSlot, uid());
+          e.swapSlot = slots.get(e.swapSlot);
+        }
         w.exercises.push({
           ...e,
           id: ids.get(e.id),
@@ -333,43 +343,131 @@
   const slotId = (e) => e.originalExerciseId ?? e.exerciseId;
   function completedPlanExercises(plan, workout) {
     const remaining = new Map();
+    const counted = new Set();
     for (const id of plan.exerciseIds)
       remaining.set(id, (remaining.get(id) || 0) + 1);
     let count = 0;
     for (const e of workout.exercises) {
+      if (e.swapSlot && counted.has(e.swapSlot)) continue;
       const id = slotId(e);
       if (remaining.get(id) && e.sets.some((t) => t.done && validSet(e, t))) {
+        if (e.swapSlot) counted.add(e.swapSlot);
         remaining.set(id, remaining.get(id) - 1);
         count++;
       }
     }
     return count;
   }
+  // Only unfinished set IDs travel to another movement. The original draft
+  // keeps its 2.2 field so older clients can still switch back to it.
+  function rememberInputs(drafts, row) {
+    const pending = row.sets.filter((t) => !t.done);
+    if (!pending.length) return;
+    const ids = new Set(pending.map((t) => t.id));
+    const add = (key, input) => {
+      const sets = input.sets.filter((t) => ids.has(t.id));
+      if (!sets.length) return;
+      const previous = drafts.get(key);
+      if (previous?.mode === input.mode) previous.sets.push(...sets);
+      else drafts.set(key, { ...input, sets });
+    };
+    if (row.originalInputs) {
+      // 2.2 kept one shared row note and only numeric values per set.
+      const legacy = row.originalInputs.sets.every((t) => t.type === undefined);
+      add(
+        row.originalExerciseId,
+        legacy && row.note
+          ? { note: row.note, ...row.originalInputs }
+          : row.originalInputs,
+      );
+    }
+    for (const { exerciseId, ...input } of row.swapInputs || [])
+      add(exerciseId, input);
+    add(row.exerciseId, {
+      mode: row.mode,
+      ...(row.perSide !== undefined ? { perSide: row.perSide } : {}),
+      ...(row.note !== undefined ? { note: row.note } : {}),
+      sets: pending.map(({ done, ...values }) => values),
+    });
+  }
+  function clearInputs(row) {
+    delete row.originalInputs;
+    delete row.swapInputs;
+  }
+  function completedExercises(rows) {
+    const saved = [];
+    for (const row of rows) {
+      row.sets = row.sets.filter((t) => t.done);
+      if (!row.sets.length) continue;
+      clearInputs(row);
+      saved.push(row);
+    }
+    // If the replacement was never used, keep the superset linked to
+    // the movement that was actually performed in its place.
+    const retained = new Map(saved.map((e) => [e.id, e]));
+    for (const row of rows) {
+      if (!row.pair || !row.swapSlot || retained.has(row.id)) continue;
+      const prior = saved.find((e) => e.swapSlot === row.swapSlot && !e.pair);
+      if (prior) {
+        prior.pair = row.pair;
+        retained.set(row.id, prior);
+      }
+    }
+    for (const row of saved) {
+      const partner = retained.get(row.pair);
+      if (partner && partner !== row) row.pair = partner.id;
+      else delete row.pair;
+    }
+    return saved;
+  }
   function substituteExercise(state, rowId, replacement) {
     const next = workoutDraft(state);
     const w = next.active;
     const e = w?.exercises.find((row) => row.id === rowId);
     if (!e || !replacement) throw Error("找不到要替补的动作");
-    if (e.sets.some((s) => s.done)) throw Error("已有完成组，不能更换动作");
     const { id, name, category, mode = "weight" } = replacement;
     const original = slotId(e);
     if (id === e.exerciseId) throw Error("请选择其他动作");
     if (replacement.archived && id !== original)
       throw Error("请先恢复已删除的动作");
-    // Keep the row, pairing, set IDs and structure. Only the actual movement
-    // owns its load, display convention and performance history.
-    if (!e.originalExerciseId) {
-      e.originalExerciseId = e.exerciseId;
-      e.originalInputs = {
-        mode: e.mode,
-        ...(e.perSide !== undefined ? { perSide: e.perSide } : {}),
-        sets: e.sets.map(({ id, weight, reps, seconds }) => ({
-          id,
-          weight,
-          reps,
-          seconds,
-        })),
-      };
+    // Reuse a previous split from this slot only. Never absorb another
+    // planned row, a separately added movement or a second superset.
+    const peer =
+      e.swapSlot &&
+      w.exercises.find(
+        (x) =>
+          x.swapSlot === e.swapSlot &&
+          x.exerciseId === id &&
+          x.mode === mode &&
+          !(e.pair && x.pair),
+      );
+    const done = e.sets.filter((t) => t.done);
+    const pending = e.sets.filter((t) => !t.done);
+    if (!pending.length && !peer?.sets.some((t) => !t.done))
+      pending.push(initialSet(mode));
+    if (done.length && !peer && w.exercises.length >= 200)
+      throw Error("每次最多 200 个动作");
+    if (pending.length + (peer?.sets.length || 0) > 200)
+      throw Error("每个动作最多 200 组");
+
+    const drafts = new Map();
+    rememberInputs(drafts, e);
+    if (peer) {
+      rememberInputs(drafts, peer);
+      w.exercises.splice(w.exercises.indexOf(peer), 1);
+      if (peer.pair) {
+        e.pair = peer.pair;
+        const partner = w.exercises.find((x) => x.id === peer.pair);
+        if (partner) partner.pair = rowId;
+      }
+    }
+    clearInputs(e);
+    if (done.length) {
+      // Keep the selected card and its superset link on the next movement.
+      e.swapSlot ??= uid();
+      const kept = { ...e, id: uid(), sets: done };
+      delete kept.pair;
+      w.exercises.splice(w.exercises.indexOf(e) + 1, 0, kept);
     }
     const prior = previousByExercise(state.sessions, w.date).get(
       id + "/" + mode,
@@ -378,33 +476,43 @@
       original
     ];
     const returning = id === original;
-    const inputs =
-      returning && e.originalInputs?.mode === mode ? e.originalInputs : null;
+    const inputs = drafts.get(id)?.mode === mode ? drafts.get(id) : null;
+    drafts.delete(id);
+    if (drafts.has(original)) e.originalInputs = drafts.get(original);
+    drafts.delete(original);
+    if (drafts.size)
+      e.swapInputs = Array.from(drafts, ([exerciseId, input]) => ({
+        exerciseId,
+        ...input,
+      }));
     const saved = new Map(inputs?.sets.map((s) => [s.id, s]));
-    const perSide = inputs
-      ? inputs.perSide
+    const settings = peer || inputs;
+    const perSide = settings
+      ? settings.perSide
       : ((returning ? target?.perSide : undefined) ?? prior?.perSide);
     Object.assign(e, { exerciseId: id, name, category, mode });
+    if (returning) delete e.originalExerciseId;
+    else e.originalExerciseId = original;
+    if (settings?.note === undefined) delete e.note;
+    else e.note = settings.note;
     delete e.perSide;
     if (mode === "weight" && perSide !== undefined) e.perSide = perSide;
-    for (const [i, t] of e.sets.entries()) {
+    e.sets = [...(peer?.sets || []), ...pending];
+    for (const [i, t] of pending.entries()) {
       const values = saved.get(t.id);
+      delete t.effort;
       if (values) {
         Object.assign(t, values);
         continue;
       }
+      // Repeat the replacement's own performance, never the other
+      // machine's load. Plan counts are a fallback for untried movements.
       const last = prior?.sets[i] || prior?.sets.at(-1);
-      t.weight =
-        mode === "weight"
-          ? ((returning ? target?.weight : undefined) ?? last?.weight ?? 0)
-          : 0;
+      const guide = peer?.sets.at(-1) || (returning && target) || last;
+      t.weight = mode === "weight" ? (guide?.weight ?? last?.weight ?? 0) : 0;
       t.reps =
-        mode === "time" ? last?.reps || 0 : target?.reps || last?.reps || 10;
-      t.seconds = mode === "time" ? target?.seconds || last?.seconds || 60 : 0;
-    }
-    if (returning) {
-      delete e.originalExerciseId;
-      delete e.originalInputs;
+        mode === "time" ? guide?.reps || 0 : guide?.reps || target?.reps || 10;
+      t.seconds = mode === "time" ? guide?.seconds || target?.seconds || 60 : 0;
     }
     return next;
   }
@@ -455,18 +563,40 @@
         : 0,
     };
   }
+  // Keep the last saved session available for stats and cancellation. A
+  // separate draft ID also keeps older v1 readers' uniqueness check intact.
+  function continueSession(state, id) {
+    if (state.active) throw Error("请先结束正在进行的训练");
+    const saved = state.sessions.find((w) => w.id === id);
+    if (!saved) throw Error("找不到这次训练");
+    const active = clone(saved);
+    active.id = uid();
+    active.resumeOf = saved.id;
+    active.startedAt = Date.now() - (saved.endedAt - saved.startedAt);
+    active.endedAt = null;
+    return { ...state, active, timer: null };
+  }
   function finishWorkout(state) {
     validateWorkout(state.active);
-    if (state.sessions.length >= 10000)
+    const resume = state.active.resumeOf;
+    const saved =
+      resume === undefined ? null : state.sessions.find((w) => w.id === resume);
+    if (resume !== undefined && !saved) throw Error("找不到原训练记录");
+    if (!saved && state.sessions.length >= 10000)
       throw Error("已达到单份记录上限，请先导出备份");
     const s = workoutDraft(state),
       w = s.active;
     w.endedAt = Math.max(w.startedAt, Date.now());
-    for (const e of w.exercises) delete e.originalInputs;
-    w.exercises = w.exercises
-      .map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) }))
-      .filter((e) => e.sets.length);
-    s.sessions = [w, ...state.sessions];
+    w.exercises = completedExercises(w.exercises);
+    if (saved) {
+      // Preserve the original chronological order and exclude time spent
+      // away. As with a manually edited duration, endedAt is an effective end.
+      w.endedAt = saved.startedAt + (w.endedAt - w.startedAt);
+      w.startedAt = saved.startedAt;
+      w.id = saved.id;
+      delete w.resumeOf;
+      s.sessions = state.sessions.map((x) => (x === saved ? w : x));
+    } else s.sessions = [w, ...state.sessions];
     s.active = null;
     s.timer = null;
     return s;
@@ -751,34 +881,58 @@
       if (!validDate(x)) bad();
       return x;
     };
-    function substitution(e, active) {
-      if (e.originalExerciseId === undefined) {
-        if (e.originalInputs !== undefined) bad();
-        return {};
-      }
-      const originalExerciseId = str(e.originalExerciseId);
-      if (!originalExerciseId || originalExerciseId === e.exerciseId) bad();
-      const input = e.originalInputs;
-      if (input === undefined) return { originalExerciseId };
+    function readInputs(input, active) {
       if (!active || !input) bad();
       const sets = arr(input.sets, 200).map((t) => {
         if (!Number.isInteger(t.reps) || !Number.isInteger(t.seconds)) bad();
+        if (
+          t.type !== undefined &&
+          !["normal", "warmup", "drop"].includes(t.type)
+        )
+          bad();
         return {
           id: str(t.id),
           weight: num(t.weight),
           reps: num(t.reps),
           seconds: num(t.seconds),
+          ...(t.type !== undefined ? { type: t.type } : {}),
+          ...(t.effort !== undefined ? { effort: str(t.effort, 20) } : {}),
         };
       });
       if (new Set(sets.map((s) => s.id)).size !== sets.length) bad();
       return {
-        originalExerciseId,
-        originalInputs: {
-          mode: mode(input.mode),
-          ...weightMode(input, bad),
-          sets,
-        },
+        mode: mode(input.mode),
+        ...weightMode(input, bad),
+        ...(input.note !== undefined ? { note: str(input.note, 500) } : {}),
+        sets,
       };
+    }
+    function substitution(e, active) {
+      const result = {};
+      if (e.swapSlot !== undefined) {
+        if (!str(e.swapSlot)) bad();
+        result.swapSlot = e.swapSlot;
+      }
+      if (e.originalExerciseId !== undefined) {
+        const id = str(e.originalExerciseId);
+        if (!id || id === e.exerciseId) bad();
+        result.originalExerciseId = id;
+      }
+      if (e.originalInputs !== undefined) {
+        if (!result.originalExerciseId) bad();
+        result.originalInputs = readInputs(e.originalInputs, active);
+      }
+      if (e.swapInputs !== undefined) {
+        if (!active) bad();
+        const seen = new Set([e.exerciseId, e.originalExerciseId]);
+        result.swapInputs = arr(e.swapInputs).map((input) => {
+          const exerciseId = str(input?.exerciseId);
+          if (!exerciseId || seen.has(exerciseId)) bad();
+          seen.add(exerciseId);
+          return { exerciseId, ...readInputs(input, active) };
+        });
+      }
+      return result;
     }
     function workout(w) {
       if (!w || typeof w !== "object") bad();
@@ -844,6 +998,10 @@
     if (s.sessions.some((w) => w.endedAt === null)) bad();
     s.active = v.active === null ? null : workout(v.active);
     if (s.active && s.active.endedAt !== null) bad();
+    if (v.active?.resumeOf !== undefined) {
+      s.active.resumeOf = str(v.active.resumeOf);
+      if (!s.sessions.some((w) => w.id === s.active.resumeOf)) bad();
+    }
     s.plans = arr(v.plans, 500).map((p) => {
       try {
         return normalizePlan(p);
@@ -888,7 +1046,10 @@
       bad();
     s.settings = {
       theme: v.settings.theme,
-      restSeconds: num(v.settings.restSeconds, 3600),
+      restSeconds:
+        v.settings.restSeconds === undefined
+          ? s.settings.restSeconds
+          : num(v.settings.restSeconds, 3600),
       weekGoal: num(v.settings.weekGoal, 7),
     };
     for (const key of [
@@ -934,7 +1095,19 @@
       checkIds(items);
     for (const w of workouts) {
       checkIds(w.exercises);
-      for (const e of w.exercises) checkIds(e.sets);
+      const slots = new Map();
+      for (const e of w.exercises) {
+        checkIds(e.sets);
+        if (!e.swapSlot) continue;
+        if (!slots.has(e.swapSlot))
+          slots.set(e.swapSlot, { original: slotId(e), ids: new Set() });
+        const slot = slots.get(e.swapSlot);
+        if (slot.original !== slotId(e)) bad();
+        for (const set of e.sets) {
+          if (slot.ids.has(set.id)) bad();
+          slot.ids.add(set.id);
+        }
+      }
     }
     return s;
   }
@@ -942,7 +1115,7 @@
     const text = JSON.stringify({
       format: "jilian-backup",
       version: 1,
-      createdWith: "2.2.0",
+      createdWith: "2.3.0",
       exportedAt: new Date().toISOString(),
       data: state,
     });
@@ -993,6 +1166,7 @@
     updateSet,
     workoutStats,
     finishWorkout,
+    continueSession,
     restore,
     exportBackup,
     importBackup,

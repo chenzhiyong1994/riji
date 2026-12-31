@@ -57,7 +57,10 @@ test("iOS 桥透传替补组、当天实际动作和换回原动作所需的输�
   let saved;
   const { store, calls } = bridge(({ method, value }) => {
     if (method === "save") saved = value;
-    return JSON.stringify({ ok: true, value: method === "load" ? saved : true });
+    return JSON.stringify({
+      ok: true,
+      value: method === "load" ? saved : true,
+    });
   });
   const a = { id: "a", name: "杠铃卧推", category: "胸", mode: "weight" };
   const b = { id: "b", name: "俯卧撑", category: "胸", mode: "reps" };
@@ -66,36 +69,38 @@ test("iOS 桥透传替补组、当天实际动作和换回原动作所需的输�
   const row = s.active.exercises[0];
   row.sets[0].weight = 42.5;
   const changed = C.substituteExercise(s, row.id, b);
+  changed.active.exercises[0].sets[1].reps = 16;
   assert.equal(store.save(C.serialize(changed)), true);
   const restored = C.restore(store.load());
   assert.deepEqual(restored, changed);
   store.exportBackup(C.exportBackup(restored));
   const imported = C.importBackup(calls.at(-1).value);
-  assert.deepEqual(C.substituteExercise(imported, row.id, a), s);
-});
-
-test("iOS 长卷通过独立图片导出方法传递，不与 JSON 备份混用", () => {
-  const { store, calls } = bridge(() =>
-    JSON.stringify({ ok: true, value: null }),
-  );
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg"><text>日跻 &amp; 训练</text></svg>';
-  store.exportJourney(svg);
-  assert.deepEqual(calls, [{ method: "exportJourney", value: svg }]);
-  assert.throws(
-    () =>
-      bridge(() =>
-        JSON.stringify({ ok: false, error: "导出失败" }),
-      ).store.exportJourney(svg),
-    /导出失败/,
+  const returned = C.substituteExercise(imported, row.id, a);
+  const expected = C.clone(s);
+  expected.active.exercises[0].swapInputs = [
+    {
+      exerciseId: b.id,
+      mode: b.mode,
+      sets: changed.active.exercises[0].sets.map(
+        ({ done, ...values }) => values,
+      ),
+    },
+  ];
+  assert.deepEqual(returned, expected);
+  assert.deepEqual(
+    C.substituteExercise(C.restore(C.serialize(returned)), row.id, b),
+    changed,
   );
 });
 
 test("iOS 替换前快照保留原文，写入失败必须传回 false", () => {
   const original = '{"schemaVersion":1,"notes":"保留中文与空格 " }';
-  let state = original, prior = "", writable = true;
+  let state = original,
+    prior = "",
+    writable = true;
   const { store } = bridge(({ method, value }) => {
-    if (method === "previous") return JSON.stringify({ ok: true, value: prior });
+    if (method === "previous")
+      return JSON.stringify({ ok: true, value: prior });
     if (method === "snapshot" && writable) prior = state;
     if (method === "save") state = value;
     return JSON.stringify({ ok: true, value: writable });
@@ -110,7 +115,9 @@ test("iOS 替换前快照保留原文，写入失败必须传回 false", () => {
 });
 
 test("iOS 海报保存、分享、原始文件与普通备份的请求互相隔离", () => {
-  const { store, calls } = bridge(() => JSON.stringify({ ok: true, value: null }));
+  const { store, calls } = bridge(() =>
+    JSON.stringify({ ok: true, value: null }),
+  );
   const png = "iVBORw0KGgo=";
   store.exportPoster(png, false);
   store.exportPoster(png, true);
@@ -121,13 +128,18 @@ test("iOS 海报保存、分享、原始文件与普通备份的请求互相隔�
     { method: "exportRaw", value: "unreadable" },
   ]);
   assert.throws(
-    () => bridge(() => JSON.stringify({ ok: false, error: "图片无效" })).store.exportPoster("bad", true),
+    () =>
+      bridge(() =>
+        JSON.stringify({ ok: false, error: "图片无效" }),
+      ).store.exportPoster("bad", true),
     /图片无效/,
   );
 });
 
 test("iOS 桥初始化不申请通知权限，休息提醒传毫秒时间戳并用零取消", () => {
-  const { store, calls } = bridge(() => JSON.stringify({ ok: true, value: null }));
+  const { store, calls } = bridge(() =>
+    JSON.stringify({ ok: true, value: null }),
+  );
   assert.equal(calls.length, 0);
   store.feedback(true, false);
   store.feedback(false, true);
@@ -153,12 +165,51 @@ test("iOS 逐帧查看只向原生传递动画相对路径", () => {
 test("iOS 跟随系统每次读取原生外观，页面手选主题不覆盖系统返回值", () => {
   let light = false;
   const { store, calls } = bridge(({ method }) =>
-    JSON.stringify({ ok: true, value: method === "systemLight" ? light : null }),
+    JSON.stringify({
+      ok: true,
+      value: method === "systemLight" ? light : null,
+    }),
   );
   assert.equal(store.systemLight(), false);
   store.setTheme(true);
   assert.equal(store.systemLight(), false);
   light = true;
   assert.equal(store.systemLight(), true);
-  assert.deepEqual(calls.map(call => call.method), ["systemLight", "setTheme", "systemLight", "systemLight"]);
+  assert.deepEqual(
+    calls.map((call) => call.method),
+    ["systemLight", "setTheme", "systemLight", "systemLight"],
+  );
+});
+
+test("iOS 透传续练草稿，重开与导入后更新同一场训练", () => {
+  const C = require("../app/src/main/assets/core.js");
+  let raw;
+  const { store } = bridge(({ method, value }) => {
+    if (method === "save") raw = value;
+    return JSON.stringify({ ok: true, value: method === "load" ? raw : true });
+  });
+  let s = C.addExercise(C.startWorkout(C.initialState()), "a", [
+    { id: "a", name: "推举", category: "肩" },
+  ]);
+  Object.assign(s.active.exercises[0].sets[0], {
+    weight: 25,
+    reps: 10,
+    done: true,
+  });
+  s = C.finishWorkout(s);
+  const prior = s.sessions[0];
+  const draft = C.continueSession(s, prior.id);
+  draft.active.exercises[0].sets.push({
+    ...C.initialSet(),
+    weight: 20,
+    reps: 12,
+    done: true,
+  });
+  assert.equal(store.save(C.serialize(draft)), true);
+  const restored = C.restore(store.load());
+  assert.deepEqual(restored, draft);
+  const final = C.finishWorkout(C.importBackup(C.exportBackup(restored)));
+  assert.equal(final.sessions.length, 1);
+  assert.equal(final.sessions[0].id, prior.id);
+  assert.equal(C.workoutStats(final.sessions[0]).volume, 490);
 });

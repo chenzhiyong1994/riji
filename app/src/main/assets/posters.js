@@ -874,6 +874,25 @@
     await image.decode();
     return image;
   }
+  let mountainSource;
+  function posterMountain() {
+    // A file: image can taint the canvas in offline WebViews. Only load its
+    // embedded copy when this poster style is actually selected there.
+    if (location.protocol !== "file:") return "poster-art/mountain-dawn.png";
+    if (!mountainSource)
+      mountainSource = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "poster-art/art.js";
+        script.onload = () => resolve(window.RIJI_POSTER_ART);
+        script.onerror = () => {
+          mountainSource = null;
+          script.remove();
+          reject(Error("山景加载失败"));
+        };
+        document.head.appendChild(script);
+      });
+    return mountainSource;
+  }
   async function photo(file) {
     if (file.size > 20 * 1024 * 1024) throw Error("请选择 20 MB 以内的照片");
     const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
@@ -953,13 +972,14 @@
     const fields = [
       ["duration", "训练时长", s.duration],
       ["sets", "完成组数", s.sets],
-      ["work", "容量 / 次数 / 计时", s.volume || s.reps || s.seconds],
+      ["work", "训练量", s.volume || s.reps || s.seconds, "训练量（容量、次数或计时）"],
       ["pr", "个人突破", s.prCount],
       ["brand", "日跻标识", true],
       [
         "names",
-        kind === "day" ? "纪录或最常练动作名称" : "最常练动作名称",
+        "动作名称",
         s.topExercise,
+        kind === "day" ? "纪录或最常练动作名称" : "最常练动作名称",
       ],
     ];
     return (
@@ -977,7 +997,7 @@
       ["01 时间之环", "02 月度足迹", "03 年度片段"]
         .map((name, i) => choice("page", i, name))
         .join("") +
-      '</div><div class="rp-tabs">' +
+      '</div><div class="rp-tabs" role="group" aria-label="编辑海报">' +
       tabs.map(([k, v]) => choice("tab", k, v)).join("") +
       '</div><div class="rp-panels"><div class="rp-styles" data-rp-panel="styles">' +
       Object.entries(styles[kind])
@@ -986,23 +1006,24 @@
         )
         .join("") +
       '</div><div class="rp-text" data-rp-panel="text" hidden>' +
-      '<div class="rp-caption"><input type="text" maxlength="24" aria-label="海报文案" placeholder="写一句话，可留空" autocomplete="off">' +
+      '<div class="rp-caption"><input type="text" maxlength="24" aria-label="海报文案" placeholder="写一句话（选填）" autocomplete="off">' +
       '<button type="button" data-rp="restore" aria-label="恢复推荐文案" hidden>恢复推荐</button></div>' +
-      '<div class="rp-flags">' +
+      '<div class="rp-flags" role="group" aria-label="海报显示内容">' +
       fields
         .filter((x) => x[2])
         .map(
-          ([key, name]) =>
+          ([key, name, , description]) =>
             '<label><input type="checkbox" data-rp-flag="' +
             key +
             '"' +
+            (description ? ' aria-label="' + description + '"' : "") +
             (m.opts[key] ? " checked" : "") +
             ">" +
             name +
             "</label>",
         )
         .join("") +
-      "</div><p>作品默认隐藏动作名。身体数据和具体时刻不会写入海报。</p></div>" +
+      "</div><p>海报不含身体数据和训练时刻</p></div>" +
       '<div class="rp-sizes" data-rp-panel="size" hidden>' +
       Object.keys(formats)
         .map((r) =>
@@ -1040,7 +1061,7 @@
             '" step="0.01"></label>',
         )
         .join("") +
-      "<p>可拖动照片调整构图。关闭后不保留照片。</p></div></div>" +
+      "<p>拖动照片调整构图，关闭后不保留照片</p></div></div>" +
       '<div class="rp-meta"></div></div>' +
       '<div class="rp-output"><button type="button" data-rp="save">' +
       icon("download") +
@@ -1135,7 +1156,7 @@
       "</header>" +
       (summary.days
         ? tools(model)
-        : '<div class="rp-empty"><h3>这段时间还没有训练记录</h3><p>完成并保存训练后，就可以生成分享图。</p></div>') +
+        : '<div class="rp-empty"><h3>这段时间还没有训练记录</h3><p>保存训练后即可制作海报</p></div>') +
       '<div class="rp-message" role="status" aria-live="polite"></div></div>';
     const previous = document.activeElement;
     const background = [...document.querySelectorAll("#app,#overlay")].filter(
@@ -1247,7 +1268,7 @@
           ({ value, unit, title }) => [value, unit, title],
         );
         selector.replaceChildren(
-          new Option("智能推荐 · " + choices[0].choice, ""),
+          new Option("推荐 · " + choices[0].choice, ""),
           ...choices.map((item) => new Option(item.choice, focusKey(item))),
         );
         if (!choices.some((x) => focusKey(x) === selected)) selected = "";
@@ -1350,19 +1371,15 @@
         "PNG   ·   1080 × " +
         (long ? 3240 : formats[model.ratio]) +
         (model.style === "series"
-          ? "   ·   当前第 " + (model.page + 1) + " 张"
-          : "   ·   仅在本机生成");
+          ? "   ·   第 " + (model.page + 1) + " / 3 张"
+          : "   ·   本机生成");
       $(".rp-panels").scrollTop = 0;
       redraw();
       if (model.style === "peak" && !mountain) loadMountain();
     }
     async function loadMountain() {
       try {
-        const source =
-          location.protocol === "file:" && window.TrainingJourney?.loadArt
-            ? await window.TrainingJourney.loadArt()
-            : window.RIJI_JOURNEY_ART || "journey/mountain-dawn.png";
-        const image = await loadImage(source);
+        const image = await loadImage(await posterMountain());
         if (!current()) return;
         mountain = image;
         if (model.style === "peak") redraw();

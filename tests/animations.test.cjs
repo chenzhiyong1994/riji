@@ -132,13 +132,19 @@ test("503 个动作覆盖完整的男版目录与 4 份自制示范，安装包�
   }
   assert.equal(animations.size, 503);
   const expected = [...registered.keys()];
-  // Generated journey artwork has its own registry.
-  const journeyArt = read(path.join(assets, "journey/manifest.json"));
-  assert.equal(journeyArt.files.length, 1);
-  for (const file of journeyArt.files) {
+  // Normal and file: WebViews must use the same registered poster pixels.
+  const posterArt = read(path.join(assets, "poster-art/manifest.json"));
+  assert.equal(posterArt.files.length, 1);
+  vm.runInNewContext(
+    fs.readFileSync(path.join(assets, "poster-art/art.js"), "utf8"),
+    context,
+  );
+  for (const file of posterArt.files) {
+    const png = fs.readFileSync(path.join(assets, file.path));
+    assert.equal(hash(png), file.sha256);
     assert.equal(
-      hash(fs.readFileSync(path.join(assets, file.path))),
-      file.sha256,
+      context.window.RIJI_POSTER_ART,
+      "data:image/png;base64," + png.toString("base64"),
     );
     expected.push(file.path);
   }

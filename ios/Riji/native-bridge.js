@@ -20,7 +20,6 @@
       motionData: (path) => call("motionData", path),
       exportBackup: (value) => call("exportBackup", value),
       exportRaw: (value) => call("exportRaw", value),
-      exportJourney: (value) => call("exportJourney", value),
       exportPoster: (png, share) => call("exportPoster", { png, share: !!share }),
       feedback: (vibrate, sound) => call("feedback", { vibrate: !!vibrate, sound: !!sound }),
       scheduleRest: (endsAt) => call("scheduleRest", endsAt),

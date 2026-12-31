@@ -320,7 +320,6 @@
     stats: "M4 20V11M12 20V4M20 20V8",
     share: "M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8",
     search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
-    peak: "M2 19 9 6l8 13H2m11-7 3-5 6 12h-5m-8-7 1 1 1-1",
     zoom: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6m-3-3v6",
     close: "M6 6l12 12M18 6 6 18",
     spark: "m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z",
@@ -354,8 +353,23 @@
       : "";
   const tag = (txt) => `<span class="fp-pr">${icon("spark")}${txt}</span>`;
   const latest = (rows) => rows.slice().reverse();
-  const summaryBlock = (s) =>
-    `<div class="summary fp-totals">${[[s.days, "天", "训练日"], s.count ? dataMetric(s) : [s.sets, "组", "完成组数"], [Math.floor(s.duration / 60), "分", "训练时长"]].map(([v, u, name]) => `<div class="metric"><strong>${v}<i>${u}</i></strong><label>${name}</label></div>`).join("")}</div>`;
+  function summaryBlock(s) {
+    const duration =
+      s.duration < 60
+        ? [s.duration, "秒"]
+        : [num(Math.floor(s.duration / 60)), "分"];
+    const metrics = [
+      [s.days, "天", "训练日"],
+      dataMetric(s),
+      [...duration, "总时长"],
+    ];
+    return `<div class="summary fp-totals">${metrics
+      .map(
+        ([v, u, name]) =>
+          `<div class="metric"><strong>${v}<i>${u}</i></strong><label>${name}</label></div>`,
+      )
+      .join("")}</div>`;
+  }
   const ui = {
     view: "records",
     month: "",
@@ -389,10 +403,9 @@
     const row = detail(
       r,
       `<span class="fp-date"><strong>${dateShort(w.date)}</strong><small>${weekday(w.date)}</small>${withYear ? `<small>${yearOf(w.date)}</small>` : ""}</span>
-      <span class="fp-event"><span class="fp-row"><b>${esc(w.title)}</b>${r.records.length ? tag("PR") : ""}</span>
+      <span class="fp-event"><span class="fp-row"><b>${esc(w.title)}</b>${r.records.length ? tag("突破") : ""}</span>
       ${compact ? "" : `<span>${brief} · ${time(stats.duration)}</span>`}
-      <small>${compact ? stats.sets + " 组 · " : ""}${esc(names.slice(0, 3).join("、"))}${names.length > 3 ? " 等" : ""}</small>
-      ${!compact && w.feeling ? `<small>体感 · ${esc(w.feeling)}</small>` : ""}</span>${compact ? "" : photo(w)}`,
+      <small>${compact ? stats.sets + " 组 · " : ""}${esc(names.slice(0, 3).join("、"))}${names.length > 3 ? " 等" : ""}</small></span>${compact ? "" : photo(w)}`,
       "history-item fp-history-row",
     );
     return `<div class="fp-entry">${row}<button type="button" class="copy-history" data-action="copyHistory" data-id="${esc(w.id)}" aria-label="复制${w.date}的${esc(w.title)}到今天开练">照练</button></div>`;
@@ -489,10 +502,10 @@
       }),
     );
     const label = query
-      ? `全部日期 · ${records.length} 条`
+      ? `全部 · ${records.length} 场`
       : ui.day
         ? dateShort(ui.day)
-        : "本月";
+        : `${Number(ui.month.slice(5))} 月 · ${records.length} 场`;
     return `<div class="fp-between"><div class="fp-row"><h2>历史</h2><small>${label}</small></div>${query ? button("clear", "退出搜索", "", "fp-link") : ui.day ? `<div class="fp-row">${button("clear", "本月全部", "", "fp-link")}${records.length ? share(ui.day, "分享当日训练") : ""}</div>` : ""}</div>${ui.day && !query ? copyDay(ui.day, records.length) : ""}${
       records.length
         ? records
@@ -501,23 +514,38 @@
             .join("")
         : empty(
             query
-              ? "没有匹配的记录，换个动作或计划名称试试。"
+              ? "没找到相关训练"
               : ui.day
-                ? "这一天没有训练记录。"
+                ? "当天没有训练记录"
                 : ctx.all.length
-                  ? "本月还没有记录，可以翻看其他月份。"
+                  ? "本月没有训练记录"
                   : "保存第一场训练，日历就会亮起。",
           )
     }${records.length > ui.more ? more("more", "查看更多记录") : ""}`;
   }
-  const journeyLink = () =>
-    `<button type="button" data-action="journey" class="fp-journey">${icon("peak")}<span>训练长卷<small>沿山径，回看每一次训练</small></span>${icon("next")}</button>`;
   function recordsPage(ctx) {
     const { month, day } = ui;
     const { start, length } = span(month),
       offset = (new Date(start).getUTCDay() + 6) % 7;
     const s = totals(ctx.all.filter((r) => r.session.date.startsWith(month)));
     const current = monthOf(ctx.today);
+    const months = [
+      ...new Set([
+        current,
+        month,
+        ...ctx.all.map((r) => monthOf(r.session.date)),
+      ]),
+    ].sort().reverse();
+    const monthName = (m) => `${yearOf(m)} 年 ${Number(m.slice(5))} 月`;
+    const picker =
+      months.length === 1
+        ? `<h2>${monthName(month)}</h2>`
+        : choose(
+            "month",
+            "选择训练月份",
+            months.map((m) => [m, monthName(m)]),
+            month,
+          );
     const cells = Array.from({ length }, (_, i) => {
       const date = month + "-" + two(i + 1),
         d = s.byDay[date];
@@ -533,13 +561,12 @@
       );
     }).join("");
     return `<div data-fp-month ${ui.search.trim() ? "hidden" : ""}>
-      <div class="fp-between fp-month-head"><div class="fp-row">${smallBtn("prev", "previous", "上个月")}<h2>${yearOf(month)} 年 ${Number(month.slice(5))} 月</h2>${smallBtn("next", "next", "下个月")}</div>
-      <div class="fp-row">${current !== month ? button("today", "本月", "", "fp-link") : ""}${s.days ? share(month, "分享本月训练") : ""}</div></div>
+      <div class="fp-between fp-month-head"><div class="fp-row">${smallBtn("prev", "previous", "上个月")}${picker}${smallBtn("next", "next", "下个月")}</div>
+      <div class="fp-row">${current !== month ? button("today", "本月", "", "fp-link") : ""}${s.days ? share(month, "分享本月训练", "月报") : ""}</div></div>
       <div class="fp-calendar">${[..."一二三四五六日"].map((d) => `<small>${d}</small>`).join("")}${"<span></span>".repeat(offset)}${cells}</div>
-      ${day ? "" : summaryBlock(s)}</div>
+      ${day || !s.days ? "" : summaryBlock(s)}</div>
       <div class="fp-search">${icon("search")}<input type="search" enterkeyhint="search" aria-label="搜索全部训练" placeholder="搜索动作、部位、计划或日期" data-fp-input="search" value="${esc(ui.search)}"><button type="button" class="icon-btn" aria-label="清空搜索" data-action="clearSearch" ${ui.search ? "" : "hidden"}>${icon("close")}</button></div>
-      <section data-fp-list aria-live="polite">${list(ctx)}</section>
-      ${journeyLink()}`;
+      <section data-fp-list aria-live="polite">${list(ctx)}</section>`;
   }
   const ranges = [
     ["7", "7 天"],
@@ -558,10 +585,15 @@
         const date = dateAt(start + i),
           d = s.byDay[date];
         const label = `${date} · ${d?.sets || 0} 组`;
-        return `<div><small>${"日一二三四五六"[new Date(date).getUTCDay()]}</small>${button("open-day", date.slice(-2), `data-date="${date}" aria-label="${label}" title="${label}"`, d ? "fp-heat-" + Math.max(1, Math.ceil((d.sets / max) * 4)) : "")}<small>${d?.sets ? d.sets + " 组" : "—"}</small></div>`;
+        const height = (100 * (d?.sets || 0)) / max;
+        return button(
+          "open-day",
+          `<small>${d?.sets || "—"}</small><span><i style="height:${height}%"></i></span><b>${date.slice(-2)}</b>`,
+          `data-date="${date}" aria-label="${label}" title="${label}"`,
+        );
       }).join(
         "",
-      )}</div><div class="fp-caption">${period.from} — ${period.until}</div>`;
+      )}</div><div class="fp-between fp-caption"><small>${period.from} — ${period.until}</small><small>完成组数</small></div>`;
     }
     let cells;
     if (large) {
@@ -593,9 +625,11 @@
             ).join("")}</div></div>`,
         )
         .join("");
-      return `<div class="fp-month-heat">${cells}</div><small>只显示有记录的年份，每格一个月，颜色表示训练天数。</small>`;
+      return `<div class="fp-month-heat">${cells}</div>${heatLegend("每月训练天数")}`;
     }
     const offset = (new Date(period.from).getUTCDay() + 6) % 7;
+    const short = period.days === 30;
+    const weekdays = [..."一二三四五六日"];
     cells =
       "<i></i>".repeat(offset) +
       Array.from({ length: period.days }, (_, i) => {
@@ -604,17 +638,20 @@
         return d
           ? button(
               "open-day",
-              "",
+              short ? `${num(d.sets)}<i>组</i>` : "",
               `data-date="${date}" aria-label="${date} ${d.sets} 组" title="${date} · ${d.sets} 组"`,
               "fp-heat-" + Math.max(1, Math.ceil((d.sets / max) * 4)),
             )
           : `<span title="${date}"></span>`;
       }).join("");
-    return `<div class="fp-heat-wrap ${period.days > 100 ? "fp-long" : ""}"><div class="fp-week-labels">${[..."一二三四五六日"].map((s, i) => `<span>${i % 2 ? "" : s}</span>`).join("")}</div><div class="fp-heat" style="--columns:${Math.ceil((period.days + offset) / 7)}">${cells}</div></div>
-      <div class="fp-between fp-caption"><small>${period.from} — ${period.until}</small><span>少 <i class="fp-heat-1"></i><i class="fp-heat-2"></i><i class="fp-heat-3"></i><i class="fp-heat-4"></i> 多</span></div>`;
+    return `<div class="fp-heat-wrap ${short ? "fp-month-grid" : period.days > 100 ? "fp-long" : ""}"><div class="fp-week-labels">${weekdays.map((s, i) => `<span>${!short && i % 2 ? "" : s}</span>`).join("")}</div><div class="fp-heat" style="--columns:${Math.ceil((period.days + offset) / 7)}">${cells}</div></div>
+      ${heatLegend(period.from + " — " + period.until, short ? "" : "组数")}`;
   }
-  function plot(points, unit, legend) {
-    if (!points.length) return empty("这个时段暂无可比较的记录。");
+  function heatLegend(text, unit = "") {
+    return `<div class="fp-between fp-caption"><small>${text}</small><span>${unit}少<i class="fp-heat-1"></i><i class="fp-heat-2"></i><i class="fp-heat-3"></i><i class="fp-heat-4"></i>多</span></div>`;
+  }
+  function plot(points, unit, legend, id) {
+    if (!points.length) return empty("这段时间没有可比较的记录");
     const first = points[0],
       last = points.at(-1);
     const values = points.map((r) => r.value);
@@ -639,14 +676,19 @@
     const change = Math.round((last.value - first.value) * 100) / 100;
     const delta =
       points.length === 1
-        ? "区间内 1 条"
+        ? "仅 1 条记录"
         : (change > 0 ? "+" : "") +
           num(change) +
           " " +
           (unit === "%" ? "个百分点" : unit);
     const label = `${legend}，最近 ${num(last.value)} ${unit}，${points.length} 条数据`;
+    const area = coords.length > 1
+      ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <polygon points="${left},100 ${coords.join(" ")} ${left + width},100" fill="url(#${id})"/>`
+      : "";
     return `<div class="fp-between fp-latest"><span>${num(last.value)} <small>${unit}</small></span><small>${points.length > 1 ? "区间变化 " : ""}${delta}</small></div>
       <svg class="fp-plot" viewBox="0 0 330 105" role="img" aria-label="${esc(label)}">
+      ${area}
       ${(max === min ? [51] : [12, 51, 90]).map((y) => `<line x1="43" x2="324" y1="${y}" y2="${y}"/><text x="37" y="${y + 4}" text-anchor="end">${num(y === 90 ? min : y === 12 ? max : (max + min) / 2)}</text>`).join("")}
       <polyline points="${coords.join(" ")}"/>${coords.length < 40 ? coords.map((p) => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3"/>`).join("") : ""}
       <circle cx="${coords.at(-1).split(",")[0]}" cy="${coords.at(-1).split(",")[1]}" r="4.5" class="is-last"/></svg>
@@ -660,7 +702,7 @@
           options.set(exerciseKey(e), [e.name, e.mode]);
       }
     }
-    if (!options.size) return empty("训练后可以在这里查看单个动作的变化。");
+    if (!options.size) return empty("暂无动作记录");
     if (!options.has(ui.exercise)) {
       ui.exercise = options.keys().next().value;
       ui.load = "";
@@ -702,7 +744,13 @@
           "fp-record",
         )
       : "";
-    return `<div class="fp-options">${selection}${load}</div>${plot(points, unit, name)}${personal}<p class="fp-note">${mode === "weight" ? "按总重比较，单边记录按两侧合计。可选定重量比较最多次数。" : mode === "time" ? "每次训练取单组最长时间。" : "每次训练取单组最多次数。"}不含热身组。</p>`;
+    const rule =
+      mode === "weight"
+        ? "单边重量按两侧合计"
+        : mode === "time"
+          ? "每场单组最长时间"
+          : "每场单组最多次数";
+    return `<div class="fp-options">${selection}${load}</div>${plot(points, unit, name, "fp-performance")}${personal}<p class="fp-note">${rule} · 不含热身组</p>`;
   }
   function trendsPage(ctx) {
     const period = range(ctx.all, ui.days, ctx.today);
@@ -731,13 +779,13 @@
     const metric = C.bodyMetrics[ui.metric];
     const freq = s.days / Math.max(1, period.days / 7);
     return `${segment("range", ranges, ui.days, "统计时段")}
-    <section class="fp-section"><div class="fp-between"><h2>训练节奏</h2><small>${s.days} 天 · ${s.count} 次</small></div>
+    ${s.count ? `<section class="fp-section fp-rhythm"><div class="fp-between"><h2>训练节奏</h2><small>${s.days} 天 · ${s.count} 场</small></div>
       ${heatMap(period, s)}
-      <div class="fp-pairs">${pair("完成组数", num(s.sets) + " 组")}${pair("周均训练", num(freq) + " 天")}${pair("总时长", time(s.duration))}${pair("负重容量", num(s.volume) + " kg")}${pair("累计动作次数", num(s.reps) + " 次")}${pair("计时动作", num(s.seconds) + " 秒")}</div>
+      <div class="fp-pairs">${pair("完成组数", num(s.sets) + " 组")}${pair("周均训练", num(freq) + " 天")}${pair("总时长", time(s.duration))}${pair("训练容量", num(s.volume) + " kg")}${pair("累计次数", num(s.reps) + " 次")}${pair("计时动作", num(s.seconds) + " 秒")}</div>
     </section>
     <section class="fp-section"><h2>动作进展</h2>${movements(rows, ctx.all)}</section>
-    <section class="fp-section"><h2>部位分布</h2>${bars || empty("完成组数会按训练部位显示在这里。")}</section>
-    <section class="fp-section"><div class="fp-between"><h2>个人突破</h2>${tag(s.prCount + " 项")}</div><p class="fp-note">与此前所有记录比较，第一次练习作为起点。</p>
+    <section class="fp-section"><h2>部位分布</h2>${bars || empty("暂无完成组")}</section>
+    <section class="fp-section"><div class="fp-between"><h2>个人突破</h2>${tag(s.prCount + " 项")}</div>
     ${
       prs
         .slice(0, ui.prLimit)
@@ -748,17 +796,17 @@
             "fp-record",
           ),
         )
-        .join("") || empty("这个时段还没有新的个人纪录。")
+        .join("") || empty("首次训练作为起点，暂无新纪录")
     }
-    ${prs.length > ui.prLimit ? more("pr-more", "查看更多突破") : ""}</section>
-    <section class="fp-section"><div class="fp-between"><h2>身体变化</h2>${button("body", "管理记录", "", "fp-link")}</div>
+    ${prs.length > ui.prLimit ? more("pr-more", "查看更多突破") : ""}</section>` : empty("这段时间没有训练记录")}
+    <section class="fp-section"><div class="fp-between"><h2>身体变化</h2>${button("body", "身体记录" + icon("next"), "", "fp-link")}</div>
     ${segment(
       "metric",
       Object.entries(C.bodyMetrics).map(([id, m]) => [id, m.label]),
       ui.metric,
       "身体指标",
     )}
-    ${plot(body, metric.unit, metric.label)}</section>`;
+    ${plot(body, metric.unit, metric.label, "fp-body")}</section>`;
   }
 
   const unitCircle = Math.PI * 2;
@@ -834,12 +882,10 @@
       <label>${ui.focus.replaceAll("-", ".")}<input type="date" min="${ui.year}-01-01" max="${ui.year}-12-31" aria-label="查看年鉴日期" data-fp-select="date" value="${ui.focus}"></label>
       ${smallBtn("day-next", "next", "后一天")}
       ${visited.length ? share(ui.focus, "分享当日训练") : ""}
-      </div>${visited.length ? visited.map((r) => historyItem(r)).join("") : empty("这一天没有训练记录。")}`;
+      </div>${visited.length ? visited.map((r) => historyItem(r)).join("") : empty("当天没有训练记录")}`;
   }
-  function narrative(ctx, rows, s) {
-    if (!rows.length) return empty("这一年的刻度已备好，等你留下第一笔。");
-    const first = rows[0],
-      last = rows.at(-1);
+  function narrative(rows, s) {
+    const first = rows[0];
     const prs = rows.filter((r) => r.records.length);
     const comeback = rows
       .filter((r) => r.breakDays >= 14)
@@ -850,45 +896,46 @@
     const record = latest(prs).find((r) => r.weightRecord) || prs.at(-1);
     const chapters = [
       [
-        "起点",
+        "第一场",
         first,
-        `${dateShort(first.session.date)}，从「${first.session.title}」开始。`,
+        `${dateShort(first.session.date)} · ${first.session.title}`,
       ],
       [
-        "时间",
+        "最长一场",
         longest,
-        `${num(s.days)} 个日子，${num(s.count)} 场训练。你给自己留了 ${time(s.duration)}。`,
-      ],
-      [
-        "力量",
-        s.topExercise
-          ? rows.find((r) =>
-              r.session.exercises.some((e) => e.name === s.topExercise),
-            )
-          : last,
-        `${s.topExercise ? "最常练的是" + s.topExercise + "。" : ""}${s.volume ? `这一年累计完成 ${num(s.volume)} kg 训练容量。` : `这一年完成了 ${num(s.sets)} 组。`}`,
+        `${dateShort(longest.session.date)} · ${time(longest.stats.duration)}`,
       ],
     ];
+    if (s.topExercise)
+      chapters.push([
+        "最常练",
+        rows.find((r) =>
+          r.session.exercises.some((e) => e.name === s.topExercise),
+        ),
+        s.topExercise,
+      ]);
     if (record)
       chapters.push([
-        "突破",
+        "新纪录",
         record,
-        `${num(s.prCount)} 个新纪录。${dateShort(record.session.date)}，${(record.records.find((r) => r.kind === "weight") || record.records[0]).text}。`,
+        `${dateShort(record.session.date)} · ${record.achievement}`,
       ]);
     if (comeback)
       chapters.push([
-        "回来",
+        "再出发",
         comeback,
-        `空白了 ${comeback.breakDays} 天，${dateShort(comeback.session.date)} 又回到这里。`,
+        `${dateShort(comeback.session.date)} · 间隔 ${comeback.breakDays} 天`,
       ]);
     const notes = latest(
       rows.filter(
         (r) => r.session.photo || r.session.notes || r.session.feeling,
       ),
     );
-    return `<section class="fp-story"><small>${ui.year} / YEAR IN REVIEW</small><h2>这一年，练过的日子</h2>
+    const [value, unit, metric] = dataMetric(s);
+    return `<section class="fp-story"><h2>${ui.year} 年回顾</h2>
+      <div class="fp-pairs">${pair("完成组数", num(s.sets) + " 组")}${pair(metric, value + " " + unit)}${pair("个人突破", num(s.prCount) + " 项")}</div>
       ${chapters.map(([title, r, body]) => detail(r, `<b>${title}</b><span>${esc(body)}</span>${icon("next")}`, "fp-chapter")).join("")}
-      ${share(ui.year, "分享年度训练", "生成年度封面")}</section>
+      ${share(ui.year, "分享年度训练", "制作年度海报")}</section>
       ${
         notes.length
           ? `<section class="fp-section"><h2>训练手记</h2>${notes
@@ -916,7 +963,7 @@
     const list = rows.filter((r) => r.session.date.startsWith(month));
     const stat = totals(list);
     const marks = list.filter((r) => r.milestone);
-    return `<section class="fp-section"><h2>每月一章</h2>
+    return `<section class="fp-section"><h2>月度回顾</h2>
     <div class="fp-months">${counts
       .map((count, i) => {
         const m = ui.year + "-" + two(i + 1);
@@ -929,7 +976,7 @@
       .join("")}</div>
     <div class="fp-between"><h3>${Number(month.slice(5))} 月 · ${stat.count} 次训练</h3>${stat.days ? share(month, "分享月度训练", "月度海报") : ""}</div>
     ${marks.map((r) => detail(r, `<small>${dateShort(r.session.date)}</small><span>${esc(r.milestone)}${r.records[0] ? " · " + esc(r.records[0].text) : ""}</span>${icon("next")}`, "fp-record")).join("")}
-    ${list.length ? button("open-month", "查看当月全部记录 " + icon("next"), `data-date="${month}"`, "fp-link") : empty("这个月还没有记录。")}</section>`;
+    ${list.length ? button("open-month", "查看当月全部记录 " + icon("next"), `data-date="${month}"`, "fp-link") : ""}</section>`;
   }
   function yearPage(ctx) {
     const years = [
@@ -963,9 +1010,9 @@
       <section class="fp-orbit">
       <div class="fp-dial" role="slider" aria-label="时间之环，左右方向键切换日期" aria-valuemax="${length}" aria-valuemin="1" aria-valuenow="${dayNumber(ui.focus) - dayNumber(start) + 1}" aria-valuetext="${ui.focus}" tabindex="0" data-period="${period}">
       ${clockFace(period, year, ui.focus)}<div class="fp-center"><span data-fp-moon>${moonShape(ui.focus)}</span><strong>${current.days}</strong><span>${ui.zoom ? Number(period.slice(5)) + " 月" : "全年"}训练天数</span><small>${current.count} 次 · ${time(current.duration)}</small></div></div>
-      <div class="fp-legend"><span>训练时长</span><span>个人突破</span><span>拖动转环 · 点刻度选日</span></div></section>
+      <div class="fp-legend"><span>训练时长</span><span>个人突破</span><span>轻点或滑动选日</span></div></section>
       <div data-fp-preview aria-live="polite">${dayPreview(ctx)}</div>
-      ${narrative(ctx, rows, year)}${monthChapters(rows, year)}${journeyLink()}`;
+      ${rows.length ? narrative(rows, year) + monthChapters(rows, year) : ""}`;
   }
 
   const views = { records: recordsPage, trends: trendsPage, year: yearPage };
@@ -978,7 +1025,7 @@
     return true;
   }
   function content(ctx) {
-    return `<header class="topbar"><div><div class="eyebrow">已记录 ${ctx.all.length} 次训练</div><h1>足迹</h1></div>
+    return `<header class="topbar"><div><div class="eyebrow">累计训练 ${num(ctx.all.length)} 场</div><h1>足迹</h1></div>
     <button type="button" class="icon-btn" aria-label="训练统计" data-action="stats">${icon("stats")}</button></header>
     ${segment(
       "view",
@@ -1121,7 +1168,7 @@
           historyDate(ui.month);
           break;
         case "today":
-          historyDate(ctx.today);
+          historyDate(monthOf(ctx.today));
           break;
         case "day":
           ui.day = ui.day === date ? "" : date;
@@ -1164,7 +1211,7 @@
           return;
       }
       draw(reset);
-      if (fp === "day" && ui.day) {
+      if ((fp === "day" || fp === "open-day") && ui.day) {
         const entry =
           q("[data-fp-list] .fp-entry") || q("[data-fp-list] .fp-empty");
         const bottom =
@@ -1181,6 +1228,9 @@
     function change({ target }) {
       const value = target.value;
       switch (target.dataset.fpSelect) {
+        case "month":
+          historyDate(value);
+          break;
         case "exercise":
           ui.exercise = value;
           ui.load = "";

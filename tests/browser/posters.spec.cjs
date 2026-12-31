@@ -133,6 +133,32 @@ test("训练日签合并当日记录，隐私选项和高清图片按预览输�
   ).not.toMatch(/私人|自己的文字/);
 });
 
+test("离线山海日签仅在选中时加载内嵌图片，仍能导出完整 PNG", async ({
+  page,
+}) => {
+  const artFiles = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/poster-art/art.js")) artFiles.push(r.url());
+  });
+  const { pathToFileURL } = require("node:url");
+  await page.goto(
+    pathToFileURL(path.resolve("app/src/main/assets/index.html")).href,
+  );
+  await page.evaluate((state) => {
+    document.getElementById("welcome")?.click();
+    RijiPosters.open({ state, period: "2024-02-29" });
+  }, records());
+  await expect(art(page)).toBeVisible();
+  expect(artFiles).toHaveLength(0);
+  for (const style of ["peak", "press", "peak"]) {
+    await choose(page, "style", style);
+    await expect(art(page)).toBeVisible();
+  }
+  expect(artFiles).toHaveLength(1);
+  expect(artFiles[0]).toMatch(/\/poster-art\/art\.js$/);
+  await png(page, 1440);
+});
+
 test("摄影仅在选图后启用，支持纪念照、本机选图、拖动和系统分享", async ({
   page,
 }) => {
@@ -160,7 +186,7 @@ test("摄影仅在选图后启用，支持纪念照、本机选图、拖动和�
   await input.setInputFiles(
     path.resolve(
       __dirname,
-      "../../app/src/main/assets/journey/mountain-dawn.png",
+      "../../app/src/main/assets/poster-art/mountain-dawn.png",
     ),
   );
   await expect(art(page)).toBeVisible();

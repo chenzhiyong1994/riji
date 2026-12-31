@@ -193,8 +193,7 @@
     s.settings.sound = $("#sound").checked;
     s.settings.notify = !!$("#notify")?.checked;
   }
-  let journeySelected = "",
-    disposeJourney;
+  let disposeFootprint;
   const scripts = new Map();
   function loadLocal(path) {
     if (!scripts.has(path))
@@ -400,32 +399,19 @@
           "tab",
           icon(i) +
             `<span>${id === "training" && data.active && tab !== "training" ? "训练中" : t}</span>`,
-          "nav-item " +
-            (tab === id || (tab === "journey" && id === "history")
-              ? "active"
-              : ""),
-          `data-tab="${id}" aria-label="${id === "training" && data.active && tab !== "training" ? "返回进行中的训练" : t}" ${tab === id || (tab === "journey" && id === "history") ? 'aria-current="page"' : ""}`,
+          "nav-item " + (tab === id ? "active" : ""),
+          `data-tab="${id}" aria-label="${id === "training" && data.active && tab !== "training" ? "返回进行中的训练" : t}" ${tab === id ? 'aria-current="page"' : ""}`,
         ),
       )
       .join("")}</nav>`;
   }
   function render() {
-    disposeJourney?.();
-    disposeJourney = null;
+    disposeFootprint?.();
+    disposeFootprint = null;
     updateTheme();
     $("#app").innerHTML =
-      `<main class="page ${data.timer ? "with-timer" : ""}">${{ training: trainingPage, movements: movementsPage, history: historyPage, me: mePage, journey: journeyPage }[tab]()}</main>${nav()}<div id="rest-slot"></div>`;
-    if (tab === "journey")
-      disposeJourney = TrainingJourney.mount($("#journey-root"), {
-        state: data,
-        selectedId: journeySelected,
-        onSelect: (id) => {
-          journeySelected = id;
-        },
-        onSession: (id) => openModal("session", { id }),
-        onExport: (text) => safe(() => exportJourney(text)),
-      });
-    if (tab === "history") disposeJourney = RijiFootprint.mount($("main"));
+      `<main class="page ${data.timer ? "with-timer" : ""}">${{ training: trainingPage, movements: movementsPage, history: historyPage, me: mePage }[tab]()}</main>${nav()}<div id="rest-slot"></div>`;
+    if (tab === "history") disposeFootprint = RijiFootprint.mount($("main"));
     if (tab === "training") training.bind();
     renderTimer();
     if (storageBroken && !modal) openModal("storageError");
@@ -441,7 +427,7 @@
         has = data.sessions.some((w) => w.date === key);
       return btn(
         "day",
-        `<span>${["一", "二", "三", "四", "五", "六", "日"][i]}</span><strong>${d.getDate()}</strong><span class="dot ${has ? "trained" : ""}"></span>`,
+        `<span>${["一", "二", "三", "四", "五", "六", "日"][i]}</span><strong>${d.getDate()}</strong><span class="dot ${has ? "trained" : ""}">${has ? icon("check") : ""}</span>`,
         "day " + (key === selectedDay ? "selected" : ""),
         `data-date="${key}" aria-label="${key}${has ? "，已训练" : ""}" aria-pressed="${key === selectedDay}"${key === C.dateKey() ? ' aria-current="date"' : ""}`,
       );
@@ -459,13 +445,18 @@
       ),
     );
     return (
-      `<p class="hint" role="status">${matches.length} 个模板 · 添加后可自由修改</p>` +
+      `<p class="hint" role="status">${matches.length} 个模板</p>` +
       (matches.length
         ? matches
             .map((p) =>
               btn(
                 "program",
-                `<div class="program-meta"><span class="tag green">${esc(p.level)}</span><span>${esc(p.goal)} · ${esc(p.equipment)}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><div class="program-meta"><span>${esc(p.frequency)} · ${esc(p.duration)}</span><span>${p.sessions.length} 份计划 ${icon("chevron")}</span></div>`,
+                `<div class="program-meta"><span class="tag green">${esc(p.level)}</span><span>${esc(p.goal)} · ${esc(p.equipment)}</span></div><div class="program-title"><h3>${esc(p.name)}</h3><span aria-hidden="true">${p.sessions[0].exerciseIds
+                  .slice(0, 3)
+                  .map((id) => thumb(movement(id)))
+                  .join(
+                    "",
+                  )}</span></div><div class="program-meta"><span>${esc(p.frequency)} · ${esc(p.duration)}</span><span>${p.sessions.length} 份计划 ${icon("chevron")}</span></div>`,
                 "program-card",
                 `data-id="${p.id}"`,
               ),
@@ -706,13 +697,10 @@
       : search || equipment !== "全部" || category !== "全部";
     const reset = btn("resetSearch", "查看全部动作", "text-btn wide");
     if (scope === "收藏" && !data.favorites.length)
-      return (
-        empty("暂无收藏", "在动作详情里点星标，就能在这里找到它。", "star") +
-        reset
-      );
+      return empty("暂无收藏", "点动作详情里的星标收藏", "star") + reset;
     if ((scope === "常用" || scope === "最近") && !data.sessions.length)
       return (
-        empty("暂无训练记录", "完成训练后，练过的动作会出现在这里。", "clock") +
+        empty("暂无训练记录", "完成训练后，这里会列出练过的动作", "clock") +
         reset
       );
     return (
@@ -768,6 +756,38 @@
       ${e.note ? `<p class="memo">${esc(e.note)}</p>` : ""}
       <div class="saved-set">${rows.join("")}</div></section>`;
   }
+  function exerciseHistory(w, id) {
+    const sets = w.exercises
+      .filter((e) => e.exerciseId === id)
+      .flatMap((e) =>
+        e.sets
+          .filter((s) => s.done && C.validSet(e, s))
+          .map((s) => {
+            const unit = e.perSide ? "单边 " : "";
+            const load =
+              e.mode === "weight"
+                ? unit + C.displayWeight(e, s.weight) + " kg × "
+                : "";
+            const value =
+              e.mode === "time"
+                ? s.seconds + " 秒" + (s.reps ? " × " + s.reps + " 次" : "")
+                : load + s.reps + " 次";
+            return (
+              (s.type === "warmup"
+                ? "热身 "
+                : s.type === "drop"
+                  ? "递减 "
+                  : "") + value
+            );
+          }),
+      );
+    return btn(
+      "session",
+      `<span class="grow"><strong>${w.date}</strong> · ${sets.length} 组<small>${sets.slice(0, 5).join("　")}${sets.length > 5 ? " …" : ""}</small></span>${icon("chevron")}`,
+      "exercise-history",
+      `data-id="${esc(w.id)}"`,
+    );
+  }
   function historyCard(w) {
     const stats = C.workoutStats(w);
     return `<button class="history-item" data-action="session" data-id="${esc(w.id)}"><div class="history-date"><strong>${w.date.slice(8)}</strong><small>${w.date.slice(5, 7)} 月</small></div><div class="grow"><h3>${esc(w.title)}</h3><p>${w.exercises.length} 个动作 · ${stats.sets} 组 · ${training.amountLabel(w)}</p><p style="margin-top:4px">${esc(
@@ -783,32 +803,10 @@
       share: showShare,
       body: () => openModal("body"),
       stats: () => openModal("stats"),
-      journey: () => handlers.journey(),
     });
   }
   function setting(a, i, label, value = "") {
     return `<button class="setting-row" data-action="${a}">${icon(i)}<label>${label}</label><small>${value}</small>${icon("chevron", "chevron")}</button>`;
-  }
-  function journeyPage() {
-    return (
-      top("训练长卷", "日跻 / MY JOURNEY", ib("journeyBack", "back", "返回")) +
-      '<div id="journey-root"></div>'
-    );
-  }
-  function exportJourney(text) {
-    if (native()) {
-      if (!NativeStore.exportJourney) throw Error("请更新 App 后保存长卷图片");
-      NativeStore.exportJourney(text);
-    } else {
-      const url = URL.createObjectURL(
-        new Blob([text], { type: "image/svg+xml;charset=utf-8" }),
-      );
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `日跻训练长卷-${C.dateKey()}.svg`;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-    }
   }
   function mePage() {
     const stats = data.sessions.map(C.workoutStats),
@@ -822,7 +820,28 @@
           ? "上次备份 · " + esc(data.settings.lastBackup)
           : "记录仅保存在本机",
       ) +
-      `<div class="record-grid"><div class="record"><strong>${days}<small> 天</small></strong><span>累计训练</span></div><div class="record"><strong>${volume ? num(volume) : num(sets)}<small> ${volume ? "kg" : "组"}</small></strong><span>${volume ? "累计训练容量" : "累计完成"}</span></div></div><div class="settings-group">${setting("stats", "chart", "训练统计", "容量 / 部位 / PR")}${setting("body", "scale", "身体数据", "记录 / 变化趋势")}${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}</div><div class="settings-group">${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}${setting("preferences", "shield", "偏好与备份", "跟随系统 / 快速启动")}${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}${setting("weekGoal", "target", "每周训练目标", data.settings.weekGoal + " 天")}</div><div class="settings-group">${setting("export", "download", "导出备份", "JSON 文件")}${setting("import", "upload", "导入备份", "从本机文件恢复")}${setting("about", "shield", "关于与数据", "离线使用")}</div><div class="version">2.2.0 · ${builtin.length} 个内置动作</div>`
+      `<div class="record-grid">
+        <div class="record"><strong>${num(days)}<small> 天</small></strong><span>累计训练</span></div>
+        <div class="record"><strong>${num(sets)}<small> 组</small></strong><span>完成组数</span></div>
+        <div class="record"><strong>${num(volume)}<small> kg</small></strong><span>训练容量</span></div>
+      </div>
+      <div class="settings-group">
+        ${setting("stats", "chart", "训练统计", stats.length ? stats.length + " 次训练" : "")}
+        ${setting("body", "scale", "身体数据", data.bodyLogs.length ? data.bodyLogs.length + " 次测量" : "")}
+        ${setting("showFavorites", "star", "我的收藏", data.favorites.length + " 个动作")}
+        ${setting("allPlans", "book", "我的计划", data.plans.length + " 个")}
+      </div>
+      <div class="settings-group">
+        ${setting("timerSettings", "clock", "组间休息", data.settings.restSeconds ? data.settings.restSeconds + " 秒" : "不计时")}
+        ${setting("weekGoal", "target", "每周目标", data.settings.weekGoal + " 天")}
+        ${setting("theme", data.settings.theme === "dark" ? "moon" : "sun", "外观", { dark: "深色", light: "浅色", system: "跟随系统" }[data.settings.theme])}
+        ${setting("preferences", "sliders", "偏好与备份")}
+      </div>
+      <div class="settings-group">
+        ${setting("export", "download", "导出备份", "JSON")}
+        ${setting("import", "upload", "导入备份")}
+        ${setting("about", "shield", "关于与数据", "2.3.0")}
+      </div>`
     );
   }
   const renderTimer = training.renderTimer;
@@ -905,7 +924,7 @@
   function bodyChart(trend, metric) {
     const values = trend.entries;
     if (!values.length)
-      return `<div class="body-chart-empty">${icon("chart")}<p>${modal.bodyDays && modal.bodyDays !== "all" ? "此范围内" : ""}还没有${metric.label}记录</p><small>记录一次测量，开始了解自己的变化。</small></div>`;
+      return `<div class="body-chart-empty">${icon("chart")}<p>${modal.bodyDays && modal.bodyDays !== "all" ? "此范围内" : ""}还没有${metric.label}记录</p></div>`;
     const min = Math.min(...values.map((entry) => entry.value));
     const max = Math.max(...values.map((entry) => entry.value));
     const padding = Math.max((max - min) * 0.15, 0.5);
@@ -940,14 +959,14 @@
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date));
     const count = modal.bodyLimit || 30;
-    return `<p class="body-intro">记录当下的自己，慢慢看见变化。</p><div class="body-metrics" aria-label="选择身体指标">${Object.entries(
+    return `<div class="body-metrics" aria-label="选择身体指标">${Object.entries(
       C.bodyMetrics,
     )
       .map(([name, info]) => {
         const latest = C.bodyTrend(data, name).latest;
         return btn(
           "bodyMetric",
-          `<span>${info.label}</span><strong>${latest ? bodyNum(latest.value) : "—"}<small>${info.unit}</small></strong><small>${latest ? latest.date : "还没有记录"}</small>`,
+          `<span>${info.label}</span><strong>${latest ? bodyNum(latest.value) : "—"}<small>${info.unit}</small></strong>${latest ? `<small>${latest.date}</small>` : ""}`,
           "body-metric",
           `data-metric="${name}" aria-pressed="${name === key}"`,
         );
@@ -968,8 +987,8 @@
         )
         .join("")}</div></div>
       ${trend.latest ? `<div class="body-latest"><strong id="body-latest-value">${bodyNum(trend.latest.value)} ${metric.unit}</strong><span>${trend.latest.date} · 最近测量</span></div><p id="body-change" class="body-change">${change}</p>` : ""}
-      ${bodyChart(trend, metric)}<p class="hint">${trend.entries.length ? `${trend.entries.length} 次测量 · ` : ""}只显示实际填写的数值，未测项目留空。</p></section>
-      <div class="between body-history-heading"><h3>历史记录</h3><small>${logs.length} 条</small></div>
+      ${bodyChart(trend, metric)}</section>
+      ${logs.length ? `<div class="between body-history-heading"><h3>历史记录</h3><small>${logs.length} 条</small></div>` : ""}
       <div class="body-history">${
         logs.length
           ? logs
@@ -987,9 +1006,9 @@
                     .join("")}</div></article>`,
               )
               .join("")
-          : '<p class="hint">还没有身体记录。可以只填写本次测量的项目。</p>'
+          : ""
       }</div>
-      ${logs.length > count ? btn("moreBody", `查看更多（还有 ${logs.length - count} 条）`, "secondary wide") : ""}<p class="hint">仅保存在本机，随 JSON 备份一起导出。</p>`;
+      ${logs.length > count ? btn("moreBody", `查看更多（还有 ${logs.length - count} 条）`, "secondary wide") : ""}`;
   }
   function field(label, id, value = "", type = "text", extra = "") {
     return `<label class="sheet-field"><span>${label}</span><input id="${id}" type="${type}" value="${esc(value)}" ${extra}></label>`;
@@ -1026,17 +1045,13 @@
           ],
           data.settings.theme,
         ) +
-        option("fast-start", "快速启动，跳过欢迎页", data.settings.fastStart) +
-        option(
-          "reminder",
-          "超过 30 天未备份时在首页提醒",
-          data.settings.backupReminder,
-        ) +
-        `<p class="hint">上次确认保存的备份 · ${data.settings.lastBackup || "暂无"}。仅在本机提示，不会上传数据。</p>${btn("restorePrevious", "查看上次导入前的本机副本", "secondary wide")}`;
+        option("fast-start", "跳过欢迎页", data.settings.fastStart) +
+        option("reminder", "30 天未备份时提醒", data.settings.backupReminder) +
+        `<p class="hint">上次备份 · ${data.settings.lastBackup || "暂无"}</p>${btn("restorePrevious", "查看导入前的副本", "secondary wide")}`;
       footer = btn("savePrefs", "保存", "primary wide start");
     } else if (m.type === "templates") {
       title = "训练模板";
-      content = `<p class="hint">按经验、目标和器械选择。每份计划对应一次训练，添加后可独立编辑。</p><div class="template-filters">${[
+      content = `<div class="template-filters">${[
         ["level", "训练经验"],
         ["goal", "训练目标"],
         ["equipment", "场地器械"],
@@ -1055,17 +1070,17 @@
       const p = programs.find((p) => p.id === m.id);
       if (!p) return closeModal();
       title = p.name;
-      content = `${btn("templates", "← 返回模板库", "text-btn")}<div class="program-intro"><span class="tag green">${p.level} · ${p.goal}</span><p>${esc(p.description)}</p><small>${p.equipment} · ${p.frequency} · ${p.duration}</small><h3>一周怎么练</h3><p>${esc(p.schedule)}</p><details><summary>训练与调整建议</summary><p class="plan-notes hint">${esc(p.guidance)}</p></details></div>${p.sessions.map((session, i) => `<section class="program-session"><div class="between"><h3>${String(i + 1).padStart(2, "0")} / ${esc(session.name)}</h3><small>${session.exerciseIds.length} 个动作</small></div>${session.notes ? `<p class="hint">${esc(session.notes)}</p>` : ""}${session.exerciseIds.map((id) => `<div class="move-row">${thumb(movement(id))}<div class="grow"><h3>${esc(movement(id)?.name)}</h3><small>${targetSummary(session.targets[id], movement(id))}</small></div></div>`).join("")}</section>`).join("")}<p class="hint">将添加 ${p.sessions.length} 份独立计划；可修改名称、动作、组数、次数与休息。添加不会开始训练。</p>`;
+      content = `${btn("templates", "← 返回模板库", "text-btn")}<div class="program-intro"><span class="tag green">${p.level} · ${p.goal}</span><p>${esc(p.description)}</p><small>${p.equipment} · ${p.frequency} · ${p.duration}</small><h3>一周怎么练</h3><p>${esc(p.schedule)}</p><details><summary>训练与调整建议</summary><p class="plan-notes hint">${esc(p.guidance)}</p></details></div>${p.sessions.map((session, i) => `<section class="program-session"><div class="between"><h3>${String(i + 1).padStart(2, "0")} / ${esc(session.name)}</h3><small>${session.exerciseIds.length} 个动作</small></div>${session.notes ? `<p class="hint">${esc(session.notes)}</p>` : ""}${session.exerciseIds.map((id) => `<div class="move-row">${thumb(movement(id))}<div class="grow"><h3>${esc(movement(id)?.name)}</h3><small>${targetSummary(session.targets[id], movement(id))}</small></div></div>`).join("")}</section>`).join("")}<p class="hint">添加后，每份计划都能单独调整。</p>`;
       footer = `<div class="program-footer">${btn("addProgram", `添加到我的计划（${p.sessions.length} 份）`, "primary wide", `data-id="${p.id}"`)}</div>`;
     } else if (m.type === "programAdded") {
       title = "已添加到我的计划";
-      content = `<p class="hint">${m.ids.length} 份计划已保存。可直接开始或选择一份调整。</p>${m.ids.map((id, i) => (!data.active ? btn("startPlan", "开始 " + esc(m.names[i]), "primary wide start", `data-id="${esc(id)}"`) : "") + btn("editPlan", `编辑 ${esc(m.names[i])} ${icon("chevron")}`, "secondary wide added-plan", `data-id="${esc(id)}"`)).join("")}`;
+      content = `${m.ids.map((id, i) => (!data.active ? btn("startPlan", "开始 " + esc(m.names[i]), "primary wide start", `data-id="${esc(id)}"`) : "") + btn("editPlan", `编辑 ${esc(m.names[i])} ${icon("chevron")}`, "secondary wide added-plan", `data-id="${esc(id)}"`)).join("")}`;
     } else if (m.type === "newWorkout") {
       title = "新建训练";
       content =
         field("训练名称", "new-title", "自由训练", "text", 'maxlength="100"') +
         field("训练日期", "new-date", selectedDay, "date") +
-        '<p class="hint">每次填写和勾选都会自动保存在本机。</p>';
+        '<p class="hint">训练中自动保存</p>';
       footer = btn("startWorkout", "开始记录", "primary wide start");
     } else if (m.type === "gearMenu") {
       title = "筛选器械";
@@ -1091,10 +1106,17 @@
             : "添加动作";
       const all = (options, name) => [["全部", name], ...options.slice(1)];
       const base = movement(m.baseId);
+      const adding =
+        swapping &&
+        data.active.exercises
+          .find((x) => x.id === m.swapId)
+          ?.sets.every((s) => s.done);
       const intro = swapping
-        ? `替补「${esc(base?.name)}」，组数和计划进度不变。`
+        ? adding
+          ? "已完成的组保留，切换动作继续练。"
+          : `替换「${esc(movement(m.currentId)?.name)}」的未完成组，已练的组保留。`
         : managing
-          ? `与「${esc(base?.name)}」互为替补，可多选。所有计划和训练共用。`
+          ? `与「${esc(base?.name)}」互为替补，所有训练共用。`
           : "";
       content =
         (intro ? `<p class="substitute-info">${intro}</p>` : "") +
@@ -1172,7 +1194,10 @@
           : "") +
         `<section class="detail-records" aria-label="训练记录"><h3>训练记录</h3><div class="record-grid"><div class="record"><strong>${records.length}</strong><span>记录次数</span></div><div class="record"><strong>${num(best)}<small> ${e.mode === "time" ? "秒" : e.mode === "reps" ? "次" : "kg"}</small></strong><span>${e.mode === "time" ? "单组最长时间" : e.mode === "reps" ? "单组最多次数" : "历史最高总重"}</span></div></div>` +
         (records.length
-          ? `<div class="detail-history"><h3>最近记录</h3>${records.slice(0, 3).map(historyCard).join("")}</div>`
+          ? `<div class="detail-history"><h3>最近记录</h3>${records
+              .slice(0, 3)
+              .map((w) => exerciseHistory(w, e.id))
+              .join("")}</div>`
           : "") +
         `</section>`;
       const saved = data.favorites.includes(e.id);
@@ -1247,7 +1272,7 @@
         (used
           ? '<p class="hint">已有训练记录，记录方式保持不变。其他信息可继续编辑。</p>'
           : "") +
-        `<label class="sheet-field"><span>动作说明（可选）</span><textarea id="custom-notes" maxlength="2000" rows="3" placeholder="例如器械档位、动作要点或自己的习惯">${esc(e?.notes || "")}</textarea></label><p class="hint">使用缺省图，保存在本机，并随备份一起导出。</p>`;
+        `<label class="sheet-field"><span>动作说明（可选）</span><textarea id="custom-notes" maxlength="2000" rows="3" placeholder="例如器械档位、动作要点或自己的习惯">${esc(e?.notes || "")}</textarea></label><p class="hint">自定义动作随备份导出。</p>`;
       footer = btn("saveCustom", "保存动作", "primary wide start");
     } else if (m.type === "confirm") {
       title = m.title;
@@ -1283,14 +1308,21 @@
         `<p class="record-date">${w.date} · 已完成</p>${setMetric(w)}` +
         w.exercises.map(savedExercise).join("") +
         (w.notes ? `<p class="memo">${esc(w.notes)}</p>` : "");
-      content += `${w.feeling ? '<p class="memo">训练感受 · ' + esc(w.feeling) + "</p>" : ""}${w.photo ? '<img class="memory" alt="纪念照片" src="' + w.photo + '">' : ""}<div class="quick-grid">${btn("editSession", "编辑记录", "secondary", `data-id="${esc(w.id)}"`)}${btn("sharePeriod", "分享日签", "secondary", `data-id="${w.date}"`)}</div>`;
-      content += btn(
-        "deleteSession",
-        "删除记录",
-        "danger-btn wide",
-        `data-id="${esc(w.id)}"`,
-      );
-      footer = `<div class="sheet-actions">${data.active ? btn("resumeWorkout", "返回训练", "secondary") : ""}${btn("repeatSession", data.active ? "复制到今天" : "复制到今天开练", "primary", `data-id="${esc(w.id)}"`)}</div>`;
+      const editing = data.active?.resumeOf === w.id;
+      const id = `data-id="${esc(w.id)}"`;
+      content += `${w.feeling ? '<p class="memo">感受 · ' + esc(w.feeling) + "</p>" : ""}${w.photo ? '<img class="memory" alt="纪念照片" src="' + w.photo + '">' : ""}`;
+      if (editing) {
+        content += '<p class="hint">加练中，当前显示上次保存的记录。</p>';
+        footer = btn("resumeWorkout", "返回训练", "primary wide");
+      } else {
+        content += `<div class="quick-grid">${btn("editSession", "编辑记录", "secondary", id)}${btn("sharePeriod", "分享日签", "secondary", `data-id="${w.date}"`)}</div>`;
+        content += btn("deleteSession", "删除记录", "danger-btn wide", id);
+        const copy = btn("repeatSession", "复制到今天", "secondary", id);
+        const resume = data.active
+          ? btn("resumeWorkout", "返回训练", "primary")
+          : btn("continueSession", icon("play") + " 继续训练", "primary", id);
+        footer = `<div class="sheet-actions">${copy}${resume}</div>`;
+      }
     } else if (m.type === "stats") {
       title = "训练统计";
       content = statsContent();
@@ -1309,7 +1341,6 @@
       if (m.id && !record) return closeModal();
       title = m.id ? "编辑身体记录" : "记录身体数据";
       content =
-        '<p class="body-intro">不必每项都测，填下这次知道的就好。</p>' +
         field("记录日期", "body-date", record?.date || C.dateKey(), "date") +
         `<div class="body-fields">${["height", "weight", "bodyFat", "waist"]
           .map((key) => {
@@ -1324,7 +1355,7 @@
           })
           .join(
             "",
-          )}</div><p class="hint">${m.id ? "清空某一项会移除当天该项数据；请至少保留一项。" : "请至少填写一项。同一天的补录会合并，留空不会删除已保存的数值。"}</p>`;
+          )}</div><p class="hint">${m.id ? "清空即删除当天该项，请至少保留一项。" : "至少填一项。同日自动合并，留空保留原值。"}</p>`;
       footer = btn("saveBody", "保存记录", "primary wide body-save");
     } else if (m.type === "timerSettings") {
       title = "组间休息";
@@ -1332,7 +1363,7 @@
         ${[0, 30, 60, 90, 120, 180].map((s) => btn("setRest", s ? s + " 秒" : "不计时", "chip", `data-seconds="${s}"`)).join("")}
         </div>
         ${field("自定义时长（秒）", "rest-seconds", data.settings.restSeconds || "", "number", 'inputmode="numeric" min="0" max="3600" step="1" placeholder="不计时"')}
-        <p class="hint">选择「不计时」或留空，保存后所有动作都不再自动倒计时。计划里的休息时长会保留。</p>
+        <p class="hint">不计时会暂停所有自动倒计时，保留计划设置。</p>
         ${option("haptic", "轻触反馈", data.settings.haptic !== false)}
         ${option("sound", "前台休息提示音", data.settings.sound)}
         ${window.NativeStore?.scheduleRest ? option("notify", "允许锁屏休息提醒", data.settings.notify) : ""}`;
@@ -1357,7 +1388,7 @@
       footer = `<div class="sheet-actions">${rawStored ? btn("exportRaw", "导出原始数据", "secondary") : btn("retryLoad", "重试", "secondary")}${btn("import", "导入备份", "primary")}</div>`;
     } else if (m.type === "about") {
       title = "关于日跻";
-      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.2.0</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><p>参照训记的核心训练流程独立实现，无需账号即可记录和查看训练。</p><hr class="divider"><h3>你的数据</h3><p class="hint">训练、计划、收藏和身体记录均保存在本机。APP 不申请联网、通讯录、定位、相机或手机号权限。卸载会删除本地记录，请提前导出 JSON 备份。</p><h3>动作图片</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个动作已配备离线动画，部分动画由 AI 生成，高亮区域仅示意参与肌群。请结合文字要点查看。自定义动作使用缺省图。</p><h3>当前范围</h3><p class="hint">支持训练记录、普通/热身/递减组、休息计时、我的计划、动作收藏与自定义动作新建/编辑/删除、历史、容量统计、身体数据和备份。未接入原版账号、AI、云端、社区、饮食服务及手表联动。</p>`;
+      content = `<div class="row about-brand"><div class="brand-icon"><img src="brand-mark.svg" alt="" width="44" height="44"></div><div><h2>日跻 2.3.0</h2><small>力量训练记录</small></div></div><p>如月之恒，如日之升</p><p class="hint">——《诗经·小雅·天保》</p><hr class="divider"><h3>本机存储</h3><p class="hint">无需账号，数据不会上传。卸载前请导出 JSON 备份，否则本机记录将一并删除。</p><h3>动作演示</h3><p class="hint">${builtin.filter((e) => animationFor(e)).length} 个离线动画，部分由 AI 生成。高亮仅示意参与肌群，请结合动作要点查看。</p>`;
     }
     window.RijiMotion?.dispose();
     $("#overlay").innerHTML = modalFrame(title, content, footer, m.type);
@@ -1559,7 +1590,7 @@
       useVolume ? p.volume : p.sets,
     ]);
     const total = partData.reduce((a, [, v]) => a + v, 0);
-    return `<div class="card"><div class="between"><h3>本周训练</h3><span class="tag green">${count} / ${data.settings.weekGoal} 天</span></div><div class="part-bar" style="margin-top:14px"><span style="width:${Math.min(100, (count / Math.max(1, data.settings.weekGoal)) * 100)}%"></span></div><p class="hint">每一个有记录的训练日，都算一次坚持。</p></div><div class="card"><div class="between"><h3>近 7 天${key === "volume" ? "训练容量" : "完成组数"}</h3><small>${unit}</small></div><div class="bars">${weeks.map((d) => `<div class="bar"><div class="bar-column" style="height:${Math.max(3, (d[key] / max) * 85)}px" title="${num(d[key])} ${unit}"></div><small>${d.label}</small></div>`).join("")}</div><p class="hint">合计 ${num(weeks.reduce((n, d) => n + d[key], 0))} ${unit}</p></div><div class="section"><h3>部位${useVolume ? "容量" : "组数"}分布</h3></div>${
+    return `<div class="card"><div class="between"><h3>本周训练</h3><span class="tag green">${count} / ${data.settings.weekGoal} 天</span></div><div class="part-bar" style="margin-top:14px"><span style="width:${Math.min(100, (count / Math.max(1, data.settings.weekGoal)) * 100)}%"></span></div></div><div class="card"><div class="between"><h3>近 7 天${key === "volume" ? "训练容量" : "完成组数"}</h3><small>${unit}</small></div><div class="bars">${weeks.map((d) => `<div class="bar"><div class="bar-column" style="height:${Math.max(3, (d[key] / max) * 85)}px" title="${num(d[key])} ${unit}"></div><small>${d.label}</small></div>`).join("")}</div><p class="hint">合计 ${num(weeks.reduce((n, d) => n + d[key], 0))} ${unit}</p></div><div class="section"><h3>部位${useVolume ? "容量" : "组数"}分布</h3></div>${
       partData
         .sort((a, b) => b[1] - a[1])
         .map(
@@ -1715,15 +1746,13 @@
   const handlers = {
     minimizeWorkout,
     resumeWorkout,
-    journey() {
-      journeySelected = "";
-      visit("journey");
+    continueSession(el) {
+      persist(C.continueSession(data, el.dataset.id));
+      visit("training");
+      selectedDay = data.active.date;
       closeModal();
       render();
       window.scrollTo(0, 0);
-    },
-    journeyBack() {
-      returnPage();
     },
     toggleMotion() {
       setMotionPlaying(!!modal?.paused);
@@ -1898,7 +1927,10 @@
         const next = C.setSubstitutes(groupState(), modal.baseId, selected);
         if (modal.parent?.type === "planEdit")
           planDraft.substituteGroups = next.substituteGroups;
-        else persist(next);
+        else {
+          persist(next);
+          render();
+        }
         if (modal.parent?.target === "swap") {
           modal.parent.selected = [];
           modal.parent.scroll = 0;
@@ -1944,11 +1976,14 @@
       openModal("exerciseMenu", { id: el.dataset.id });
     },
     discard() {
+      const continuing = data.active.resumeOf !== undefined;
       openModal("confirm", {
-        title: "放弃本次训练",
-        message: "本次尚未保存的训练会被删除，历史记录不受影响。",
+        title: continuing ? "放弃加练？" : "放弃本次训练？",
+        message: continuing
+          ? "这次加练的改动将丢失，保留上次保存的记录。"
+          : "将删除本次训练，历史记录不受影响。",
         confirmAction: "confirmDiscard",
-        confirmLabel: "放弃训练",
+        confirmLabel: continuing ? "放弃加练" : "放弃训练",
       });
     },
     confirmDiscard() {
@@ -2241,6 +2276,7 @@
       });
     },
     confirmDeleteSession(el) {
+      if (el.dataset.id === data.active?.resumeOf) throw Error("请先结束加练");
       mutate((s) => {
         s.sessions = s.sessions.filter((w) => w.id !== el.dataset.id);
       });
@@ -2581,7 +2617,7 @@
         if (
           event.touches.length !== 1 ||
           event.target.closest(
-            "input,textarea,select,canvas,.exercise-head .thumb,.fp-dial,.fp-long,.journey-viewport,.chips,.jump-list,.picked-list,.rp-styles,.rp-sizes",
+            "input,textarea,select,canvas,.exercise-head .thumb,.fp-dial,.fp-long,.swap-strip,.chips,.jump-list,.picked-list,.rp-styles,.rp-sizes",
           )
         )
           return;

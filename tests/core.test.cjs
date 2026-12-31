@@ -2,6 +2,21 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const C = require("../app/src/main/assets/core.js");
 const catalog = [{ id: "bench", name: "卧推", category: "胸", mode: "weight" }];
+test("组间休息默认关闭，旧备份缺失时长也关闭，已有时长原样保留", () => {
+  const state = C.initialState();
+  assert.equal(state.settings.restSeconds, 0);
+  delete state.settings.restSeconds;
+  assert.equal(C.importBackup(C.exportBackup(state)).settings.restSeconds, 0);
+  for (const seconds of [0, 90, 137]) {
+    state.settings.restSeconds = seconds;
+    assert.deepEqual(C.restore(C.serialize(state)), state);
+    assert.deepEqual(C.importBackup(C.exportBackup(state)), state);
+  }
+  for (const invalid of [null, "90", -1, 3601]) {
+    state.settings.restSeconds = invalid;
+    assert.throws(() => C.importBackup(C.exportBackup(state)), /损坏/);
+  }
+});
 test("完成训练只统计已完成组，重开后可继续未完成训练", () => {
   let s = C.initialState();
   s = C.startWorkout(s, { title: "推训练", date: "2026-09-07" }, catalog);

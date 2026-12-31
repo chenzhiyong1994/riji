@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const C = require("../../app/src/main/assets/core.js");
+const enableRest = require("../enable-rest.cjs");
 const action = (p, key) => p.locator(`[data-action="${key}"]`).first();
 const tap = (p, key) => action(p, key).click();
 const tab = (p, key) => p.locator(`[data-tab="${key}"]`).click();
@@ -55,6 +56,7 @@ test("收起不中断训练或休息，返回首页仍可查看计划，恢复�
   page: p,
 }) => {
   await begin(p);
+  await enableRest(p);
   await tap(p, "exerciseMenu");
   await p.locator("#ex-note").fill("座椅 4 档");
   await p.locator("#ex-note").blur();
@@ -131,6 +133,19 @@ test("关闭组间休息会取消已有定时及计划覆盖，时长留空后�
   page: p,
 }) => {
   await begin(p);
+  expect((await stored(p)).settings.restSeconds).toBe(0);
+  await tap(p, "toggleSet");
+  expect((await stored(p)).timer).toBeNull();
+  await expect(p.locator(".rest-bar")).toHaveCount(0);
+  await tap(p, "toggleSet");
+  await tap(p, "timerSettings");
+  await expect(p.locator('[data-seconds="0"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(action(p, "startRest")).toBeDisabled();
+  await p.locator('[data-seconds="90"]').click();
+  await tap(p, "saveRest");
   await tap(p, "exerciseMenu");
   await p.locator("#ex-rest").fill("120");
   await p.locator("#ex-rest").blur();

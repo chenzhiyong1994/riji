@@ -154,38 +154,53 @@ test("时间之环按闰年、月份、日期旋转和放大，明暗模式与�
     ),
   ).toBe(true);
 });
-test("空年鉴没有伪造记录，长卷拖动同步，导出素材延后到保存时加载", async ({
+test("窄屏可直达有记录的月份，点组数和周柱回到对应训练日", async ({
+  page,
+}) => {
+  const state = buildState(),
+    day = state.sessions[0].date,
+    yesterday = state.sessions[2].date;
+  await page.setViewportSize({ width: 320, height: 720 });
+  await launch(page, state);
+  await page.getByLabel("选择训练月份").selectOption("2023-11");
+  await expect(page.locator(".history-item")).toHaveCount(1);
+  await expect(page.locator(".history-item")).toContainText("自主训练 4");
+  await expect(page.locator(".fp-month-head select")).toHaveValue("2023-11");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.locator("[data-fp=today]").click();
+  await expect(page.locator(".fp-month-head select")).toHaveValue(day.slice(0, 7));
+  await expect(page.locator(".fp-calendar [aria-pressed=true]")).toHaveCount(0);
+  const trends = page.getByRole("button", { name: "趋势", exact: true });
+  await trends.click();
+  const cell = page.locator(`.fp-month-grid [data-date="${day}"]`);
+  await expect(cell).toHaveText("2组");
+  await cell.click();
+  await expect(page.locator(".history-item")).toHaveCount(2);
+  await trends.click();
+  await page.locator('[data-fp="range"][data-value="7"]').click();
+  const bar = page.locator(`.fp-seven [data-date="${yesterday}"]`);
+  await expect(bar).toHaveAccessibleName(yesterday + " · 1 组");
+  await bar.click();
+  await expect(page.locator(".history-item")).toHaveCount(1);
+  await expect(page.locator(".history-item")).toContainText("自主训练 2");
+  expect(await page.evaluate(() => localStorage.getItem("jilian-state"))).toBe(
+    JSON.stringify(state),
+  );
+});
+test("记录、年鉴已移除长卷入口，空年鉴没有伪造记录", async ({
   page,
 }) => {
   const urls = [];
   page.on("request", (request) => urls.push(request.url()));
   await launch(page, C.initialState());
+  await expect(page.getByText("训练长卷")).toHaveCount(0);
   await page.getByRole("button", { name: "年鉴", exact: true }).click();
   await expect(page.locator(".fp-center strong")).toHaveText("0");
   await expect(page.locator("[data-fp=share]")).toHaveCount(0);
-  const second = await page.context().newPage();
-  await second.addInitScript(
-    (s) => localStorage.setItem("jilian-state", s),
-    JSON.stringify(buildState()),
-  );
-  second.on("request", (r) => urls.push(r.url()));
-  await second.goto("/");
-  await second.locator('[data-tab="history"]').click();
-  await second.locator('[data-action="journey"]').click();
-  await expect(second.locator(".journey-position")).toHaveText("5 / 5");
-  await second
-    .locator(".journey-viewport")
-    .evaluate((el) => (el.scrollLeft = 0));
-  await expect(second.locator(".journey-position")).toHaveText("1 / 5");
-  await expect(second.locator(".journey-detail")).toContainText("自主训练 4");
-  expect(urls.filter((url) => url.endsWith("journey/art.js"))).toHaveLength(0);
-  const file = second.waitForEvent("download");
-  await second.locator('[data-journey="export"]').click();
-  const download = await file;
-  // Let Edge finish the file before closing its originating WebContents.
-  expect(download.suggestedFilename()).toMatch(/\.svg$/);
-  expect(await download.failure()).toBeNull();
-  expect(require("node:fs").statSync(await download.path()).size).toBeGreaterThan(1024);
-  expect(urls.filter((url) => url.endsWith("journey/art.js"))).toHaveLength(1);
-  await second.close();
+  await expect(page.getByText("训练长卷")).toHaveCount(0);
+  expect(urls.some((url) => /journey|poster-art/.test(url))).toBeFalsy();
 });

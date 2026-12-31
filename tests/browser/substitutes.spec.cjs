@@ -24,6 +24,7 @@ async function visit(p, active = true) {
   ];
   let s = C.savePlan(C.initialState(), plan);
   s.settings.fastStart = true;
+  s.settings.restSeconds = 90;
   if (active) {
     s = C.addExercise(C.startWorkout(s), "dumbellpress", catalog);
     const prior = s.active.exercises[0];
@@ -60,18 +61,21 @@ test("替补保留 7 组与超级组，结算按计划计数，历史与重量�
   await expect(p.locator("#running-summary")).toContainText("0 / 7 组");
   await expect(card.locator("h3")).toHaveText("哑铃卧推");
   await expect(card).toContainText("替代「杠铃卧推」");
-  await expect(card).toContainText("超级组 · 胸 · 4 组 × 8 次 · 45 秒休息");
+  await expect(card).toContainText(
+    "超级组 · 胸 · 原计划 4 组 × 8 次 · 45 秒休息",
+  );
   await expect(action(card, "usePrevious")).toHaveText("20×10");
   await expect(card.locator("[data-field=weight]").first()).toHaveValue("20");
+  await expect(card.locator("[data-field=reps]").first()).toHaveValue("10");
   const { active, substituteGroups } = await read(p);
   expect(active.exercises[0].id).toBe(initial.active.exercises[0].id);
   expect(active.exercises[1]).toEqual(initial.active.exercises[1]);
   expect(substituteGroups).toEqual([["benchpress", "dumbellpress"]]);
   await tap(card, "toggleSet");
   await expect(p.locator("#running-summary")).toContainText("1 / 7 组");
-  await expect(action(card, "quickSwap")).toBeHidden();
+  await expect(action(card, "quickSwap")).toBeVisible();
   await tap(card, "exerciseMenu");
-  await expect(action(p, "swap")).toBeDisabled();
+  await expect(action(p, "swap")).toBeEnabled();
   await tap(p, "close");
   await tap(p, "finish");
   await tap(p, "confirmFinish");
@@ -85,7 +89,7 @@ test("替补保留 7 组与超级组，结算按计划计数，历史与重量�
     exerciseId: "dumbellpress",
     originalExerciseId: "benchpress",
   });
-  expect(C.workoutStats(state.sessions[0]).volume).toBe(320);
+  expect(C.workoutStats(state.sessions[0]).volume).toBe(400);
   await tap(p, "saveAsPlan");
   await expect(p.locator(".plan-toggle").first()).toContainText("杠铃卧推");
   await expect(p.locator(".plan-toggle").first()).toContainText("60 kg");
@@ -169,4 +173,82 @@ test("窄屏并排添加，单次替补在键盘高度下仍能取消记忆", as
   expect((await read(p)).substituteGroups).toEqual([]);
   await tap(p, "quickSwap");
   await expect(action(p, "pick")).toHaveAttribute("data-id", "benchpress");
+});
+
+test("器械占用时点卡片上的动作名直切，勾组前后来回切换、重启和结算都按实际动作记", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 320, height: 700 });
+  const initial = await visit(p);
+  const saved = C.setSubstitutes(initial, "benchpress", [
+    "dumbellpress",
+    "incline-benchpress",
+  ]);
+  await p.evaluate(
+    (s) => localStorage.setItem("jilian-state", JSON.stringify(s)),
+    saved,
+  );
+  await p.reload();
+  const card = p.locator(".exercise-card").first();
+  const swap = async (id) => {
+    await card
+      .locator('[data-action=switchExercise][data-target="' + id + '"]')
+      .click();
+    await expect(p.getByRole("dialog")).toHaveCount(0);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      320,
+    );
+  };
+  const weight = card.locator("[data-field=weight]").first(),
+    reps = card.locator("[data-field=reps]").first();
+  await swap("dumbellpress");
+  await expect(weight).toHaveValue("20");
+  await expect(reps).toHaveValue("10");
+  await weight.fill("22.5");
+  await reps.fill("12");
+  await reps.blur();
+  await swap("incline-benchpress");
+  await expect(weight).toHaveValue("0");
+  await p.reload();
+  await swap("benchpress");
+  await expect(weight).toHaveValue("60");
+  await expect(reps).toHaveValue("8");
+  await swap("dumbellpress");
+  await expect(weight).toHaveValue("22.5");
+  await expect(reps).toHaveValue("12");
+  await tap(card, "toggleSet");
+  await swap("benchpress");
+  await expect(card.locator(".set-row:not(.labels)")).toHaveCount(3);
+  await expect(weight).toHaveValue("60");
+  await tap(card, "toggleSet");
+  await p.reload();
+  await swap("dumbellpress");
+  await expect(card.locator(".set-row.done")).toHaveCount(1);
+  await expect(weight).toHaveValue("22.5");
+  await expect(p.locator("#running-summary")).toContainText("2 / 7 组");
+  await expect(p.locator("#running-summary")).toContainText("1,020 kg");
+  await tap(p, "finish");
+  await tap(p, "confirmFinish");
+  const s = await read(p);
+  expect(
+    s.sessions[0].exercises.map((e) => [
+      e.exerciseId,
+      e.sets[0].weight,
+      e.sets[0].reps,
+    ]),
+  ).toEqual([
+    ["dumbellpress", 45, 12],
+    ["benchpress", 60, 8],
+  ]);
+  expect(s.plans).toEqual(saved.plans);
+  expect(C.completedPlanExercises(plan, s.sessions[0])).toBe(1);
+  expect(C.importBackup(C.exportBackup(s))).toEqual(s);
+  await p.locator("[data-tab=movements]").click();
+  await p.locator("[data-action=detail][data-id=dumbellpress]").click();
+  const history = p.locator(".exercise-history");
+  await expect(history.first()).toContainText("单边 22.5 kg × 12 次");
+  await expect(history.nth(1)).toContainText("单边 20 kg × 10 次");
+  await expect(history.first()).not.toContainText("60 kg");
+  await history.first().click();
+  await expect(p.locator(".saved-exercise")).toHaveCount(2);
 });

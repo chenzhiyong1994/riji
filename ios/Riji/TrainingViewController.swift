@@ -18,12 +18,11 @@ final class TrainingViewController: UIViewController, WKUIDelegate, WKNavigation
     private var pageURL: URL { assetRoot.appendingPathComponent("index.html") }
 
     private enum DocumentKind {
-        case backup, raw, journey, poster
+        case backup, raw, poster
         var file: (prefix: String, suffix: String, message: String) {
             switch self {
             case .backup: return ("日跻备份", "json", "备份已保存")
             case .raw: return ("日跻原始数据", "txt", "原始数据已保存")
-            case .journey: return ("日跻训练长卷", "svg", "长卷图片已保存")
             case .poster: return ("日跻训练海报", "png", "训练海报已保存")
             }
         }
@@ -162,11 +161,11 @@ final class TrainingViewController: UIViewController, WKUIDelegate, WKNavigation
         case "scheduleRest":
             guard let millis = value as? Double, millis.isFinite else { throw StateStore.StoreError.invalidData }
             scheduleRest(deadline: Date(timeIntervalSince1970: millis / 1000))
-        case "exportBackup", "exportJourney", "exportRaw":
+        case "exportBackup", "exportRaw":
             guard let text = value as? String, !text.isEmpty, text.utf8.count <= StateStore.maximumBytes else {
                 throw StateStore.StoreError.invalidData
             }
-            let kind: DocumentKind = method == "exportJourney" ? .journey : method == "exportRaw" ? .raw : .backup
+            let kind: DocumentKind = method == "exportRaw" ? .raw : .backup
             DispatchQueue.main.async { [weak self] in self?.exportDocument(Data(text.utf8), kind: kind) }
         case "exportPoster":
             guard let options = value as? [String: Any], let png = options["png"] as? String,

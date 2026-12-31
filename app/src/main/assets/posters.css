@@ -3,8 +3,6 @@ body.rp-editing {
 }
 .rp-studio {
   --rp-accent: var(--accent-ink, var(--accent));
-  --rp-ink: #f9fff7;
-  --rp-green: #206b40;
   position: fixed;
   inset: 0;
   z-index: 95;
@@ -73,10 +71,9 @@ body.rp-editing {
   position: relative;
   align-items: center;
   justify-content: center;
-  padding: 12px 12px 16px;
+  padding: 10px 14px 20px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 30%, #8caa9517, transparent 80%), #00000012;
+  background: radial-gradient(ellipse at 50% 30%, var(--soft), transparent 76%);
 }
 .rp-stage canvas {
   display: block;
@@ -85,7 +82,8 @@ body.rp-editing {
   max-width: 100%;
   max-height: 100%;
   flex-shrink: 0;
-  box-shadow: 0 6px 18px #0003;
+  box-shadow: 0 7px 16px #0003;
+  border-radius: 4px;
   object-fit: contain;
 }
 .rp-with-photo canvas {
@@ -133,8 +131,9 @@ body.rp-editing {
 }
 .rp-options {
   min-width: 0;
-  padding: 3px 14px 0;
-  background: var(--bg);
+  padding: 6px 16px 0;
+  background: var(--panel);
+  border-radius: 22px 22px 0 0;
 }
 .rp-tabs,
 .rp-series,
@@ -151,21 +150,22 @@ body.rp-editing {
   flex: 1;
   color: var(--muted);
 }
+.rp-tabs {
+  padding: 3px;
+  background: var(--bg);
+  border-radius: 13px;
+  margin: 7px 0 5px;
+}
 .rp-tabs button {
-  position: relative;
+  min-height: 38px;
+  border-radius: 10px;
 }
 .rp-tabs button[aria-pressed="true"],
 .rp-series button[aria-pressed="true"] {
   color: var(--rp-accent);
 }
-.rp-tabs button[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  width: 22px;
-  height: 3px;
-  bottom: 2px;
-  border-radius: 4px;
-  background: currentColor;
+.rp-tabs button[aria-pressed="true"] {
+  background: var(--raised);
 }
 .rp-series {
   margin-top: 3px;
@@ -196,6 +196,7 @@ body.rp-editing {
   gap: 4px;
   padding: 5px 3px 6px;
   font-size: 13px;
+  font-weight: 550;
 }
 .rp-styles button[aria-pressed="true"],
 .rp-sizes button[aria-pressed="true"] {
@@ -204,9 +205,9 @@ body.rp-editing {
   background: var(--soft);
 }
 .rp-styles i {
-  height: 52px;
-  width: min(100%, 48px);
-  border-radius: 5px;
+  height: clamp(44px, 7dvh, 62px);
+  width: min(100%, 50px);
+  border-radius: 7px;
   background: var(--raised);
   border: 1px solid #8882;
 }
@@ -231,7 +232,7 @@ body.rp-editing {
     repeating-linear-gradient(118deg, #111510 0 4px, #313a2a 4px 7px);
 }
 .rp-styles [data-rp-style="peak"] i {
-  background: url("journey/mountain-dawn.png") 86% center/cover;
+  background: url("poster-art/mountain-dawn.png") 86% center/cover;
 }
 .rp-styles [data-rp-style="photo"] i {
   background:
@@ -373,7 +374,7 @@ body.rp-editing {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 6px 0;
+  margin: 4px 0;
 }
 .rp-hero select {
   flex: 1;
@@ -381,14 +382,15 @@ body.rp-editing {
   font-size: 14px;
   color: var(--text);
   text-overflow: ellipsis;
-  background-color: var(--soft);
+  background-color: var(--panel);
   padding: 8px 10px;
   min-height: 44px;
 }
 .rp-flags {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
 }
 .rp-flags label,
 .rp-photo label {
@@ -403,12 +405,25 @@ body.rp-editing {
   width: 18px;
   height: 18px;
   padding: 0;
-  accent-color: var(--rp-green);
+  accent-color: var(--accent);
+}
+.rp-flags label {
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+}
+.rp-flags label:has(:checked) {
+  border-color: transparent;
+  color: var(--rp-accent);
+  background: var(--soft);
 }
 .rp-options p {
   font-size: 12px;
   color: var(--muted);
-  margin-top: 5px;
+  margin-top: 10px;
+  text-align: center;
 }
 .rp-photo button {
   color: var(--rp-accent);
@@ -423,8 +438,8 @@ body.rp-editing {
   accent-color: var(--rp-accent);
 }
 .rp-meta {
-  padding-top: 5px;
-  font-size: 12px;
+  padding-top: 7px;
+  font-size: 11px;
   color: var(--muted);
   text-align: center;
 }
@@ -432,6 +447,7 @@ body.rp-editing {
   display: flex;
   gap: 12px;
   padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  background: var(--panel);
 }
 .rp-output button {
   flex: 1;
@@ -440,8 +456,8 @@ body.rp-editing {
   background: var(--raised);
 }
 .rp-output [data-rp="share"] {
-  background: var(--rp-green);
-  color: var(--rp-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .rp-empty {
   align-self: center;
@@ -468,6 +484,18 @@ body.rp-editing {
 .rp-message:empty {
   display: none;
 }
+@media (max-width: 360px) {
+  .rp-options {
+    padding-inline: 12px;
+  }
+  .rp-flags label {
+    font-size: 12px;
+  }
+  .rp-flags input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+  }
+}
 @media (min-width: 660px) and (min-aspect-ratio: 1/1) {
   .rp-studio:not(.rp-zoomed) .rp-body {
     grid-template-columns: 1fr min(45%, 360px);
@@ -483,12 +511,14 @@ body.rp-editing {
     overflow: auto;
     align-self: center;
     max-height: 100%;
+    background: var(--bg);
   }
   .rp-panels {
     max-height: none;
   }
   .rp-output {
     grid-column: 2;
+    background: var(--bg);
   }
   .rp-empty {
     grid-column: 1/-1;
@@ -500,14 +530,14 @@ body.rp-editing {
     flex-direction: column;
     overflow: auto;
   }
-  .rp-stage {
+  .rp-studio .rp-stage {
     flex: 1;
     min-height: 180px;
   }
   .rp-studio:not(.rp-zoomed) .rp-output {
     position: sticky;
     bottom: 0;
-    background: var(--bg);
+    background: var(--panel);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

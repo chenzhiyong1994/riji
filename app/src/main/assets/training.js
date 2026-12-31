@@ -47,7 +47,11 @@ window.RijiTraining = function (api) {
     if (historyRef !== api.data.sessions || historyDate !== date) {
       historyRef = api.data.sessions;
       historyDate = date;
-      previous = C.previousByExercise(historyRef, date);
+      const savedId = current().resumeOf;
+      previous = C.previousByExercise(
+        savedId ? historyRef.filter((w) => w.id !== savedId) : historyRef,
+        date,
+      );
     }
     return previous.get(e.exerciseId + "/" + e.mode);
   }
@@ -144,7 +148,7 @@ window.RijiTraining = function (api) {
         btn(
           "program",
           `${thumb(movement(p.sessions[0].exerciseIds[0]))}
-        <div class="grow"><h3>${esc(p.name)}</h3><small>模板 · ${esc(p.frequency)} · ${esc(p.duration)}</small></div>${icon("chevron")}`,
+        <div class="grow"><h3>${esc(p.name)}</h3><small>${esc(p.frequency)} · ${esc(p.duration)}</small></div>${icon("chevron")}`,
           "plan-preview",
           idAttr(p.id),
         ),
@@ -171,7 +175,7 @@ window.RijiTraining = function (api) {
       !api.data.plans.length &&
       !api.data.sessions.length
         ? gymSuggestions()
-        : '<p class="hint">把常练的动作存成计划，下次一键开始。</p>')
+        : '<p class="hint">还没有训练计划</p>')
     );
   }
   function progressHint(plan, day) {
@@ -204,35 +208,23 @@ window.RijiTraining = function (api) {
     return id
       ? btn(
           "plan",
-          `${esc(movement(id)?.name)} 连续两次达到计划目标，查看并调整 ${icon("chevron")}`,
+          `${esc(movement(id)?.name)} 连续两次达标 · 调整目标 ${icon("chevron")}`,
           "target-tip",
           idAttr(plan.id),
         )
       : "";
   }
-  // A small sunrise drawn into the card, independent of the offline exercise media.
-  const sunrise = `<svg class="sun-etch" viewBox="0 0 200 150" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-width=".8">
-      <circle cx="137" cy="70" r="58" opacity=".24"/>
-      <circle cx="137" cy="70" r="48" opacity=".35"/>
-      <circle cx="137" cy="70" r="38" opacity=".5"/>
-      <path d="M137 6v12m-42 8 7 7m69 1 8-8M62 70h16m-3-24 11 4m103-1 11-4" opacity=".8"/>
-    </g>
-    <path fill="currentColor" d="M109 77a29 29 0 1 1 55 4l-11-3-21 6-13-6z"/>
-    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m38 108 42-24 11 2 14-10 16 4 13 6 17-7 11 4 23-18 16 3"/>
-      <path d="m5 136 60-35 24-5 20-10 26 11 23-8 17-1 27-17" opacity=".8"/>
-      <path d="M49 125q45-32 93-20t70-27M79 133q18-25 61-19t72-22M99 144q20-25 48-22t63-20M126 150q17-18 38-20t46-17" opacity=".55"/>
-    </g>
-  </svg>`;
+  const sunrise = '<img class="sun-etch" src="dawn.svg" alt="">';
+  const goal = (n, max) =>
+    `<svg viewBox="0 0 30 30" aria-hidden="true" class="goal-ring"><circle cx="15" cy="15" r="12" opacity=".24"/><circle cx="15" cy="15" r="12" pathLength="100" stroke-dasharray="${Math.min(100, (n / max) * 100)} 100"/></svg>`;
   function ongoing(w) {
     const stats = C.workoutStats(w);
     return `<section class="today-card ongoing">
       ${sunrise}
       <div class="hero-content">
-        <div class="cap">训练中 · ${w.date} <span id="active-duration">${duration(stats.duration)}</span></div>
+        <div class="cap">${w.resumeOf ? "加练中" : "训练中"} · ${w.date} <span id="active-duration">${duration(stats.duration)}</span></div>
         <h2>${esc(w.title)}</h2>
-        <p>${w.exercises.length} 个动作 · 已完成 ${stats.sets} / ${count(w)} 组</p>
+        <p>${w.exercises.length} 个动作 · ${stats.sets} / ${count(w)} 组</p>
         ${btn("resumeWorkout", icon("play") + " 继续训练", "primary wide")}
       </div>
     </section>`;
@@ -256,14 +248,21 @@ window.RijiTraining = function (api) {
       .map(
         (w) =>
           `<div class="home-record">${historyCard(w)}${
-            !data.active && !today
-              ? btn(
-                  "copyHistory",
-                  "复制到今天开练",
-                  "secondary wide",
-                  idAttr(w.id),
-                )
-              : ""
+            data.active
+              ? ""
+              : today
+                ? btn(
+                    "continueSession",
+                    icon("play") + " 继续训练",
+                    "primary wide",
+                    idAttr(w.id),
+                  )
+                : btn(
+                    "copyHistory",
+                    "复制到今天开练",
+                    "secondary wide",
+                    idAttr(w.id),
+                  )
           }</div>`,
       )
       .join("");
@@ -280,20 +279,20 @@ window.RijiTraining = function (api) {
         ? ""
         : records.length
           ? `<div class="home-complete"><div class="between"><h2>${today ? "今日" : prettyDate(day)}已完成</h2>${btn("sharePeriod", "分享日签 " + icon("arrow"), "text-btn", idAttr(day))}</div>${completed}${!data.active && !today ? RijiFootprint.copyDay(day, records.length) : ""}</div>`
-          : `<div class="today-card">${sunrise}<div class="hero-content"><div class="cap">${first ? "自由训练" : plan ? "接下来 · " + (plan.group ? esc(plan.group) : "我的计划") : last ? "最近一次 · " + prettyDate(last.date) : "自由训练"}</div>
-        <h2>${first ? (today ? "今天，练什么？" : "记录一次训练") : esc(plan?.name || last?.title || "记录一次训练")}</h2>
-        <p>${plan ? plan.exerciseIds.length + " 个动作" + (specific ? " · " + total + " 组" : " · 沿用上次记录") : last ? last.exercises.length + " 个动作 · " + C.workoutStats(last).sets + " 组" : "选择动作，逐组记录重量和次数"}</p>
-        ${plan ? btn("startSuggested", icon("play") + " 开始训练", "primary wide", idAttr(plan.id)) : last ? btn("repeatSession", icon("play") + " 今天照练", "primary wide", idAttr(last.id)) : btn("freeStart", icon("play") + " 自由训练", "primary wide")}
+          : `<div class="today-card">${sunrise}<div class="hero-content"><div class="cap">${first ? (today ? "自由训练" : "补记训练") : plan ? (plan.group ? esc(plan.group) : today ? "今日计划" : "计划") : last ? prettyDate(last.date) + " · 上次训练" : "补记训练"}</div>
+        <h2>${first ? (today ? "今天练什么？" : "记录一次训练") : esc(plan?.name || last?.title || "记录一次训练")}</h2>
+        <p>${plan ? plan.exerciseIds.length + " 个动作" + (specific ? " · " + total + " 组" : " · 沿用上次记录") : last ? last.exercises.length + " 个动作 · " + C.workoutStats(last).sets + " 组" : "从一个动作开始"}</p>
+        ${plan ? btn("startSuggested", icon("play") + " 开始训练", "primary wide", idAttr(plan.id)) : last ? btn("repeatSession", icon("play") + " 今天照练", "primary wide", idAttr(last.id)) : btn("freeStart", icon("play") + " 选择动作", "primary wide")}
         </div></div>`;
     return (
       heading +
-      `<div class="week-panel"><div class="between"><strong>${today ? "本周训练" : "所在周训练"}</strong>${btn("weekGoal", `<span>${weekCount} / ${data.settings.weekGoal} 天</span>${icon("chevron")}`, "goal-link", 'aria-label="每周训练目标，已训练 ' + weekCount + " 天，目标 " + data.settings.weekGoal + ' 天"')}</div>${weekStrip()}</div>${data.active ? ongoing(data.active) : ""}${hero}
+      `<div class="week-panel"><div class="between"><strong>${today ? "本周训练" : "所在周训练"}</strong>${btn("weekGoal", `${goal(weekCount, data.settings.weekGoal)}<span>${weekCount} / ${data.settings.weekGoal} 天</span>${icon("chevron")}`, "goal-link", 'aria-label="每周训练目标，已训练 ' + weekCount + " 天，目标 " + data.settings.weekGoal + ' 天"')}</div>${weekStrip()}</div>${data.active ? ongoing(data.active) : ""}${hero}
       ${progressHint(plan, day)}
-      ${data.active ? "" : `<div class="quick-grid">${first ? btn("templates", icon("book") + " 全部训练模板", "secondary") : btn("freeStart", icon("plus") + " 自由训练", "secondary")}${data.sessions.length ? btn("historyPicker", icon("history") + " 从历史开练", "secondary") : btn("newWorkout", icon("calendar") + " 指定日期", "secondary")}</div>`}
+      ${data.active ? "" : `<div class="quick-grid">${first ? btn("templates", icon("book") + " 训练模板", "secondary") : btn("freeStart", icon("plus") + " 自由训练", "secondary")}${data.sessions.length ? btn("historyPicker", icon("history") + " 从历史开练", "secondary") : btn("newWorkout", icon("calendar") + " 指定日期", "secondary")}</div>`}
       ${data.settings.backupReminder && data.sessions.length && (!data.settings.lastBackup || Date.parse(C.dateKey()) - Date.parse(data.settings.lastBackup) > 30 * 86400000) ? btn("export", "近期未备份 · 导出本机记录 " + icon("arrow"), "text-btn wide") : ""}
       ${today && !data.active ? RijiFootprint.homeHistory(data, plan ? null : last?.id) : ""}
       <div class="between section plan-heading-row"><h2>${first && !data.plans.length && !data.active ? "健身房模板" : "我的计划"}</h2><div class="row">${data.plans.length ? btn("managePlans", "管理", "text-btn") : ""}${btn("newPlan", icon("plus") + "新建计划", "text-btn")}</div></div>${planList()}
-      ${first && !data.active ? "" : btn("templates", icon("book") + " 训练模板 · " + api.programs.length + " 个场景 " + icon("chevron"), "template-link")}`
+      ${first && !data.active ? "" : btn("templates", icon("book") + " 训练模板 " + icon("chevron"), "template-link")}`
     );
   }
   const setText = (e, s) =>
@@ -347,12 +346,38 @@ window.RijiTraining = function (api) {
   const foldButton = (id, collapsed) =>
     btn(
       "expandExercise",
-      collapsed ? "展开" : "收起",
-      "text-btn",
-      idAttr(id) + ' aria-expanded="' + !collapsed + '"',
+      icon("down"),
+      "icon-btn fold-toggle",
+      idAttr(id) +
+        ' aria-label="' +
+        (collapsed ? "展开" : "收起") +
+        '" aria-expanded="' +
+        !collapsed +
+        '"',
     );
   const foldSummary = (e) =>
     `<div class="cap">✓ 完成 ${e.sets.length} 组 · ${amountLabel({ exercises: [e], startedAt: Date.now() })}</div>`;
+  function alternatives(e) {
+    const original = C.slotId(e);
+    const list = [original, ...C.substitutesFor(api.data, original)]
+      .filter((id) => id !== e.exerciseId)
+      .map(movement)
+      .filter((item) => item && (!item.archived || item.id === original));
+    if (!list.length) return "";
+    return `<div class="swap-strip" role="group" aria-label="切换替补动作">${list
+      .map((item) => {
+        const back = item.id === original;
+        const label = (back ? "换回" : "换成") + item.name;
+        return btn(
+          "switchExercise",
+          (back ? icon("history") : icon("swap")) + esc(item.name),
+          "swap-option",
+          idAttr(e.id) +
+            ` data-target="${esc(item.id)}" aria-label="${esc(label)}"`,
+        );
+      })
+      .join("")}</div>`;
+  }
   function exerciseCard(e) {
     const target = currentPlan()?.targets?.[C.slotId(e)],
       done = e.sets.filter((t) => t.done && C.validSet(e, t)).length,
@@ -361,12 +386,12 @@ window.RijiTraining = function (api) {
       rest = restFor(e);
     const plan =
       target && (e.mode === "time" ? target.seconds : target.reps)
-        ? ` · ${target.sets} 组 × ${e.mode === "time" ? target.seconds + " 秒" : target.reps + (target.high ? "–" + target.high : "") + " 次"}`
+        ? ` · ${e.swapSlot || e.originalExerciseId ? "原计划 " : ""}${target.sets} 组 × ${e.mode === "time" ? target.seconds + " 秒" : target.reps + (target.high ? "–" + target.high : "") + " 次"}`
         : "";
     return `<article class="exercise-card ${collapsed ? "folded" : ""}" data-card="${esc(e.id)}">
       <div class="row exercise-head">${thumb(movement(e.exerciseId))}
         <button class="grow" data-action="detail" ${idAttr(e.exerciseId)}><h3>${esc(e.name)}</h3>${substituteLabel(e)}<small>${e.pair ? "超级组 · " : ""}${esc(e.category)}${plan} · ${rest ? rest + " 秒休息" : "不计时"}</small></button>
-        ${btn("quickSwap", "替补", "text-btn quick-swap", idAttr(e.id) + ` aria-label="替补动作，${esc(e.name)}"${e.sets.some((s) => s.done) ? " hidden" : ""}`)}
+        ${btn("quickSwap", "替补", "text-btn quick-swap", idAttr(e.id) + ` aria-label="替补动作，${esc(e.name)}"`)}
         ${finished ? foldButton(e.id, collapsed) : ""}${ib("exerciseMenu", "more", "动作选项", idAttr(e.id))}</div>
       ${collapsed ? foldSummary(e) : ""}
       <div class="exercise-body" ${collapsed ? "hidden" : ""}>${exerciseBody(e)}</div></article>`;
@@ -378,7 +403,7 @@ window.RijiTraining = function (api) {
   }
   function exerciseBody(e) {
     const priorEx = prior(e);
-    return `${e.note ? '<p class="memo">' + esc(e.note) + "</p>" : ""}
+    return `${alternatives(e)}${e.note ? '<p class="memo">' + esc(e.note) + "</p>" : ""}
       <div class="set-row labels"><span>组</span><span>上次</span>${e.mode === "weight" ? weightSwitch(e, "toggleWeightMode", idAttr(e.id)) : `<span>${e.mode === "time" ? "秒" : "方式"}</span>`}<span>${e.mode === "time" ? "可选次数" : "次数"}</span><span>完成</span></div>
       ${e.sets.map((s, k) => setRow(e, s, k, priorEx?.sets[k])).join("")}
       ${btn("addSet", icon("plus") + " 添加一组", "add-set", idAttr(e.id))}`;
@@ -413,7 +438,7 @@ window.RijiTraining = function (api) {
     const w = current();
     const clock = duration(C.workoutStats(w).duration);
     return `<div class="running"><header class="live-head">
-      <div class="live-title">${ib("minimizeWorkout", "down", "收起训练，返回首页")}<button class="work-meta" data-action="editActive" aria-label="编辑训练，${esc(w.title)}，${w.date}"><h2>${esc(w.title)}</h2>${w.date !== C.dateKey() ? `<small>${w.date}</small>` : ""}</button>
+      <div class="live-title">${ib("minimizeWorkout", "down", "收起训练，返回首页")}<button class="work-meta" data-action="editActive" aria-label="编辑训练，${esc(w.title)}，${w.date}"><h2>${w.resumeOf ? '<span class="resume-tag">加练</span>' : ""}${esc(w.title)}</h2>${w.date !== C.dateKey() ? `<small>${w.date}</small>` : ""}</button>
       ${btn("finish", "完成", "text-btn", 'aria-label="完成训练"')}</div>
       <div class="live-info">
         ${btn("timerSettings", icon("clock") + `<span id="active-duration">${clock}</span>`, "live-duration", 'aria-label="休息计时器"')}
@@ -427,7 +452,7 @@ window.RijiTraining = function (api) {
         ${btn("addMovements", icon("plus") + " 添加动作", "secondary")}
         ${api.data.sessions.length && w.date === C.dateKey() ? btn("historyPicker", icon("history") + " 从历史追加动作", "secondary") : ""}
       </div>
-      <div class="live-options">${btn("saveAsPlan", "存为计划", "text-btn")}${btn("templates", "浏览模板", "text-btn")}${btn("discard", "放弃训练", "danger-btn")}</div>${
+      <div class="live-options">${btn("saveAsPlan", "存为计划", "text-btn")}${btn("templates", "浏览模板", "text-btn")}${btn("discard", w.resumeOf ? "放弃加练" : "放弃训练", "danger-btn")}</div>${
         recentPlans?.workout === w.id
           ? `<h3>刚刚加入我的计划</h3>${api.data.plans
               .filter((p) => recentPlans.ids.includes(p.id))
@@ -472,18 +497,19 @@ window.RijiTraining = function (api) {
       : "";
   }
   function finishPage(w) {
+    const days = week(w.date);
     const changes = window.RijiFootprint?.highlights(api.data, w.id) || [];
     const plan = api.data.plans.find((p) => p.id === w.planId);
     return `<section class="finish-page"><div class="finish-art"><img src="brand-mark.svg" alt="" width="60" height="60"></div>
-      <div class="cap">${w.date} · 已保存在本机</div><h1>训练完成</h1><h3>${esc(w.title)}</h3>${metric(w)}
+      <div class="cap">${w.date} · 已保存</div><h1>训练完成</h1><h3>${esc(w.title)}</h3>${metric(w)}
       ${changes.length ? `<div class="change-list"><h3>这次的变化</h3>${changes.map((s) => "<p>" + esc(s) + "</p>").join("")}</div>` : ""}
       ${compareLast(w)}
-      <div class="between"><strong>${w.date === C.dateKey() ? "本周" : "训练所在周"}进度</strong><span>${week(w.date)} / ${api.data.settings.weekGoal} 天</span></div>
+      <div class="between"><strong>${w.date === C.dateKey() ? "本周" : "所在周"}进度</strong><span class="goal-value">${goal(days, api.data.settings.weekGoal)}${days} / ${api.data.settings.weekGoal} 天</span></div>
       ${plan ? `<p class="hint">完成计划中的 ${C.completedPlanExercises(plan, w)} / ${plan.exerciseIds.length} 个动作</p>` : ""}
-      <div class="section between"><h3>今天感觉怎么样？</h3>${btn("editSession", "编辑记录 / 照片", "text-btn", idAttr(w.id))}</div>
+      <div class="section between"><h3>训练感受</h3>${btn("editSession", icon("edit") + " 编辑记录与照片", "text-btn", idAttr(w.id))}</div>
       <div class="feelings">${["轻松", "适中", "吃力", "很累"].map((f) => btn("feeling", f, "chip " + (w.feeling === f ? "active" : ""), 'data-value="' + f + '" aria-pressed="' + (w.feeling === f) + '"')).join("")}</div>
-      ${btn("sharePeriod", icon("arrow") + " 分享训练日签", "primary wide", idAttr(w.date))}
-      <div class="quick-grid">${btn("saveAsPlan", plan ? "同步到计划" : "保存为计划", "secondary", idAttr(w.id))}${btn("dismissSummary", "完成", "secondary")}</div></section>`;
+      <div class="quick-grid finish-actions">${btn("continueSession", icon("play") + " 继续训练", "secondary", idAttr(w.id))}${btn("dismissSummary", "返回首页", "primary")}</div>
+      <div class="quick-grid">${btn("saveAsPlan", plan ? "同步到计划" : "保存为计划", "text-btn", idAttr(w.id))}${btn("sharePeriod", icon("arrow") + " 分享日签", "text-btn", idAttr(w.date))}</div></section>`;
   }
   function page() {
     if (current()) return api.minimized ? home() : activePage();
@@ -505,9 +531,13 @@ window.RijiTraining = function (api) {
     const last = from
       ? list.find((e) => e.sets.some((s) => s.id === from))
       : null;
-    const pair = last?.pair ? exercise(current(), last.pair) : null;
     const pending = (e) => e?.sets.some((s) => !s.done);
-    const ex = pending(pair) ? pair : pending(last) ? last : list.find(pending);
+    const slot =
+      last?.swapSlot && !pending(last)
+        ? list.find((e) => e.swapSlot === last.swapSlot && pending(e)) || last
+        : last;
+    const pair = slot?.pair ? exercise(current(), slot.pair) : null;
+    const ex = pending(pair) ? pair : pending(slot) ? slot : list.find(pending);
     if (!ex) return;
     const i = ex.sets.findIndex((s) => !s.done);
     return { ex, i, set: ex.sets[i] };
@@ -606,6 +636,7 @@ window.RijiTraining = function (api) {
         newId,
       ]);
     persist(next);
+    folded.delete(rowId);
     closeModal();
     render();
     jump(rowId);
@@ -659,7 +690,7 @@ window.RijiTraining = function (api) {
     card.classList.toggle("folded", hide);
     card.querySelector(".exercise-body").hidden = hide;
     button.setAttribute("aria-expanded", String(!hide));
-    button.textContent = hide ? "展开" : "收起";
+    button.setAttribute("aria-label", hide ? "展开" : "收起");
   }
   function jump(id) {
     const card = [...document.querySelectorAll(".exercise-card")].find(
@@ -689,7 +720,6 @@ window.RijiTraining = function (api) {
     if ($("#running-summary")) $("#running-summary").innerHTML = progress();
   }
   function syncCompletion(card, ex) {
-    card.querySelector(".quick-swap").hidden = ex.sets.some((s) => s.done);
     const completed = ex.sets.every((t) => t.done && C.validSet(ex, t));
     const button = card.querySelector("[data-action=expandExercise]");
     if (completed !== !!button) {
@@ -1039,7 +1069,7 @@ window.RijiTraining = function (api) {
     };
     for (const e of w.exercises) {
       const id = planIdFor(e);
-      if (id !== e.exerciseId) {
+      if (id !== e.exerciseId || (e.swapSlot && existing?.targets?.[id])) {
         if (existing.targets?.[id])
           plan.targets[id] = C.clone(existing.targets[id]);
         continue;
@@ -1095,17 +1125,16 @@ window.RijiTraining = function (api) {
         ];
       case "exerciseMenu": {
         const i = w.exercises.indexOf(e);
-        const locked = e.sets.some((t) => t.done);
         return [
           e.name,
           `<div class="quick-grid">${btn("moveUp", "上移", "secondary", i ? "" : "disabled")}${btn("moveDown", "下移", "secondary", i === w.exercises.length - 1 ? "disabled" : "")}</div>
         ${field("动作备注", "ex-note", m.draft?.note ?? e.note ?? "", "text", 'maxlength="500" placeholder="记录器械档位、握距等"')}
-        ${selectField("超级组 · 两个动作交替完成", "ex-pair", [["", "不组合"], ...w.exercises.filter((x) => x.id !== e.id).map((x) => [x.id, x.name])], m.draft?.pair ?? e.pair ?? "")}
-        ${field("组间休息（秒，留空不计时）", "ex-rest", m.draft?.rest ?? (restFor(e) || ""), "number", 'step="1" min="0" max="3600" inputmode="numeric" placeholder="不计时"' + (api.data.settings.restSeconds ? "" : " disabled"))}
-        ${api.data.settings.restSeconds ? "" : '<p class="hint">已关闭自动计时，可在训练页顶部的时钟中开启。</p>'}
-        <p class="hint">点组号可设置组别、用力程度或删除。点「上次」栏的数值可填入这一组。${e.mode === "weight" ? "点重量表头可切换总重和单边。" : ""}拖动缩略图可排序。</p>`,
+        ${selectField("超级组 · 交替训练", "ex-pair", [["", "不组合"], ...w.exercises.filter((x) => x.id !== e.id).map((x) => [x.id, x.name])], m.draft?.pair ?? e.pair ?? "")}
+        ${field("组间休息（秒）", "ex-rest", m.draft?.rest ?? (restFor(e) || ""), "number", 'step="1" min="0" max="3600" inputmode="numeric" placeholder="不计时"' + (api.data.settings.restSeconds ? "" : " disabled"))}
+        ${api.data.settings.restSeconds ? "" : '<p class="hint">点训练页的时钟开启计时。</p>'}
+        <details class="help"><summary>录入技巧</summary><p>点组号改组别或用力程度，点上次的数值直接填入。${e.mode === "weight" ? "点重量表头切换总重和单边。" : ""}拖动缩略图可排序。</p></details>`,
           save("saveExercise", "保存设置") +
-            `<div class="quick-grid">${btn("swap", "替补动作", "secondary", locked ? "disabled" : "")}${btn("removeExercise", "移除动作", "danger-btn", idAttr(e.id))}</div>${locked ? '<p class="hint">已有完成组，不能更换动作。</p>' : ""}`,
+            `<div class="quick-grid">${btn("swap", icon("swap") + " 替补动作", "secondary")}${btn("removeExercise", "移除动作", "danger-btn", idAttr(e.id))}</div>`,
         ];
       }
       case "setMenu": {
@@ -1410,6 +1439,9 @@ window.RijiTraining = function (api) {
     quickSwap(el) {
       openSwap(el.dataset.id);
     },
+    switchExercise(el) {
+      replace(el.dataset.id, el.dataset.target, false);
+    },
     saveExercise() {
       mutate((s) => {
         const e = exercise(s.active, api.modal.id);
@@ -1479,7 +1511,7 @@ window.RijiTraining = function (api) {
       const s = C.workoutStats(current());
       openModal("confirm", {
         title: "完成本次训练",
-        message: `已完成 ${s.sets} 组 · ${amountLabel(current())}。只保存已勾选的组。`,
+        message: `${s.sets} 组 · ${amountLabel(current())}${count(current()) > s.sets ? "。未勾选的组不保存" : ""}${current().resumeOf ? "。将更新原记录" : ""}`,
         confirmAction: "confirmFinish",
         confirmLabel: "保存训练",
       });
@@ -1487,7 +1519,7 @@ window.RijiTraining = function (api) {
     confirmFinish() {
       const w = current();
       persist(C.finishWorkout(api.data));
-      api.review = w.id;
+      api.review = w.resumeOf ?? w.id;
       api.day = w.date;
       closeModal();
       render();
@@ -1722,7 +1754,10 @@ window.RijiTraining = function (api) {
     modalView,
     photo,
     bind,
-    resetView: () => folded.clear(),
+    resetView() {
+      folded.clear();
+      historyRef = null;
+    },
     jump,
     replace,
     substituteLabel,

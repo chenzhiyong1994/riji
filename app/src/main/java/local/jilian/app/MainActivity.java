@@ -420,17 +420,6 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
-    public void exportJourney(String svg) {
-      requestExport(
-        svg.getBytes(StandardCharsets.UTF_8),
-        "image/svg+xml",
-        "日跻训练长卷-",
-        ".svg",
-        "长卷图片已保存"
-      );
-    }
-
-    @JavascriptInterface
     public void exportPoster(String base64, boolean share) {
       try {
         if (base64 == null || base64.length() > 4 * ((MAX_BACKUP + 2) / 3))

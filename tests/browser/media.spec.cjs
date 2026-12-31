@@ -64,7 +64,7 @@ test("常用动作显示本地动画；自定义动作使用缺省图且可完�
   await page.locator('[data-tab="me"]').click();
   await page.locator('[data-action="about"]').click();
   await expect(page.getByRole("dialog")).toContainText(
-    "503 个动作已配备离线动画",
+    "503 个离线动画，部分由 AI 生成。",
   );
   await expect(page.getByRole("dialog")).not.toContainText(
     /RepDB|MakeHuman|OwnGym/i,

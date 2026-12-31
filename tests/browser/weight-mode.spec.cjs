@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const C = require("../../app/src/main/assets/core.js");
+const enableRest = require("../enable-rest.cjs");
 const read = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("jilian-state")));
 const click = (page, name) =>
@@ -21,6 +22,7 @@ test.beforeEach(async ({ page }) => {
 test("单边录入与总重显示可逆，重启、休息引导、修正历史与重复训练不重复折算", async ({
   page,
 }) => {
+  await enableRest(page);
   const weights = page
     .locator(".exercise-card")
     .first()

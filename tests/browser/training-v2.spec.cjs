@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const C = require("../../app/src/main/assets/core.js");
+const enableRest = require("../enable-rest.cjs");
 const act = (page, id) => page.locator('[data-action="' + id + '"]').first();
 const click = (p, a) => act(p, a).click();
 const state = (p) =>
@@ -29,9 +30,10 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
   const requests = [];
   p.on("request", (r) => requests.push(r.url()));
   await begin(p);
+  await enableRest(p);
   expect(
     requests.some((r) =>
-      /legacy-catalog|journey\/art|exercise-guidance/.test(r),
+      /legacy-catalog|poster-art|exercise-guidance/.test(r),
     ),
   ).toBeFalsy();
   const first = p.locator('[data-field="weight"]').first();
@@ -99,7 +101,7 @@ test("勾组单次提交并同步统计，删除后清除关联计时且不弹�
   await p.locator("#edit-0-0-reps").blur();
   await p
     .locator("#session-photo")
-    .setInputFiles("app/src/main/assets/journey/mountain-dawn.png");
+    .setInputFiles("app/src/main/assets/poster-art/mountain-dawn.png");
   await expect(p.locator("#memory-photo img")).toBeVisible();
   await click(p, "applySession");
   await expect(p.locator(".finish-page")).toContainText("540");
@@ -117,6 +119,7 @@ test("动作替换、排序、交替组、RPE 和动作备注随重启保留", a
   page: p,
 }) => {
   await begin(p, ["benchpress", "dumbellpress"]);
+  await enableRest(p);
   await click(p, "exerciseMenu");
   await click(p, "swap");
   await p.locator("[data-action=pick][data-id=incline-benchpress]").click();
@@ -195,6 +198,7 @@ test("自动计时确认后以秒数结算，历史修正及备份替换前可�
   await p.locator("#hold-value").fill("45");
   await p.locator("#hold-value").blur();
   await click(p, "saveHold");
+  expect((await state(p)).timer).toBeNull();
   await click(p, "finish");
   await expect(p.getByRole("dialog")).toContainText("45 秒");
   await click(p, "confirmFinish");

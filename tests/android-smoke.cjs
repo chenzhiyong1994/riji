@@ -3,6 +3,7 @@ const { expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const C = require("../app/src/main/assets/core.js");
+const enableRest = require("./enable-rest.cjs");
 let device;
 const focus = (pattern) =>
   expect
@@ -54,6 +55,13 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await click("startWorkout");
   await page.locator('[data-action="pick"][data-id="benchpress"]').click();
   await click("confirmPicker");
+  await click("toggleSet");
+  const fresh = C.restore(await page.evaluate(() => NativeStore.load()));
+  assert.equal(fresh.settings.restSeconds, 0);
+  assert.equal(fresh.timer, null);
+  await expect(page.locator(".rest-bar")).toHaveCount(0);
+  await click("toggleSet");
+  await enableRest(page);
   const weights = page.locator('[data-field="weight"]');
   const reps = page.locator('[data-field="reps"]');
   await weights.first().fill("35");
@@ -68,6 +76,7 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   let saved = JSON.parse(await page.evaluate(() => NativeStore.load()));
   assert.equal(C.workoutStats(saved.active).volume, 350);
   const timer = saved.timer;
+  assert.equal(timer.duration, 90);
   await click("toggleWeightMode");
   await expect(weights.first()).toHaveValue("17.5");
   await expect(page.locator("#running-summary")).toContainText("350 kg");
@@ -104,6 +113,8 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   await click("finish");
   await click("confirmFinish");
   await click("sharePeriod");
+  await expect(page.locator(".rp-studio canvas").first()).toBeVisible();
+  await page.locator('[data-rp-style="peak"]').click();
   await expect(page.locator(".rp-studio canvas").first()).toBeVisible();
   await page.locator('.rp-studio [data-rp="save"]:visible').click();
   await cancelSystemSheet(documents);
@@ -156,34 +167,50 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
   assert.equal(row.sets.length, 1);
   assert.deepEqual(C.substitutesFor(swapped, "dumbellpress"), ["benchpress"]);
   assert.deepEqual(C.importBackup(C.exportBackup(swapped)), swapped);
-  await click("quickSwap");
-  await page.locator('[data-action="pick"][data-id="benchpress"]').click();
-  await click("confirmPicker");
+  await page
+    .locator('[data-action="switchExercise"][data-target="benchpress"]')
+    .click();
   await expect(page.locator(".exercise-head h3")).toHaveText("杠铃卧推");
+  const returned = C.clone(repeated.active);
+  returned.exercises[0].swapInputs = [
+    {
+      exerciseId: "dumbellpress",
+      mode: "weight",
+      sets: row.sets.map(({ done, ...values }) => values),
+    },
+  ];
   assert.deepEqual(
     C.restore(await page.evaluate(() => NativeStore.load())).active,
-    repeated.active,
+    returned,
   );
   await click("discard");
   await click("confirmDiscard");
   await page.locator('[data-tab="history"]').click();
   await expect(page.locator(".summary")).toContainText("480");
-  await click("journey");
-  await expect(page.locator(".journey-node")).toHaveCount(1);
-  await expect(page.locator(".journey-detail")).toContainText("480");
-  await expect(page.locator(".journey-detail")).toContainText("NATIVE-QA");
-  await page.screenshot({ path: "qa/android-journey.png" });
-  await page.getByRole("button", { name: "查看完整训练" }).click();
+  await expect(page.locator(".history-item")).toHaveCount(1);
+  await expect(page.locator(".history-item")).toContainText("480");
+  await expect(page.locator(".history-item")).toContainText("NATIVE-QA");
+  await click("session");
   await expect(page.getByRole("dialog")).toContainText("NATIVE-QA");
+  await page.screenshot({ path: "qa/android-footprint-detail.png" });
   await device.shell("input keyevent 4");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "保存本卷图片" }).click();
-  await cancelSystemSheet(documents);
-  await expect(page.locator(".journey-detail")).toBeVisible();
-  await device.shell("input keyevent 4");
   await expect(
     page.getByRole("heading", { name: "足迹", exact: true }),
   ).toBeVisible();
+  await click("session");
+  await click("continueSession");
+  await expect(page.locator(".check.done")).toHaveCount(1);
+  await click("addSet");
+  await page.locator(".check").nth(1).click();
+  await page.reload();
+  await expect(page.locator(".check.done")).toHaveCount(2);
+  await click("finish");
+  await click("confirmFinish");
+  const extended = C.restore(await page.evaluate(() => NativeStore.load()));
+  assert.equal(extended.sessions.length, 1);
+  assert.equal(extended.sessions[0].id, restored.id);
+  assert.equal(C.workoutStats(extended.sessions[0]).volume, 960);
   await page.locator('[data-tab="movements"]').click();
   await page.locator('[data-action="detail"][data-id="benchpress"]').click();
   await expect(page.locator(".detail-image").first()).toBeVisible();
@@ -281,6 +308,7 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
           "first_tap_dismisses_editing",
           "sync_completed_weight_and_reps",
           "per_side_preserves_total_and_backup",
+          "rest_defaults_off_and_can_be_enabled",
           "rest_next_group_updates",
           "process_restart_restore",
           "back_minimize_resume",
@@ -289,7 +317,9 @@ const documents = /com\.(?:google\.)?android\.documentsui\//;
           "inline_add_actions",
           "substitute_and_restore_with_native_storage",
           "poster_export_and_share_cancel",
-          "journey_history_details_export_and_back",
+          "footprint_details_and_back",
+          "continue_saved_workout_and_reload",
+          "mountain_poster_export",
           "offline_animation",
           "android_back",
           "body_measurements_and_trend",

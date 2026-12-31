@@ -24,7 +24,7 @@ body:has(.sheet) {
   font-size: 12px;
 }
 .topbar {
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .icon-btn,
 .exercise-head .icon-btn,
@@ -87,10 +87,26 @@ body:has(.sheet) {
     transform: translateY(4px);
   }
 }
+.goal-ring {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  transform: rotate(-90deg);
+  margin-right: 3px;
+}
+.goal-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-ink);
+}
 .week-panel .between {
   color: var(--muted);
   font-size: 13px;
-  margin: -10px 0 3px;
+  margin: -7px 2px 3px;
 }
 .goal-link {
   display: flex;
@@ -113,8 +129,8 @@ body:has(.sheet) {
   border-radius: 17px;
 }
 .day {
-  padding: 5px 0 6px;
-  gap: 2px;
+  padding: 6px 0;
+  gap: 1px;
   border-radius: 12px;
 }
 .day[aria-current]:not(.selected) strong {
@@ -133,20 +149,16 @@ body:has(.sheet) {
   overflow: hidden;
 }
 .today-card {
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 87% 33%, #415845, transparent 48%),
-    linear-gradient(112deg, #20352c, #233f33);
-  color: #f3fff4;
-  padding: 20px 18px 18px;
-  box-shadow: inset 0 0 0 1px #a3d3b11a;
+  --pine: #163d35;
+  border-radius: 22px;
+  background: var(--pine);
+  color: #f6fff8;
+  padding: 23px 20px 20px;
+  box-shadow: var(--surface);
 }
 .light .today-card {
-  background:
-    radial-gradient(ellipse at 87% 33%, #f6edcf, transparent 48%),
-    linear-gradient(118deg, #dcefe1, #e8f1e3);
-  box-shadow: inset 0 0 0 1px #55885a18;
-  color: var(--text);
+  --pine: #d6eddf;
+  color: #10372c;
 }
 .hero-content {
   position: relative;
@@ -169,20 +181,24 @@ body:has(.sheet) {
 }
 .today-card h2 {
   font-size: clamp(22px, 6.3vw, 30px);
-  margin: 12px 0 6px;
-  max-width: 71%;
+  margin: 10px 0 5px;
+  max-width: 63%;
   line-height: 1.35;
   text-wrap: balance;
 }
 .today-card p {
   font-size: 13px;
   margin-bottom: 22px;
-  max-width: 75%;
-  opacity: 0.85;
+  max-width: 65%;
+  opacity: 0.92;
 }
 .today-card .primary {
-  min-height: 50px;
-  font-size: 16px;
+  min-height: 48px;
+  width: auto;
+  min-width: 45%;
+  border-radius: 26px;
+  padding: 0 22px;
+  font-size: 15px;
 }
 .today-card .primary .icon {
   width: 19px;
@@ -218,16 +234,28 @@ body:has(.sheet) {
 .sun-etch {
   position: absolute;
   right: 0;
-  top: 7px;
-  width: min(51%, 186px);
-  color: #edcf91;
-  opacity: 0.87;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% 50%;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 58%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 58%);
+  mask-image: linear-gradient(98deg, transparent 20%, #0002 40%, #000 72%);
+  -webkit-mask-image: linear-gradient(
+    98deg,
+    transparent 20%,
+    #0002 40%,
+    #000 72%
+  );
 }
 .light .sun-etch {
-  color: #c6883e;
+  filter: saturate(0.82) brightness(1.09);
+}
+@media (min-width: 510px) {
+  .sun-etch {
+    max-width: 450px;
+    object-position: 85% 50%;
+  }
 }
 .finish-art:before {
   position: absolute;
@@ -389,11 +417,49 @@ body:has(.sheet) {
   gap: 5px;
   font-size: clamp(13px, 3.7vw, 15px);
 }
+.swap-strip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 3px;
+  margin: -2px 0 3px;
+}
+.swap-strip::-webkit-scrollbar {
+  display: none;
+}
+.swap-option {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 550;
+  background: var(--soft);
+  border: 4px solid transparent;
+  border-inline: 0;
+  background-clip: padding-box;
+  border-radius: 12px;
+}
+.swap-option:focus-visible {
+  outline-offset: -3px;
+}
+.swap-option .icon {
+  width: 16px;
+  height: 16px;
+}
+.fold-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
 .quick-swap {
   flex: none;
   min-width: 44px;
   min-height: 44px;
-  margin-right: -10px;
+  margin-right: -6px;
   justify-content: center;
   font-weight: 600;
 }
@@ -483,6 +549,16 @@ body:has(.sheet) {
 .running {
   margin-top: -10px;
 }
+.resume-tag {
+  vertical-align: middle;
+  padding: 3px 7px;
+  margin-right: 7px;
+  background: var(--soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
 .live-head {
   position: sticky;
   top: 0;
@@ -502,9 +578,13 @@ body:has(.sheet) {
   margin-left: -8px;
 }
 .live-title .text-btn {
-  justify-content: flex-end;
+  justify-content: center;
   min-height: 44px;
-  font-size: 16px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-block: 4px solid var(--bg);
+  font-size: 15px;
   font-weight: 650;
 }
 .work-meta {
@@ -601,10 +681,14 @@ body:has(.sheet) {
   color: var(--muted);
 }
 .exercise-card {
-  padding: 24px 0 20px;
+  background: var(--panel);
+  padding: 14px 12px 8px;
+  margin: 12px -5px;
+  border-radius: 19px;
+  box-shadow: var(--surface);
 }
-.exercise-card + .exercise-card {
-  border-top: 1px solid var(--line);
+.exercise-card.folded {
+  padding-bottom: 14px;
 }
 .exercise-card.folded .cap {
   margin: 12px 0 0 60px;
@@ -612,8 +696,8 @@ body:has(.sheet) {
   letter-spacing: 0;
 }
 .exercise-head {
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 .exercise-head .thumb,
 .jump-row .thumb {
@@ -711,6 +795,16 @@ body:has(.sheet) {
   font-weight: 500;
   font-size: inherit;
 }
+.set-row .weight-mode::after {
+  content: "";
+  display: inline-block;
+  height: 4px;
+  width: 4px;
+  border-right: 1.4px solid;
+  border-bottom: 1.4px solid;
+  transform: translateY(-3px) rotate(45deg);
+  margin-left: 4px;
+}
 .set-row .weight-mode[aria-pressed="true"] {
   color: var(--accent-ink);
 }
@@ -720,9 +814,9 @@ body:has(.sheet) {
   font-weight: 550;
   text-align: center;
   padding: 0 2px;
-  background: var(--panel);
+  background: var(--raised);
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 11px;
   -webkit-touch-callout: none;
 }
 .set-row input:focus {
@@ -739,6 +833,7 @@ body:has(.sheet) {
   color: var(--text);
 }
 .set-row.current .set-type {
+  background: radial-gradient(circle, var(--soft) 48%, transparent 50%);
   color: var(--accent-ink);
   font-weight: 650;
 }
@@ -1027,9 +1122,29 @@ body:has(.sheet) {
 .sum-v2 strong {
   font-size: clamp(18px, 5vw, 30px);
 }
+.help {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0;
+}
+.help summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+.help p {
+  line-height: 1.8;
+}
+.finish-actions + .quick-grid button {
+  justify-content: center;
+  min-height: 44px;
+}
 .finish-page .sum-v2 {
+  background: var(--panel);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--surface);
   text-align: center;
-  padding: 14px 0;
+  padding: 19px 4px;
 }
 .finish-page .change-list {
   padding: 12px 14px;
@@ -1261,8 +1376,11 @@ body:has(.sheet) {
   .set-row input {
     font-size: 17px;
   }
+  .exercise-card {
+    padding-inline: 9px;
+  }
   .exercise-head {
-    gap: 10px;
+    gap: 6px;
   }
   .live-options button {
     font-size: 12px;

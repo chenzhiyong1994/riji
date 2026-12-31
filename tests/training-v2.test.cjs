@@ -185,3 +185,55 @@ test("2500 次训练、六动作四组的大备份按 UTF-8 计量，勾组不�
   assert.deepEqual(restored.active, next.active);
   assert.throws(() => C.importBackup("中".repeat(5600000)), /16 MiB/);
 });
+
+test("隔天续练只累计实际训练时长，沿用日期、照片和原场次，不能覆盖另一场进行中的训练", (t) => {
+  const day = "2026-03-05";
+  let now = Date.parse(day + "T12:00:00");
+  t.mock.method(Date, "now", () => now);
+  const first = patch(active(C.initialState(), day), {
+    weight: 30,
+    reps: 9,
+    done: true,
+  });
+  first.active.photo = "data:image/jpeg;base64,AA==";
+  first.active.notes = "原有备注";
+  first.active.feeling = "适中";
+  now += 25 * 60000;
+  const saved = C.finishWorkout(first);
+  const original = saved.sessions[0];
+  const text = C.serialize(saved);
+  now += 5 * 86400000;
+  const later = C.finishWorkout(
+    patch(active(saved, "2026-03-10"), { weight: 40, reps: 10, done: true }),
+  );
+  const draft = C.continueSession(later, original.id);
+  assert.notEqual(draft.active.id, original.id);
+  assert.equal(draft.sessions, later.sessions);
+  assert.equal(C.workoutStats(draft.active).duration, 1500);
+  assert.throws(() => C.continueSession(draft, original.id), /训练/);
+  assert.throws(() => C.continueSession(saved, "missing"), /找不到/);
+  assert.throws(
+    () => C.restore(JSON.stringify({ ...draft, sessions: [] })),
+    /备份/,
+  );
+  const next = C.importBackup(C.exportBackup(draft));
+  assert.deepEqual(next, draft);
+  next.active.exercises[0].sets.push({
+    ...C.initialSet(),
+    weight: 35,
+    reps: 8,
+    done: true,
+  });
+  now += 90000;
+  const result = C.finishWorkout(next);
+  assert.deepEqual(result.sessions[0], later.sessions[0]);
+  assert.equal(result.sessions.length, 2);
+  const extra = result.sessions[1];
+  assert.equal(extra.resumeOf, undefined);
+  for (const key of ["id", "date", "startedAt", "notes", "feeling", "photo"])
+    assert.equal(extra[key], original[key]);
+  assert.equal(C.workoutStats(extra).duration, 1590);
+  assert.equal(C.workoutStats(extra).volume, 550);
+  assert.equal(C.serialize(saved), text);
+  assert.deepEqual(C.restore(C.serialize(result)), result);
+});
