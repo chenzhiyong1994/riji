@@ -28,7 +28,7 @@ App 保留 80 份离线 3D 动画、封面和缩略图，共 240 个 WebP。人�
 
 App、README 与项目主页不展示上游署名；来源记录用于维护与追溯。动画姿势仍待检查。
 
-[训练长卷](training-journey.md)使用由 OpenAI ImageGen 生成的山景作为界面背景。[原图、离线封装和哈希清单](../app/src/main/assets/journey/manifest.json)与动作媒体清单分开维护。
+[「山海」日签](posters.md)使用由 OpenAI ImageGen 生成的山景。原图和[哈希清单](../app/src/main/assets/poster-art/manifest.json)与动作媒体清单分开维护。用 `node scripts/build-poster-art.cjs` 可重新生成本地加载的 `poster-art/art.js`。
 
 ## 移除的素材
 

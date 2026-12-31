@@ -32,4 +32,4 @@ Gradle Wrapper 使用 [Apache License 2.0](licenses/Apache-2.0.txt)，Copyright 
 
 封面由日跻标志、年鉴界面和「拾级」日出阶梯图形排版生成。[封面说明](docs/cover-design.md)记录了制作方式。应用截图与分享海报仅使用虚构训练记录。
 
-长卷与「山海」日签使用同一幅由 OpenAI ImageGen 生成的山景。文件与哈希见[山景清单](app/src/main/assets/journey/manifest.json)。
+「山海」日签使用由 OpenAI ImageGen 生成的山景。文件与哈希见[山景清单](app/src/main/assets/poster-art/manifest.json)。首页的[日出插画](app/src/main/assets/dawn.svg)由本项目绘制。

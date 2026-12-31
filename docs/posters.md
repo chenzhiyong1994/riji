@@ -32,6 +32,6 @@
 
 `poster-focus.js` 负责筛选推荐内容，`poster-metal.js` 绘制杠铃和奖章，`poster-editions.js` 负责新封面的排版和月报绘制。`posters.js` 管理编辑器与导出，由 `RijiPosters.open({state, period, preferences, onPreferences, onClose})` 打开，周期格式为 `YYYY-MM-DD`、`YYYY-MM` 或 `YYYY`。`RijiPosters.close()` 处理返回并报告是否已处理。使用 `RijiFootprint.summary` 汇总已保存记录，忽略进行中的训练。同日多练的次数独立统计，训练日只计一次。无可用记录时只显示空状态。
 
-浏览器使用下载或 Web Share 文件分享，无法分享文件时回退到下载。原生通过 `NativeStore.exportPoster(pngBase64, shareBoolean)` 接收不含前缀的 PNG 数据，详见[原生功能](native-v2.md)。项目内的山景沿用现有的[训练长卷](training-journey.md)素材，使用本地文件来源时按需加载已有数据图。不同平台的系统字体可能造成细微排版差异。
+浏览器使用下载或 Web Share 文件分享，无法分享文件时回退到下载。原生通过 `NativeStore.exportPoster(pngBase64, shareBoolean)` 接收不含前缀的 PNG 数据，详见[原生功能](native-v2.md)。「山海」日签使用[山景原图](../app/src/main/assets/poster-art/mountain-dawn.png)。通过 `file:` 访问时，选中该样式才加载 `poster-art/art.js` 中的内嵌图片。不同平台的系统字体可能造成细微排版差异。
 
 运行 `node --test tests/poster-focus.test.cjs` 验证推荐排序与隐私，运行 `npx playwright test tests/browser/posters.spec.cjs tests/browser/share-editions.spec.cjs` 验证同日多练、纯计时、敏感字段、照片裁切、真实 PNG 尺寸、原生调用参数、窄屏、返回、闰年和空状态。浏览器中的桥接调用测试不能证明手机相册、系统文件选择器与系统分享面板可用，仍需单独检查真机行为。
